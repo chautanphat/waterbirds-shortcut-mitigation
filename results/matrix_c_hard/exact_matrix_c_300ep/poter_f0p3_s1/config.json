@@ -1,0 +1,29 @@
+{
+  "dataset": "RoadVehicles_MatrixCHard",
+  "method": "poter",
+  "seed": 1,
+  "epochs": 300,
+  "batch_size": 128,
+  "lr": 1e-05,
+  "weight_decay": 1.0,
+  "f_power": 0.3,
+  "clip_cap": 20.0,
+  "reg_scale": 0.03,
+  "robust_step_size": null,
+  "amp_fp16": true,
+  "augment_data": true,
+  "metadata_sha256": "42e35ba2119d480f27ec3119db263d820a2aadb60fc01856bb0500d27242c216",
+  "cache_sha256": "ec8ab775cebed01381f47a0fce169c7181e1cac4012371cfc80cfca8fa8d6c99",
+  "ot_summary": {
+    "f_power": 0.3,
+    "clip_cap": 20.0,
+    "reg_scale": 0.03,
+    "mean_A": 0.9241,
+    "mean_N": 1.4982,
+    "mean_C": 2.5178,
+    "ratio_C_over_A": 2.725,
+    "max_w": 18.444,
+    "ess": 1710.3,
+    "ess_pct": 42.76
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "inspected_files": [
+    "baselines/poter/extract_features.py",
+    "baselines/poter/ot_reweight.py",
+    "baselines/poter/run_expt.py",
+    "baselines/poter/train.py",
+    "baselines/poter/loss.py",
+    "baselines/poter/models.py",
+    "baselines/poter/data/cub_dataset.py",
+    "baselines/poter/data/confounder_dataset.py",
+    "baselines/poter/data/dro_dataset.py",
+    "baselines/poter/data/data.py",
+    "baselines/poter/data/confounder_utils.py",
+    "src/datasets/waterbirds.py"
+  ],
+  "findings": {
+    "ref_per_group_cli_format": "Comma-separated 'g0:n0,g1:n1,...' parsed by extract_features._parse_ref_per_group into dict[int, int]; n=0 excludes a group.",
+    "reference_selection": "extract_features.make_reference_subset(val_data, ref_per_group, seed) samples without replacement from val_data._group_array and returns (Subset, ref_group_array).",
+    "feature_extractor": "_ResNet50FeatureExtractor outputs 2048-dim avgpool features from ImageNet-1K V1 ResNet50 (resizing inputs to 224x224 if needed). Saved cache keys: X_train, y_train, X_val (actually X_ref), y_val (actually y_ref), dataset, ref_per_group.",
+    "class_conditioned_ot": "ot_reweight.compute_ot_potentials loops over np.unique(y_train) and solves entropic Sinkhorn per class with uniform empirical weights; already multi-class compatible (works natively for 4 classes) and does NOT consume training group labels. Warns and zeros f* if a class has 0 reference samples.",
+    "sample_weights_and_sampler": "ot_reweight.compute_sample_weights balances total mass equally across all K classes (1/K per class) and clips to clip_cap. run_expt.py passes sample_weights to DRODataset.get_loader(train=True, reweight_groups=False, sample_weights=...) which constructs WeightedRandomSampler(sample_weights, num_samples=len(self), replacement=True); sample_importance is None (weights go to sampler, not loss).",
+    "binary_assumptions_fixed_in_adapter": [
+      "CUBDataset hardcoded n_classes=2, n_groups=4, group_array=2*y+place -> RoadVehiclesConfounderDataset uses n_classes=4, n_groups=32, group_array=y*8+place.",
+      "ConfounderDataset.group_str used binary bit formatting ('01b') which breaks for 8 background classes -> overridden with explicit (y, place) class names.",
+      "LossComputer.avg_group_acc defaults empty groups to 0.0 -> evaluate_32_groups explicitly records empty_groups and returns worst_group_accuracy=None if any of the 32 groups is empty."
+    ],
+    "place_filename_interpretation": "Neither baselines/poter/data/cub_dataset.py nor src/datasets/waterbirds.py opens place_filename as a disk path; it is preserved as a Waterbirds-compatible relative background provenance identifier (e.g., '/highway/00001234.jpg') in the strict 6-column metadata.csv."
+  }
+}

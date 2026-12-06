@@ -1,0 +1,280 @@
+Dataset: RoadVehicles
+Data dir: /kaggle/working/poter-data
+Ot cache: /kaggle/working/poter-features/roadvehicles_standard.pt
+F power: 0.1
+Clip cap: 20.0
+Reg scale: 0.03
+Model: resnet50
+Augment data: True
+Noise type: None
+Noise fraction: 0.0
+Group flip fractions: None
+Noise seed: 0
+N epochs: 2
+Batch size: 128
+Lr: 1e-05
+Weight decay: 1.0
+Seed: 1
+Gpu: 0
+Log dir: /kaggle/working/poter-results/probe_poter_2ep
+Log every: 50
+Target name: vehicle
+Confounder names: ['place']
+Shift type: confounder
+Root dir: /kaggle/working/poter-data/roadvehicles
+Augment photometric: True
+Augment rotate: False
+Fraction: 1.0
+Reweight groups: False
+Val fraction: 0.1
+Robust: False
+Alpha: 0.2
+Generalization adjustment: 0.0
+Automatic adjustment: False
+Robust step size: 0.01
+Use normalized loss: False
+Btl: False
+Hinge: False
+Train from scratch: False
+Scheduler: False
+Gamma: 0.1
+Minimum variational weight: 0
+Show progress: True
+Save step: 10000
+Save best: False
+Save last: True
+Minority fraction: None
+Imbalance ratio: None
+Resume: False
+
+Method: POTER | Starting at epoch 0 / 2.
+[POTER] Ref shape=(840, 2048) | weights min=0.0000, mean=1.0000, max=30.4589
+[POTER]   mean weight (bias_conflicting, n=1008): 3.9043
+[POTER]   mean weight (neutral, n=1008): 0.7260
+[POTER]   mean weight (bias_aligned, n=5184): 0.4886
+
+Epoch [0]:
+Training:
+Average incurred loss: 1.413  
+Average sample loss: 1.413  
+Average acc: 0.234  
+  y = 0 (car), place = 0 (highway)  [n = 242]:	loss = 1.614  exp loss = 1.634  adjusted loss = 1.634  adv prob = 0.031250   acc = 0.029
+  y = 0 (car), place = 1 (parking_lot)  [n = 192]:	loss = 1.582  exp loss = 1.583  adjusted loss = 1.583  adv prob = 0.031250   acc = 0.026
+  y = 0 (car), place = 2 (downtown)  [n = 14]:	loss = 1.547  exp loss = 1.553  adjusted loss = 1.553  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 3 (bridge)  [n = 13]:	loss = 1.532  exp loss = 1.535  adjusted loss = 1.535  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 4 (construction_site)  [n = 31]:	loss = 1.334  exp loss = 1.348  adjusted loss = 1.348  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 5 (desert_road)  [n = 45]:	loss = 1.521  exp loss = 1.498  adjusted loss = 1.498  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 6 (park)  [n = 89]:	loss = 1.593  exp loss = 1.587  adjusted loss = 1.587  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 7 (forest_path)  [n = 742]:	loss = 1.555  exp loss = 1.546  adjusted loss = 1.546  adv prob = 0.031250   acc = 0.030
+  y = 1 (motorcycle), place = 0 (highway)  [n = 550]:	loss = 1.268  exp loss = 1.261  adjusted loss = 1.261  adv prob = 0.031250   acc = 0.324
+  y = 1 (motorcycle), place = 1 (parking_lot)  [n = 89]:	loss = 1.323  exp loss = 1.350  adjusted loss = 1.350  adv prob = 0.031250   acc = 0.225
+  y = 1 (motorcycle), place = 2 (downtown)  [n = 112]:	loss = 1.326  exp loss = 1.298  adjusted loss = 1.298  adv prob = 0.031250   acc = 0.179
+  y = 1 (motorcycle), place = 3 (bridge)  [n = 168]:	loss = 1.322  exp loss = 1.322  adjusted loss = 1.322  adv prob = 0.031250   acc = 0.214
+  y = 1 (motorcycle), place = 4 (construction_site)  [n = 75]:	loss = 1.308  exp loss = 1.283  adjusted loss = 1.283  adv prob = 0.031250   acc = 0.227
+  y = 1 (motorcycle), place = 5 (desert_road)  [n = 91]:	loss = 1.209  exp loss = 1.201  adjusted loss = 1.201  adv prob = 0.031250   acc = 0.538
+  y = 1 (motorcycle), place = 6 (park)  [n = 176]:	loss = 1.336  exp loss = 1.328  adjusted loss = 1.328  adv prob = 0.031250   acc = 0.034
+  y = 1 (motorcycle), place = 7 (forest_path)  [n = 585]:	loss = 1.350  exp loss = 1.328  adjusted loss = 1.328  adv prob = 0.031250   acc = 0.188
+  y = 2 (truck), place = 0 (highway)  [n = 460]:	loss = 1.682  exp loss = 1.686  adjusted loss = 1.686  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 1 (parking_lot)  [n = 15]:	loss = 1.603  exp loss = 1.602  adjusted loss = 1.602  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 2 (downtown)  [n = 3]:	loss = 1.773  exp loss = 1.786  adjusted loss = 1.786  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 3 (bridge)  [n = 39]:	loss = 1.662  exp loss = 1.649  adjusted loss = 1.649  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 4 (construction_site)  [n = 68]:	loss = 1.697  exp loss = 1.706  adjusted loss = 1.706  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 5 (desert_road)  [n = 24]:	loss = 1.637  exp loss = 1.650  adjusted loss = 1.650  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 6 (park)  [n = 125]:	loss = 1.713  exp loss = 1.736  adjusted loss = 1.736  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 7 (forest_path)  [n = 481]:	loss = 1.679  exp loss = 1.674  adjusted loss = 1.674  adv prob = 0.031250   acc = 0.000
+  y = 3 (bicycle), place = 0 (highway)  [n = 201]:	loss = 1.304  exp loss = 1.284  adjusted loss = 1.284  adv prob = 0.031250   acc = 0.224
+  y = 3 (bicycle), place = 1 (parking_lot)  [n = 155]:	loss = 1.203  exp loss = 1.198  adjusted loss = 1.198  adv prob = 0.031250   acc = 0.632
+  y = 3 (bicycle), place = 2 (downtown)  [n = 259]:	loss = 1.181  exp loss = 1.179  adjusted loss = 1.179  adv prob = 0.031250   acc = 0.687
+  y = 3 (bicycle), place = 3 (bridge)  [n = 230]:	loss = 1.191  exp loss = 1.193  adjusted loss = 1.193  adv prob = 0.031250   acc = 0.743
+  y = 3 (bicycle), place = 4 (construction_site)  [n = 231]:	loss = 1.198  exp loss = 1.185  adjusted loss = 1.185  adv prob = 0.031250   acc = 0.680
+  y = 3 (bicycle), place = 5 (desert_road)  [n = 474]:	loss = 1.322  exp loss = 1.305  adjusted loss = 1.305  adv prob = 0.031250   acc = 0.232
+  y = 3 (bicycle), place = 6 (park)  [n = 203]:	loss = 1.157  exp loss = 1.162  adjusted loss = 1.162  adv prob = 0.031250   acc = 0.744
+  y = 3 (bicycle), place = 7 (forest_path)  [n = 218]:	loss = 1.243  exp loss = 1.215  adjusted loss = 1.215  adv prob = 0.031250   acc = 0.532
+Average incurred loss: 1.390  
+Average sample loss: 1.384  
+Average acc: 0.280  
+  y = 0 (car), place = 0 (highway)  [n = 29]:	loss = 1.675  exp loss = 1.635  adjusted loss = 1.635  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 1 (parking_lot)  [n = 32]:	loss = 1.582  exp loss = 1.590  adjusted loss = 1.590  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 2 (downtown)  [n = 3]:	loss = 1.687  exp loss = 1.584  adjusted loss = 1.584  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 3 (bridge)  [n = 4]:	loss = 1.499  exp loss = 1.527  adjusted loss = 1.527  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 4 (construction_site)  [n = 4]:	loss = 1.388  exp loss = 1.351  adjusted loss = 1.351  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 5 (desert_road)  [n = 7]:	loss = 1.438  exp loss = 1.465  adjusted loss = 1.465  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 6 (park)  [n = 12]:	loss = 1.530  exp loss = 1.578  adjusted loss = 1.578  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 7 (forest_path)  [n = 89]:	loss = 1.550  exp loss = 1.534  adjusted loss = 1.534  adv prob = 0.031250   acc = 0.034
+  y = 1 (motorcycle), place = 0 (highway)  [n = 77]:	loss = 1.224  exp loss = 1.244  adjusted loss = 1.244  adv prob = 0.031250   acc = 0.403
+  y = 1 (motorcycle), place = 1 (parking_lot)  [n = 7]:	loss = 1.260  exp loss = 1.309  adjusted loss = 1.309  adv prob = 0.031250   acc = 0.429
+  y = 1 (motorcycle), place = 2 (downtown)  [n = 16]:	loss = 1.333  exp loss = 1.314  adjusted loss = 1.314  adv prob = 0.031250   acc = 0.188
+  y = 1 (motorcycle), place = 3 (bridge)  [n = 20]:	loss = 1.325  exp loss = 1.317  adjusted loss = 1.317  adv prob = 0.031250   acc = 0.250
+  y = 1 (motorcycle), place = 4 (construction_site)  [n = 11]:	loss = 1.295  exp loss = 1.290  adjusted loss = 1.290  adv prob = 0.031250   acc = 0.091
+  y = 1 (motorcycle), place = 5 (desert_road)  [n = 8]:	loss = 1.177  exp loss = 1.190  adjusted loss = 1.190  adv prob = 0.031250   acc = 0.625
+  y = 1 (motorcycle), place = 6 (park)  [n = 29]:	loss = 1.278  exp loss = 1.298  adjusted loss = 1.298  adv prob = 0.031250   acc = 0.172
+  y = 1 (motorcycle), place = 7 (forest_path)  [n = 66]:	loss = 1.325  exp loss = 1.334  adjusted loss = 1.334  adv prob = 0.031250   acc = 0.227
+  y = 2 (truck), place = 0 (highway)  [n = 61]:	loss = 1.658  exp loss = 1.673  adjusted loss = 1.673  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 1 (parking_lot)  [n = 2]:	loss = 1.566  exp loss = 1.596  adjusted loss = 1.596  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 2 (downtown)  [n = 1]:	loss = 1.838  exp loss = 1.791  adjusted loss = 1.791  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 3 (bridge)  [n = 2]:	loss = 1.727  exp loss = 1.664  adjusted loss = 1.664  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 4 (construction_site)  [n = 3]:	loss = 1.629  exp loss = 1.697  adjusted loss = 1.697  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 5 (desert_road)  [n = 6]:	loss = 1.696  exp loss = 1.665  adjusted loss = 1.665  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 6 (park)  [n = 12]:	loss = 1.644  exp loss = 1.697  adjusted loss = 1.697  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 7 (forest_path)  [n = 56]:	loss = 1.691  exp loss = 1.691  adjusted loss = 1.691  adv prob = 0.031250   acc = 0.000
+  y = 3 (bicycle), place = 0 (highway)  [n = 23]:	loss = 1.258  exp loss = 1.274  adjusted loss = 1.274  adv prob = 0.031250   acc = 0.435
+  y = 3 (bicycle), place = 1 (parking_lot)  [n = 20]:	loss = 1.217  exp loss = 1.189  adjusted loss = 1.189  adv prob = 0.031250   acc = 0.600
+  y = 3 (bicycle), place = 2 (downtown)  [n = 25]:	loss = 1.173  exp loss = 1.170  adjusted loss = 1.170  adv prob = 0.031250   acc = 0.600
+  y = 3 (bicycle), place = 3 (bridge)  [n = 36]:	loss = 1.163  exp loss = 1.175  adjusted loss = 1.175  adv prob = 0.031250   acc = 0.806
+  y = 3 (bicycle), place = 4 (construction_site)  [n = 29]:	loss = 1.160  exp loss = 1.168  adjusted loss = 1.168  adv prob = 0.031250   acc = 0.862
+  y = 3 (bicycle), place = 5 (desert_road)  [n = 55]:	loss = 1.247  exp loss = 1.274  adjusted loss = 1.274  adv prob = 0.031250   acc = 0.455
+  y = 3 (bicycle), place = 6 (park)  [n = 34]:	loss = 1.122  exp loss = 1.147  adjusted loss = 1.147  adv prob = 0.031250   acc = 0.765
+  y = 3 (bicycle), place = 7 (forest_path)  [n = 21]:	loss = 1.265  exp loss = 1.243  adjusted loss = 1.243  adv prob = 0.031250   acc = 0.524
+
+Validation:
+Average incurred loss: 1.430  
+Average sample loss: 1.430  
+Average acc: 0.241  
+  y = 0 (car), place = 0 (highway)  [n = 60]:	loss = 1.586  exp loss = 1.586  adjusted loss = 1.586  adv prob = 0.031250   acc = 0.017
+  y = 0 (car), place = 1 (parking_lot)  [n = 60]:	loss = 1.555  exp loss = 1.555  adjusted loss = 1.555  adv prob = 0.031250   acc = 0.050
+  y = 0 (car), place = 2 (downtown)  [n = 60]:	loss = 1.467  exp loss = 1.485  adjusted loss = 1.485  adv prob = 0.031250   acc = 0.067
+  y = 0 (car), place = 3 (bridge)  [n = 60]:	loss = 1.529  exp loss = 1.529  adjusted loss = 1.529  adv prob = 0.031250   acc = 0.050
+  y = 0 (car), place = 4 (construction_site)  [n = 60]:	loss = 1.580  exp loss = 1.579  adjusted loss = 1.579  adv prob = 0.031250   acc = 0.067
+  y = 0 (car), place = 5 (desert_road)  [n = 60]:	loss = 1.532  exp loss = 1.532  adjusted loss = 1.532  adv prob = 0.031250   acc = 0.067
+  y = 0 (car), place = 6 (park)  [n = 60]:	loss = 1.572  exp loss = 1.575  adjusted loss = 1.575  adv prob = 0.031250   acc = 0.033
+  y = 0 (car), place = 7 (forest_path)  [n = 60]:	loss = 1.575  exp loss = 1.575  adjusted loss = 1.575  adv prob = 0.031250   acc = 0.033
+  y = 1 (motorcycle), place = 0 (highway)  [n = 60]:	loss = 1.261  exp loss = 1.244  adjusted loss = 1.244  adv prob = 0.031250   acc = 0.367
+  y = 1 (motorcycle), place = 1 (parking_lot)  [n = 60]:	loss = 1.284  exp loss = 1.284  adjusted loss = 1.284  adv prob = 0.031250   acc = 0.267
+  y = 1 (motorcycle), place = 2 (downtown)  [n = 60]:	loss = 1.364  exp loss = 1.367  adjusted loss = 1.367  adv prob = 0.031250   acc = 0.133
+  y = 1 (motorcycle), place = 3 (bridge)  [n = 60]:	loss = 1.260  exp loss = 1.260  adjusted loss = 1.260  adv prob = 0.031250   acc = 0.317
+  y = 1 (motorcycle), place = 4 (construction_site)  [n = 60]:	loss = 1.222  exp loss = 1.220  adjusted loss = 1.220  adv prob = 0.031250   acc = 0.367
+  y = 1 (motorcycle), place = 5 (desert_road)  [n = 60]:	loss = 1.189  exp loss = 1.189  adjusted loss = 1.189  adv prob = 0.031250   acc = 0.600
+  y = 1 (motorcycle), place = 6 (park)  [n = 60]:	loss = 1.358  exp loss = 1.357  adjusted loss = 1.357  adv prob = 0.031250   acc = 0.050
+  y = 1 (motorcycle), place = 7 (forest_path)  [n = 60]:	loss = 1.310  exp loss = 1.310  adjusted loss = 1.310  adv prob = 0.031250   acc = 0.233
+  y = 2 (truck), place = 0 (highway)  [n = 60]:	loss = 1.719  exp loss = 1.719  adjusted loss = 1.719  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 1 (parking_lot)  [n = 60]:	loss = 1.744  exp loss = 1.650  adjusted loss = 1.650  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 2 (downtown)  [n = 60]:	loss = 1.762  exp loss = 1.762  adjusted loss = 1.762  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 3 (bridge)  [n = 60]:	loss = 1.689  exp loss = 1.662  adjusted loss = 1.662  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 4 (construction_site)  [n = 60]:	loss = 1.696  exp loss = 1.696  adjusted loss = 1.696  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 5 (desert_road)  [n = 60]:	loss = 1.760  exp loss = 1.772  adjusted loss = 1.772  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 6 (park)  [n = 60]:	loss = 1.678  exp loss = 1.678  adjusted loss = 1.678  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 7 (forest_path)  [n = 60]:	loss = 1.692  exp loss = 1.696  adjusted loss = 1.696  adv prob = 0.031250   acc = 0.000
+  y = 3 (bicycle), place = 0 (highway)  [n = 60]:	loss = 1.229  exp loss = 1.229  adjusted loss = 1.229  adv prob = 0.031250   acc = 0.450
+  y = 3 (bicycle), place = 1 (parking_lot)  [n = 60]:	loss = 1.179  exp loss = 1.179  adjusted loss = 1.179  adv prob = 0.031250   acc = 0.633
+  y = 3 (bicycle), place = 2 (downtown)  [n = 60]:	loss = 1.148  exp loss = 1.148  adjusted loss = 1.148  adv prob = 0.031250   acc = 0.700
+  y = 3 (bicycle), place = 3 (bridge)  [n = 60]:	loss = 1.172  exp loss = 1.179  adjusted loss = 1.179  adv prob = 0.031250   acc = 0.683
+  y = 3 (bicycle), place = 4 (construction_site)  [n = 60]:	loss = 1.138  exp loss = 1.138  adjusted loss = 1.138  adv prob = 0.031250   acc = 0.633
+  y = 3 (bicycle), place = 5 (desert_road)  [n = 60]:	loss = 1.272  exp loss = 1.273  adjusted loss = 1.273  adv prob = 0.031250   acc = 0.283
+  y = 3 (bicycle), place = 6 (park)  [n = 60]:	loss = 1.107  exp loss = 1.107  adjusted loss = 1.107  adv prob = 0.031250   acc = 0.817
+  y = 3 (bicycle), place = 7 (forest_path)  [n = 60]:	loss = 1.133  exp loss = 1.133  adjusted loss = 1.133  adv prob = 0.031250   acc = 0.783
+Summary epoch 0: val_avg=24.06%, val_wga=0.00% (g16: truck/highway) | test_avg=25.59%, test_wga=0.00% (g16: truck/highway) | best_val_wga=0.00%
+Epoch seconds: 111.8; peak allocated VRAM MiB: 10841.9
+
+Epoch [1]:
+Training:
+Average incurred loss: 1.376  
+Average sample loss: 1.376  
+Average acc: 0.299  
+  y = 0 (car), place = 0 (highway)  [n = 231]:	loss = 1.627  exp loss = 1.635  adjusted loss = 1.635  adv prob = 0.031250   acc = 0.009
+  y = 0 (car), place = 1 (parking_lot)  [n = 190]:	loss = 1.565  exp loss = 1.536  adjusted loss = 1.536  adv prob = 0.031250   acc = 0.037
+  y = 0 (car), place = 2 (downtown)  [n = 18]:	loss = 1.582  exp loss = 1.606  adjusted loss = 1.606  adv prob = 0.031250   acc = 0.056
+  y = 0 (car), place = 3 (bridge)  [n = 17]:	loss = 1.647  exp loss = 1.620  adjusted loss = 1.620  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 4 (construction_site)  [n = 32]:	loss = 1.402  exp loss = 1.410  adjusted loss = 1.410  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 5 (desert_road)  [n = 44]:	loss = 1.556  exp loss = 1.576  adjusted loss = 1.576  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 6 (park)  [n = 103]:	loss = 1.591  exp loss = 1.585  adjusted loss = 1.585  adv prob = 0.031250   acc = 0.019
+  y = 0 (car), place = 7 (forest_path)  [n = 780]:	loss = 1.543  exp loss = 1.540  adjusted loss = 1.540  adv prob = 0.031250   acc = 0.038
+  y = 1 (motorcycle), place = 0 (highway)  [n = 551]:	loss = 1.223  exp loss = 1.212  adjusted loss = 1.212  adv prob = 0.031250   acc = 0.405
+  y = 1 (motorcycle), place = 1 (parking_lot)  [n = 87]:	loss = 1.225  exp loss = 1.220  adjusted loss = 1.220  adv prob = 0.031250   acc = 0.368
+  y = 1 (motorcycle), place = 2 (downtown)  [n = 110]:	loss = 1.290  exp loss = 1.295  adjusted loss = 1.295  adv prob = 0.031250   acc = 0.273
+  y = 1 (motorcycle), place = 3 (bridge)  [n = 164]:	loss = 1.283  exp loss = 1.246  adjusted loss = 1.246  adv prob = 0.031250   acc = 0.274
+  y = 1 (motorcycle), place = 4 (construction_site)  [n = 70]:	loss = 1.252  exp loss = 1.255  adjusted loss = 1.255  adv prob = 0.031250   acc = 0.286
+  y = 1 (motorcycle), place = 5 (desert_road)  [n = 111]:	loss = 1.162  exp loss = 1.160  adjusted loss = 1.160  adv prob = 0.031250   acc = 0.649
+  y = 1 (motorcycle), place = 6 (park)  [n = 193]:	loss = 1.281  exp loss = 1.247  adjusted loss = 1.247  adv prob = 0.031250   acc = 0.109
+  y = 1 (motorcycle), place = 7 (forest_path)  [n = 536]:	loss = 1.286  exp loss = 1.276  adjusted loss = 1.276  adv prob = 0.031250   acc = 0.291
+  y = 2 (truck), place = 0 (highway)  [n = 435]:	loss = 1.671  exp loss = 1.661  adjusted loss = 1.661  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 1 (parking_lot)  [n = 19]:	loss = 1.634  exp loss = 1.633  adjusted loss = 1.633  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 2 (downtown)  [n = 4]:	loss = 1.712  exp loss = 1.762  adjusted loss = 1.762  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 3 (bridge)  [n = 51]:	loss = 1.663  exp loss = 1.694  adjusted loss = 1.694  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 4 (construction_site)  [n = 70]:	loss = 1.676  exp loss = 1.645  adjusted loss = 1.645  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 5 (desert_road)  [n = 38]:	loss = 1.694  exp loss = 1.699  adjusted loss = 1.699  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 6 (park)  [n = 118]:	loss = 1.690  exp loss = 1.710  adjusted loss = 1.710  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 7 (forest_path)  [n = 450]:	loss = 1.661  exp loss = 1.655  adjusted loss = 1.655  adv prob = 0.031250   acc = 0.000
+  y = 3 (bicycle), place = 0 (highway)  [n = 178]:	loss = 1.238  exp loss = 1.212  adjusted loss = 1.212  adv prob = 0.031250   acc = 0.393
+  y = 3 (bicycle), place = 1 (parking_lot)  [n = 146]:	loss = 1.152  exp loss = 1.120  adjusted loss = 1.120  adv prob = 0.031250   acc = 0.753
+  y = 3 (bicycle), place = 2 (downtown)  [n = 262]:	loss = 1.117  exp loss = 1.104  adjusted loss = 1.104  adv prob = 0.031250   acc = 0.805
+  y = 3 (bicycle), place = 3 (bridge)  [n = 287]:	loss = 1.140  exp loss = 1.125  adjusted loss = 1.125  adv prob = 0.031250   acc = 0.840
+  y = 3 (bicycle), place = 4 (construction_site)  [n = 211]:	loss = 1.149  exp loss = 1.138  adjusted loss = 1.138  adv prob = 0.031250   acc = 0.787
+  y = 3 (bicycle), place = 5 (desert_road)  [n = 457]:	loss = 1.244  exp loss = 1.226  adjusted loss = 1.226  adv prob = 0.031250   acc = 0.392
+  y = 3 (bicycle), place = 6 (park)  [n = 212]:	loss = 1.130  exp loss = 1.136  adjusted loss = 1.136  adv prob = 0.031250   acc = 0.778
+  y = 3 (bicycle), place = 7 (forest_path)  [n = 225]:	loss = 1.200  exp loss = 1.190  adjusted loss = 1.190  adv prob = 0.031250   acc = 0.591
+Average incurred loss: 1.368  
+Average sample loss: 1.373  
+Average acc: 0.291  
+  y = 0 (car), place = 0 (highway)  [n = 32]:	loss = 1.610  exp loss = 1.635  adjusted loss = 1.635  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 1 (parking_lot)  [n = 20]:	loss = 1.628  exp loss = 1.570  adjusted loss = 1.570  adv prob = 0.031250   acc = 0.050
+  y = 0 (car), place = 2 (downtown)  [n = 6]:	loss = 1.595  exp loss = 1.603  adjusted loss = 1.603  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 3 (bridge)  [n = 1]:	loss = 1.489  exp loss = 1.607  adjusted loss = 1.607  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 4 (construction_site)  [n = 5]:	loss = 1.340  exp loss = 1.382  adjusted loss = 1.382  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 5 (desert_road)  [n = 2]:	loss = 1.600  exp loss = 1.582  adjusted loss = 1.582  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 6 (park)  [n = 11]:	loss = 1.542  exp loss = 1.569  adjusted loss = 1.569  adv prob = 0.031250   acc = 0.000
+  y = 0 (car), place = 7 (forest_path)  [n = 101]:	loss = 1.531  exp loss = 1.537  adjusted loss = 1.537  adv prob = 0.031250   acc = 0.079
+  y = 1 (motorcycle), place = 0 (highway)  [n = 69]:	loss = 1.202  exp loss = 1.205  adjusted loss = 1.205  adv prob = 0.031250   acc = 0.478
+  y = 1 (motorcycle), place = 1 (parking_lot)  [n = 13]:	loss = 1.273  exp loss = 1.271  adjusted loss = 1.271  adv prob = 0.031250   acc = 0.154
+  y = 1 (motorcycle), place = 2 (downtown)  [n = 9]:	loss = 1.344  exp loss = 1.320  adjusted loss = 1.320  adv prob = 0.031250   acc = 0.000
+  y = 1 (motorcycle), place = 3 (bridge)  [n = 27]:	loss = 1.257  exp loss = 1.258  adjusted loss = 1.258  adv prob = 0.031250   acc = 0.333
+  y = 1 (motorcycle), place = 4 (construction_site)  [n = 5]:	loss = 1.267  exp loss = 1.257  adjusted loss = 1.257  adv prob = 0.031250   acc = 0.200
+  y = 1 (motorcycle), place = 5 (desert_road)  [n = 10]:	loss = 1.177  exp loss = 1.161  adjusted loss = 1.161  adv prob = 0.031250   acc = 0.700
+  y = 1 (motorcycle), place = 6 (park)  [n = 26]:	loss = 1.274  exp loss = 1.261  adjusted loss = 1.261  adv prob = 0.031250   acc = 0.038
+  y = 1 (motorcycle), place = 7 (forest_path)  [n = 78]:	loss = 1.273  exp loss = 1.273  adjusted loss = 1.273  adv prob = 0.031250   acc = 0.244
+  y = 2 (truck), place = 0 (highway)  [n = 47]:	loss = 1.656  exp loss = 1.668  adjusted loss = 1.668  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 1 (parking_lot)  [n = 3]:	loss = 1.639  exp loss = 1.633  adjusted loss = 1.633  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 2 (downtown)  [n = 2]:	loss = 1.728  exp loss = 1.757  adjusted loss = 1.757  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 3 (bridge)  [n = 8]:	loss = 1.605  exp loss = 1.660  adjusted loss = 1.660  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 4 (construction_site)  [n = 10]:	loss = 1.705  exp loss = 1.671  adjusted loss = 1.671  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 5 (desert_road)  [n = 2]:	loss = 1.595  exp loss = 1.679  adjusted loss = 1.679  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 6 (park)  [n = 16]:	loss = 1.601  exp loss = 1.623  adjusted loss = 1.623  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 7 (forest_path)  [n = 65]:	loss = 1.668  exp loss = 1.665  adjusted loss = 1.665  adv prob = 0.031250   acc = 0.015
+  y = 3 (bicycle), place = 0 (highway)  [n = 22]:	loss = 1.204  exp loss = 1.231  adjusted loss = 1.231  adv prob = 0.031250   acc = 0.409
+  y = 3 (bicycle), place = 1 (parking_lot)  [n = 13]:	loss = 1.110  exp loss = 1.114  adjusted loss = 1.114  adv prob = 0.031250   acc = 0.769
+  y = 3 (bicycle), place = 2 (downtown)  [n = 31]:	loss = 1.090  exp loss = 1.108  adjusted loss = 1.108  adv prob = 0.031250   acc = 0.774
+  y = 3 (bicycle), place = 3 (bridge)  [n = 28]:	loss = 1.070  exp loss = 1.097  adjusted loss = 1.097  adv prob = 0.031250   acc = 0.964
+  y = 3 (bicycle), place = 4 (construction_site)  [n = 27]:	loss = 1.148  exp loss = 1.135  adjusted loss = 1.135  adv prob = 0.031250   acc = 0.741
+  y = 3 (bicycle), place = 5 (desert_road)  [n = 61]:	loss = 1.219  exp loss = 1.227  adjusted loss = 1.227  adv prob = 0.031250   acc = 0.459
+  y = 3 (bicycle), place = 6 (park)  [n = 29]:	loss = 1.124  exp loss = 1.132  adjusted loss = 1.132  adv prob = 0.031250   acc = 0.793
+  y = 3 (bicycle), place = 7 (forest_path)  [n = 21]:	loss = 1.229  exp loss = 1.210  adjusted loss = 1.210  adv prob = 0.031250   acc = 0.476
+
+Validation:
+Average incurred loss: 1.414  
+Average sample loss: 1.414  
+Average acc: 0.259  
+  y = 0 (car), place = 0 (highway)  [n = 60]:	loss = 1.577  exp loss = 1.577  adjusted loss = 1.577  adv prob = 0.031250   acc = 0.017
+  y = 0 (car), place = 1 (parking_lot)  [n = 60]:	loss = 1.546  exp loss = 1.546  adjusted loss = 1.546  adv prob = 0.031250   acc = 0.050
+  y = 0 (car), place = 2 (downtown)  [n = 60]:	loss = 1.469  exp loss = 1.486  adjusted loss = 1.486  adv prob = 0.031250   acc = 0.050
+  y = 0 (car), place = 3 (bridge)  [n = 60]:	loss = 1.533  exp loss = 1.533  adjusted loss = 1.533  adv prob = 0.031250   acc = 0.017
+  y = 0 (car), place = 4 (construction_site)  [n = 60]:	loss = 1.579  exp loss = 1.577  adjusted loss = 1.577  adv prob = 0.031250   acc = 0.050
+  y = 0 (car), place = 5 (desert_road)  [n = 60]:	loss = 1.523  exp loss = 1.523  adjusted loss = 1.523  adv prob = 0.031250   acc = 0.050
+  y = 0 (car), place = 6 (park)  [n = 60]:	loss = 1.552  exp loss = 1.551  adjusted loss = 1.551  adv prob = 0.031250   acc = 0.033
+  y = 0 (car), place = 7 (forest_path)  [n = 60]:	loss = 1.535  exp loss = 1.535  adjusted loss = 1.535  adv prob = 0.031250   acc = 0.050
+  y = 1 (motorcycle), place = 0 (highway)  [n = 60]:	loss = 1.223  exp loss = 1.207  adjusted loss = 1.207  adv prob = 0.031250   acc = 0.450
+  y = 1 (motorcycle), place = 1 (parking_lot)  [n = 60]:	loss = 1.253  exp loss = 1.253  adjusted loss = 1.253  adv prob = 0.031250   acc = 0.300
+  y = 1 (motorcycle), place = 2 (downtown)  [n = 60]:	loss = 1.334  exp loss = 1.338  adjusted loss = 1.338  adv prob = 0.031250   acc = 0.183
+  y = 1 (motorcycle), place = 3 (bridge)  [n = 60]:	loss = 1.229  exp loss = 1.229  adjusted loss = 1.229  adv prob = 0.031250   acc = 0.333
+  y = 1 (motorcycle), place = 4 (construction_site)  [n = 60]:	loss = 1.192  exp loss = 1.190  adjusted loss = 1.190  adv prob = 0.031250   acc = 0.417
+  y = 1 (motorcycle), place = 5 (desert_road)  [n = 60]:	loss = 1.158  exp loss = 1.158  adjusted loss = 1.158  adv prob = 0.031250   acc = 0.667
+  y = 1 (motorcycle), place = 6 (park)  [n = 60]:	loss = 1.308  exp loss = 1.307  adjusted loss = 1.307  adv prob = 0.031250   acc = 0.100
+  y = 1 (motorcycle), place = 7 (forest_path)  [n = 60]:	loss = 1.258  exp loss = 1.258  adjusted loss = 1.258  adv prob = 0.031250   acc = 0.300
+  y = 2 (truck), place = 0 (highway)  [n = 60]:	loss = 1.719  exp loss = 1.719  adjusted loss = 1.719  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 1 (parking_lot)  [n = 60]:	loss = 1.752  exp loss = 1.656  adjusted loss = 1.656  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 2 (downtown)  [n = 60]:	loss = 1.777  exp loss = 1.777  adjusted loss = 1.777  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 3 (bridge)  [n = 60]:	loss = 1.704  exp loss = 1.678  adjusted loss = 1.678  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 4 (construction_site)  [n = 60]:	loss = 1.710  exp loss = 1.710  adjusted loss = 1.710  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 5 (desert_road)  [n = 60]:	loss = 1.757  exp loss = 1.765  adjusted loss = 1.765  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 6 (park)  [n = 60]:	loss = 1.685  exp loss = 1.685  adjusted loss = 1.685  adv prob = 0.031250   acc = 0.000
+  y = 2 (truck), place = 7 (forest_path)  [n = 60]:	loss = 1.688  exp loss = 1.691  adjusted loss = 1.691  adv prob = 0.031250   acc = 0.000
+  y = 3 (bicycle), place = 0 (highway)  [n = 60]:	loss = 1.195  exp loss = 1.195  adjusted loss = 1.195  adv prob = 0.031250   acc = 0.467
+  y = 3 (bicycle), place = 1 (parking_lot)  [n = 60]:	loss = 1.144  exp loss = 1.142  adjusted loss = 1.142  adv prob = 0.031250   acc = 0.683
+  y = 3 (bicycle), place = 2 (downtown)  [n = 60]:	loss = 1.115  exp loss = 1.115  adjusted loss = 1.115  adv prob = 0.031250   acc = 0.750
+  y = 3 (bicycle), place = 3 (bridge)  [n = 60]:	loss = 1.136  exp loss = 1.143  adjusted loss = 1.143  adv prob = 0.031250   acc = 0.700
+  y = 3 (bicycle), place = 4 (construction_site)  [n = 60]:	loss = 1.111  exp loss = 1.111  adjusted loss = 1.111  adv prob = 0.031250   acc = 0.683
+  y = 3 (bicycle), place = 5 (desert_road)  [n = 60]:	loss = 1.238  exp loss = 1.239  adjusted loss = 1.239  adv prob = 0.031250   acc = 0.367
+  y = 3 (bicycle), place = 6 (park)  [n = 60]:	loss = 1.101  exp loss = 1.101  adjusted loss = 1.101  adv prob = 0.031250   acc = 0.800
+  y = 3 (bicycle), place = 7 (forest_path)  [n = 60]:	loss = 1.134  exp loss = 1.134  adjusted loss = 1.134  adv prob = 0.031250   acc = 0.783
+Summary epoch 1: val_avg=25.94%, val_wga=0.00% (g16: truck/highway) | test_avg=27.40%, test_wga=0.00% (g16: truck/highway) | best_val_wga=0.00%
+Epoch seconds: 110.9; peak allocated VRAM MiB: 10842.8
+
+Training complete.

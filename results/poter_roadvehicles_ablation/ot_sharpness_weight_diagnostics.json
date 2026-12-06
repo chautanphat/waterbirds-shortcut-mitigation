@@ -1,0 +1,50 @@
+[
+  {
+    "f_power": 0.05,
+    "clip_cap": 20.0,
+    "mean_A": 0.2305,
+    "mean_N": 0.395,
+    "mean_C": 5.5623,
+    "ratio_C_over_A": 24.129,
+    "min_w": 0.0,
+    "max_w": 87.597,
+    "effective_sample_size": 115.4,
+    "ess_fraction_percent": 1.6
+  },
+  {
+    "f_power": 0.1,
+    "clip_cap": 20.0,
+    "mean_A": 0.4886,
+    "mean_N": 0.726,
+    "mean_C": 3.9043,
+    "ratio_C_over_A": 7.992,
+    "min_w": 1e-05,
+    "max_w": 30.459,
+    "effective_sample_size": 490.4,
+    "ess_fraction_percent": 6.81
+  },
+  {
+    "f_power": 0.3,
+    "clip_cap": 20.0,
+    "mean_A": 0.826,
+    "mean_N": 0.959,
+    "mean_C": 1.936,
+    "ratio_C_over_A": 2.344,
+    "min_w": 0.03481,
+    "max_w": 19.04,
+    "effective_sample_size": 3277.9,
+    "ess_fraction_percent": 45.53
+  },
+  {
+    "f_power": 0.5,
+    "clip_cap": 20.0,
+    "mean_A": 0.9052,
+    "mean_N": 0.9998,
+    "mean_C": 1.4877,
+    "ratio_C_over_A": 1.643,
+    "min_w": 0.14809,
+    "max_w": 6.505,
+    "effective_sample_size": 5343.3,
+    "ess_fraction_percent": 74.21
+  }
+]

@@ -1,0 +1,2701 @@
+{
+  "metadata_sha256": "e66cccdd0a0e3e94f227ace9368bbd9ba231de1acc6e3bd4d02b8774ec8cc9ef",
+  "variants": {
+    "dfr_last": {
+      "label": "DFR^Val (from ERM epoch 299)",
+      "checkpoint": "last_training.pt",
+      "aggregate": {
+        "test_avg_mean": 85.47,
+        "test_avg_sd": 0.49,
+        "test_wga_mean": 68.52,
+        "test_wga_sd": 3.39,
+        "half_fit_test_avg_mean": 85.29,
+        "half_fit_test_wga_mean": 65.56,
+        "roles": {
+          "A": {
+            "mean": 85.93,
+            "sd": 0.21,
+            "per_seed": [
+              86.16,
+              85.86,
+              85.76
+            ]
+          },
+          "N": {
+            "mean": 84.13,
+            "sd": 1.27,
+            "per_seed": [
+              84.13,
+              82.86,
+              85.4
+            ]
+          },
+          "C": {
+            "mean": 85.79,
+            "sd": 0.5,
+            "per_seed": [
+              85.95,
+              85.24,
+              86.19
+            ]
+          }
+        }
+      },
+      "runs": [
+        {
+          "seed": 1,
+          "erm_baseline": {
+            "epoch": 299,
+            "val_avg_percent": 85.3125,
+            "val_wga_percent": 75.0,
+            "val_worst_group": "g3 (car/bridge)",
+            "test_avg_percent": 86.0764,
+            "test_wga_percent": 71.1111,
+            "test_worst_group": "g2 (car/downtown)",
+            "per_group_test_acc_percent": [
+              90.0,
+              87.7778,
+              71.1111,
+              84.4444,
+              76.6667,
+              82.2222,
+              82.2222,
+              77.7778,
+              88.8889,
+              92.2222,
+              90.0,
+              91.1111,
+              93.3333,
+              90.0,
+              85.5556,
+              87.7778,
+              82.2222,
+              85.5556,
+              86.6667,
+              86.6667,
+              85.5556,
+              83.3333,
+              85.5556,
+              80.0,
+              88.8889,
+              90.0,
+              86.6667,
+              82.2222,
+              86.6667,
+              88.8889,
+              91.1111,
+              93.3333
+            ]
+          },
+          "primary": {
+            "selected_penalty": "l2",
+            "selected_C": 0.001,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 86.3542,
+            "val_tune_wga_percent": 70.0,
+            "val_tune_worst_group": "g3 (car/bridge)",
+            "half_fit_test_avg_percent": 85.3472,
+            "half_fit_test_wga_percent": 64.4444,
+            "half_fit_test_worst_group": "g2 (car/downtown)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 85.625,
+            "test_wga_32group_percent": 67.7778,
+            "test_worst_group": "g2 (car/downtown)",
+            "confusion_matrix": [
+              [
+                586,
+                31,
+                95,
+                8
+              ],
+              [
+                32,
+                624,
+                16,
+                48
+              ],
+              [
+                93,
+                8,
+                616,
+                3
+              ],
+              [
+                15,
+                51,
+                14,
+                640
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 81.39,
+              "motorcycle": 86.67,
+              "truck": 85.56,
+              "bicycle": 88.89
+            },
+            "per_group_test_acc_percent": [
+              88.8889,
+              86.6667,
+              67.7778,
+              85.5556,
+              78.8889,
+              75.5556,
+              85.5556,
+              82.2222,
+              87.7778,
+              91.1111,
+              86.6667,
+              88.8889,
+              88.8889,
+              88.8889,
+              80.0,
+              81.1111,
+              83.3333,
+              85.5556,
+              86.6667,
+              88.8889,
+              86.6667,
+              83.3333,
+              84.4444,
+              85.5556,
+              90.0,
+              91.1111,
+              88.8889,
+              83.3333,
+              86.6667,
+              88.8889,
+              90.0,
+              92.2222
+            ]
+          },
+          "l2_only": {
+            "selected_penalty": "l2",
+            "selected_C": 0.001,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 86.3542,
+            "val_tune_wga_percent": 70.0,
+            "val_tune_worst_group": "g3 (car/bridge)",
+            "half_fit_test_avg_percent": 85.3472,
+            "half_fit_test_wga_percent": 64.4444,
+            "half_fit_test_worst_group": "g2 (car/downtown)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 85.625,
+            "test_wga_32group_percent": 67.7778,
+            "test_worst_group": "g2 (car/downtown)",
+            "confusion_matrix": [
+              [
+                586,
+                31,
+                95,
+                8
+              ],
+              [
+                32,
+                624,
+                16,
+                48
+              ],
+              [
+                93,
+                8,
+                616,
+                3
+              ],
+              [
+                15,
+                51,
+                14,
+                640
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 81.39,
+              "motorcycle": 86.67,
+              "truck": 85.56,
+              "bicycle": 88.89
+            },
+            "per_group_test_acc_percent": [
+              88.8889,
+              86.6667,
+              67.7778,
+              85.5556,
+              78.8889,
+              75.5556,
+              85.5556,
+              82.2222,
+              87.7778,
+              91.1111,
+              86.6667,
+              88.8889,
+              88.8889,
+              88.8889,
+              80.0,
+              81.1111,
+              83.3333,
+              85.5556,
+              86.6667,
+              88.8889,
+              86.6667,
+              83.3333,
+              84.4444,
+              85.5556,
+              90.0,
+              91.1111,
+              88.8889,
+              83.3333,
+              86.6667,
+              88.8889,
+              90.0,
+              92.2222
+            ]
+          },
+          "l1_only": {
+            "selected_penalty": "l1",
+            "selected_C": 0.3,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 86.9792,
+            "val_tune_wga_percent": 66.6667,
+            "val_tune_worst_group": "g3 (car/bridge)",
+            "half_fit_test_avg_percent": 85.7986,
+            "half_fit_test_wga_percent": 67.7778,
+            "half_fit_test_worst_group": "g2 (car/downtown)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 85.625,
+            "test_wga_32group_percent": 68.8889,
+            "test_worst_group": "g2 (car/downtown)",
+            "confusion_matrix": [
+              [
+                571,
+                31,
+                102,
+                16
+              ],
+              [
+                23,
+                634,
+                16,
+                47
+              ],
+              [
+                92,
+                9,
+                616,
+                3
+              ],
+              [
+                12,
+                46,
+                17,
+                645
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 79.31,
+              "motorcycle": 88.06,
+              "truck": 85.56,
+              "bicycle": 89.58
+            },
+            "per_group_test_acc_percent": [
+              85.5556,
+              86.6667,
+              68.8889,
+              84.4444,
+              74.4444,
+              75.5556,
+              80.0,
+              78.8889,
+              88.8889,
+              93.3333,
+              87.7778,
+              90.0,
+              90.0,
+              91.1111,
+              81.1111,
+              82.2222,
+              82.2222,
+              85.5556,
+              84.4444,
+              90.0,
+              86.6667,
+              84.4444,
+              85.5556,
+              85.5556,
+              90.0,
+              92.2222,
+              91.1111,
+              84.4444,
+              87.7778,
+              91.1111,
+              88.8889,
+              91.1111
+            ]
+          },
+          "tuning_grid": [
+            {
+              "penalty": "l2",
+              "C": 1.0,
+              "val_tune_avg_percent": 86.0417,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g2 (car/downtown)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.7,
+              "val_tune_avg_percent": 86.5625,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g2 (car/downtown)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.3,
+              "val_tune_avg_percent": 86.4583,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.1,
+              "val_tune_avg_percent": 87.1875,
+              "val_tune_wga_percent": 63.3333,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.07,
+              "val_tune_avg_percent": 87.2917,
+              "val_tune_wga_percent": 63.3333,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.03,
+              "val_tune_avg_percent": 87.5,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.01,
+              "val_tune_avg_percent": 86.875,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.003,
+              "val_tune_avg_percent": 86.4583,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.001,
+              "val_tune_avg_percent": 86.3542,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 1.0,
+              "val_tune_avg_percent": 86.6667,
+              "val_tune_wga_percent": 60.0,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.7,
+              "val_tune_avg_percent": 86.9792,
+              "val_tune_wga_percent": 63.3333,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.3,
+              "val_tune_avg_percent": 86.9792,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.1,
+              "val_tune_avg_percent": 87.0833,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.07,
+              "val_tune_avg_percent": 87.2917,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.03,
+              "val_tune_avg_percent": 86.7708,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.01,
+              "val_tune_avg_percent": 87.0833,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.003,
+              "val_tune_avg_percent": 67.3958,
+              "val_tune_wga_percent": 0.0,
+              "val_tune_worst_group": "g16 (truck/highway)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.001,
+              "val_tune_avg_percent": 25.0,
+              "val_tune_wga_percent": 0.0,
+              "val_tune_worst_group": "g8 (motorcycle/highway)"
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "erm_baseline": {
+            "epoch": 299,
+            "val_avg_percent": 85.7812,
+            "val_wga_percent": 70.0,
+            "val_worst_group": "g3 (car/bridge)",
+            "test_avg_percent": 84.9306,
+            "test_wga_percent": 66.6667,
+            "test_worst_group": "g2 (car/downtown)",
+            "per_group_test_acc_percent": [
+              86.6667,
+              84.4444,
+              66.6667,
+              78.8889,
+              74.4444,
+              73.3333,
+              80.0,
+              74.4444,
+              88.8889,
+              91.1111,
+              90.0,
+              88.8889,
+              92.2222,
+              90.0,
+              86.6667,
+              88.8889,
+              83.3333,
+              87.7778,
+              87.7778,
+              88.8889,
+              88.8889,
+              83.3333,
+              87.7778,
+              83.3333,
+              87.7778,
+              88.8889,
+              85.5556,
+              78.8889,
+              82.2222,
+              85.5556,
+              91.1111,
+              91.1111
+            ]
+          },
+          "primary": {
+            "selected_penalty": "l1",
+            "selected_C": 0.01,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 84.5833,
+            "val_tune_wga_percent": 73.3333,
+            "val_tune_worst_group": "g3 (car/bridge)",
+            "half_fit_test_avg_percent": 84.5486,
+            "half_fit_test_wga_percent": 64.4444,
+            "half_fit_test_worst_group": "g2 (car/downtown)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 84.9306,
+            "test_wga_32group_percent": 65.5556,
+            "test_worst_group": "g2 (car/downtown)",
+            "confusion_matrix": [
+              [
+                555,
+                31,
+                120,
+                14
+              ],
+              [
+                21,
+                631,
+                22,
+                46
+              ],
+              [
+                84,
+                7,
+                627,
+                2
+              ],
+              [
+                6,
+                57,
+                24,
+                633
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 77.08,
+              "motorcycle": 87.64,
+              "truck": 87.08,
+              "bicycle": 87.92
+            },
+            "per_group_test_acc_percent": [
+              85.5556,
+              83.3333,
+              65.5556,
+              76.6667,
+              73.3333,
+              74.4444,
+              82.2222,
+              75.5556,
+              87.7778,
+              92.2222,
+              88.8889,
+              88.8889,
+              91.1111,
+              88.8889,
+              81.1111,
+              82.2222,
+              83.3333,
+              87.7778,
+              86.6667,
+              91.1111,
+              88.8889,
+              84.4444,
+              86.6667,
+              87.7778,
+              86.6667,
+              90.0,
+              87.7778,
+              83.3333,
+              85.5556,
+              88.8889,
+              90.0,
+              91.1111
+            ]
+          },
+          "l2_only": {
+            "selected_penalty": "l2",
+            "selected_C": 0.001,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 85.2083,
+            "val_tune_wga_percent": 73.3333,
+            "val_tune_worst_group": "g3 (car/bridge)",
+            "half_fit_test_avg_percent": 84.6181,
+            "half_fit_test_wga_percent": 63.3333,
+            "half_fit_test_worst_group": "g2 (car/downtown)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 85.4167,
+            "test_wga_32group_percent": 70.0,
+            "test_worst_group": "g2 (car/downtown)",
+            "confusion_matrix": [
+              [
+                588,
+                32,
+                94,
+                6
+              ],
+              [
+                37,
+                624,
+                14,
+                45
+              ],
+              [
+                98,
+                7,
+                613,
+                2
+              ],
+              [
+                18,
+                55,
+                12,
+                635
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 81.67,
+              "motorcycle": 86.67,
+              "truck": 85.14,
+              "bicycle": 88.19
+            },
+            "per_group_test_acc_percent": [
+              86.6667,
+              86.6667,
+              70.0,
+              85.5556,
+              78.8889,
+              75.5556,
+              90.0,
+              80.0,
+              87.7778,
+              91.1111,
+              90.0,
+              87.7778,
+              88.8889,
+              88.8889,
+              80.0,
+              78.8889,
+              83.3333,
+              85.5556,
+              84.4444,
+              87.7778,
+              87.7778,
+              83.3333,
+              84.4444,
+              84.4444,
+              87.7778,
+              88.8889,
+              88.8889,
+              83.3333,
+              86.6667,
+              88.8889,
+              90.0,
+              91.1111
+            ]
+          },
+          "l1_only": {
+            "selected_penalty": "l1",
+            "selected_C": 0.01,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 84.5833,
+            "val_tune_wga_percent": 73.3333,
+            "val_tune_worst_group": "g3 (car/bridge)",
+            "half_fit_test_avg_percent": 84.5486,
+            "half_fit_test_wga_percent": 64.4444,
+            "half_fit_test_worst_group": "g2 (car/downtown)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 84.9306,
+            "test_wga_32group_percent": 65.5556,
+            "test_worst_group": "g2 (car/downtown)",
+            "confusion_matrix": [
+              [
+                555,
+                31,
+                120,
+                14
+              ],
+              [
+                21,
+                631,
+                22,
+                46
+              ],
+              [
+                84,
+                7,
+                627,
+                2
+              ],
+              [
+                6,
+                57,
+                24,
+                633
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 77.08,
+              "motorcycle": 87.64,
+              "truck": 87.08,
+              "bicycle": 87.92
+            },
+            "per_group_test_acc_percent": [
+              85.5556,
+              83.3333,
+              65.5556,
+              76.6667,
+              73.3333,
+              74.4444,
+              82.2222,
+              75.5556,
+              87.7778,
+              92.2222,
+              88.8889,
+              88.8889,
+              91.1111,
+              88.8889,
+              81.1111,
+              82.2222,
+              83.3333,
+              87.7778,
+              86.6667,
+              91.1111,
+              88.8889,
+              84.4444,
+              86.6667,
+              87.7778,
+              86.6667,
+              90.0,
+              87.7778,
+              83.3333,
+              85.5556,
+              88.8889,
+              90.0,
+              91.1111
+            ]
+          },
+          "tuning_grid": [
+            {
+              "penalty": "l2",
+              "C": 1.0,
+              "val_tune_avg_percent": 83.8542,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g6 (car/park)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.7,
+              "val_tune_avg_percent": 84.0625,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.3,
+              "val_tune_avg_percent": 84.2708,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.1,
+              "val_tune_avg_percent": 84.8958,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.07,
+              "val_tune_avg_percent": 85.3125,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g6 (car/park)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.03,
+              "val_tune_avg_percent": 86.1458,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.01,
+              "val_tune_avg_percent": 85.5208,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g6 (car/park)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.003,
+              "val_tune_avg_percent": 85.3125,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.001,
+              "val_tune_avg_percent": 85.2083,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 1.0,
+              "val_tune_avg_percent": 85.4167,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.7,
+              "val_tune_avg_percent": 86.3542,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.3,
+              "val_tune_avg_percent": 85.5208,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g6 (car/park)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.1,
+              "val_tune_avg_percent": 85.1042,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g6 (car/park)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.07,
+              "val_tune_avg_percent": 85.3125,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g6 (car/park)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.03,
+              "val_tune_avg_percent": 85.0,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g6 (car/park)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.01,
+              "val_tune_avg_percent": 84.5833,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.003,
+              "val_tune_avg_percent": 66.875,
+              "val_tune_wga_percent": 0.0,
+              "val_tune_worst_group": "g16 (truck/highway)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.001,
+              "val_tune_avg_percent": 25.0,
+              "val_tune_wga_percent": 0.0,
+              "val_tune_worst_group": "g8 (motorcycle/highway)"
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "erm_baseline": {
+            "epoch": 299,
+            "val_avg_percent": 85.4688,
+            "val_wga_percent": 71.6667,
+            "val_worst_group": "g3 (car/bridge)",
+            "test_avg_percent": 85.0347,
+            "test_wga_percent": 65.5556,
+            "test_worst_group": "g2 (car/downtown)",
+            "per_group_test_acc_percent": [
+              87.7778,
+              85.5556,
+              65.5556,
+              78.8889,
+              74.4444,
+              72.2222,
+              78.8889,
+              75.5556,
+              88.8889,
+              92.2222,
+              90.0,
+              88.8889,
+              93.3333,
+              91.1111,
+              86.6667,
+              85.5556,
+              83.3333,
+              88.8889,
+              90.0,
+              90.0,
+              88.8889,
+              85.5556,
+              88.8889,
+              85.5556,
+              87.7778,
+              86.6667,
+              83.3333,
+              78.8889,
+              81.1111,
+              86.6667,
+              88.8889,
+              91.1111
+            ]
+          },
+          "primary": {
+            "selected_penalty": "l2",
+            "selected_C": 0.07,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 85.8333,
+            "val_tune_wga_percent": 70.0,
+            "val_tune_worst_group": "g5 (car/desert_road)",
+            "half_fit_test_avg_percent": 85.9722,
+            "half_fit_test_wga_percent": 67.7778,
+            "half_fit_test_worst_group": "g2 (car/downtown)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 85.8681,
+            "test_wga_32group_percent": 72.2222,
+            "test_worst_group": "g2 (car/downtown)",
+            "confusion_matrix": [
+              [
+                576,
+                37,
+                95,
+                12
+              ],
+              [
+                21,
+                642,
+                15,
+                42
+              ],
+              [
+                90,
+                9,
+                618,
+                3
+              ],
+              [
+                11,
+                57,
+                15,
+                637
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 80.0,
+              "motorcycle": 89.17,
+              "truck": 85.83,
+              "bicycle": 88.47
+            },
+            "per_group_test_acc_percent": [
+              86.6667,
+              87.7778,
+              72.2222,
+              83.3333,
+              75.5556,
+              78.8889,
+              81.1111,
+              74.4444,
+              84.4444,
+              92.2222,
+              87.7778,
+              92.2222,
+              92.2222,
+              91.1111,
+              83.3333,
+              90.0,
+              78.8889,
+              86.6667,
+              86.6667,
+              87.7778,
+              87.7778,
+              85.5556,
+              86.6667,
+              86.6667,
+              87.7778,
+              92.2222,
+              88.8889,
+              80.0,
+              91.1111,
+              90.0,
+              86.6667,
+              91.1111
+            ]
+          },
+          "l2_only": {
+            "selected_penalty": "l2",
+            "selected_C": 0.07,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 85.8333,
+            "val_tune_wga_percent": 70.0,
+            "val_tune_worst_group": "g5 (car/desert_road)",
+            "half_fit_test_avg_percent": 85.9722,
+            "half_fit_test_wga_percent": 67.7778,
+            "half_fit_test_worst_group": "g2 (car/downtown)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 85.8681,
+            "test_wga_32group_percent": 72.2222,
+            "test_worst_group": "g2 (car/downtown)",
+            "confusion_matrix": [
+              [
+                576,
+                37,
+                95,
+                12
+              ],
+              [
+                21,
+                642,
+                15,
+                42
+              ],
+              [
+                90,
+                9,
+                618,
+                3
+              ],
+              [
+                11,
+                57,
+                15,
+                637
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 80.0,
+              "motorcycle": 89.17,
+              "truck": 85.83,
+              "bicycle": 88.47
+            },
+            "per_group_test_acc_percent": [
+              86.6667,
+              87.7778,
+              72.2222,
+              83.3333,
+              75.5556,
+              78.8889,
+              81.1111,
+              74.4444,
+              84.4444,
+              92.2222,
+              87.7778,
+              92.2222,
+              92.2222,
+              91.1111,
+              83.3333,
+              90.0,
+              78.8889,
+              86.6667,
+              86.6667,
+              87.7778,
+              87.7778,
+              85.5556,
+              86.6667,
+              86.6667,
+              87.7778,
+              92.2222,
+              88.8889,
+              80.0,
+              91.1111,
+              90.0,
+              86.6667,
+              91.1111
+            ]
+          },
+          "l1_only": {
+            "selected_penalty": "l1",
+            "selected_C": 0.7,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 85.7292,
+            "val_tune_wga_percent": 70.0,
+            "val_tune_worst_group": "g16 (truck/highway)",
+            "half_fit_test_avg_percent": 85.8681,
+            "half_fit_test_wga_percent": 66.6667,
+            "half_fit_test_worst_group": "g2 (car/downtown)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 85.5556,
+            "test_wga_32group_percent": 68.8889,
+            "test_worst_group": "g2 (car/downtown)",
+            "confusion_matrix": [
+              [
+                568,
+                38,
+                97,
+                17
+              ],
+              [
+                19,
+                637,
+                13,
+                51
+              ],
+              [
+                87,
+                9,
+                620,
+                4
+              ],
+              [
+                10,
+                59,
+                12,
+                639
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 78.89,
+              "motorcycle": 88.47,
+              "truck": 86.11,
+              "bicycle": 88.75
+            },
+            "per_group_test_acc_percent": [
+              86.6667,
+              86.6667,
+              68.8889,
+              83.3333,
+              75.5556,
+              71.1111,
+              83.3333,
+              75.5556,
+              82.2222,
+              91.1111,
+              88.8889,
+              91.1111,
+              90.0,
+              91.1111,
+              83.3333,
+              90.0,
+              83.3333,
+              86.6667,
+              84.4444,
+              87.7778,
+              87.7778,
+              86.6667,
+              86.6667,
+              85.5556,
+              88.8889,
+              91.1111,
+              86.6667,
+              82.2222,
+              92.2222,
+              90.0,
+              86.6667,
+              92.2222
+            ]
+          },
+          "tuning_grid": [
+            {
+              "penalty": "l2",
+              "C": 1.0,
+              "val_tune_avg_percent": 86.5625,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.7,
+              "val_tune_avg_percent": 86.4583,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.3,
+              "val_tune_avg_percent": 86.0417,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.1,
+              "val_tune_avg_percent": 85.625,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.07,
+              "val_tune_avg_percent": 85.8333,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.03,
+              "val_tune_avg_percent": 85.7292,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g16 (truck/highway)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.01,
+              "val_tune_avg_percent": 85.7292,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g16 (truck/highway)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.003,
+              "val_tune_avg_percent": 85.1042,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g16 (truck/highway)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.001,
+              "val_tune_avg_percent": 84.7917,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g16 (truck/highway)"
+            },
+            {
+              "penalty": "l1",
+              "C": 1.0,
+              "val_tune_avg_percent": 85.625,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g16 (truck/highway)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.7,
+              "val_tune_avg_percent": 85.7292,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g16 (truck/highway)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.3,
+              "val_tune_avg_percent": 85.2083,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g16 (truck/highway)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.1,
+              "val_tune_avg_percent": 85.3125,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g16 (truck/highway)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.07,
+              "val_tune_avg_percent": 85.3125,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g16 (truck/highway)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.03,
+              "val_tune_avg_percent": 85.3125,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g16 (truck/highway)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.01,
+              "val_tune_avg_percent": 85.625,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g16 (truck/highway)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.003,
+              "val_tune_avg_percent": 84.2708,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g4 (car/construction_site)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.001,
+              "val_tune_avg_percent": 25.0,
+              "val_tune_wga_percent": 0.0,
+              "val_tune_worst_group": "g8 (motorcycle/highway)"
+            }
+          ]
+        }
+      ]
+    },
+    "dfr_bestval": {
+      "label": "DFR^Val (from ERM best_validation)",
+      "checkpoint": "best_validation.pt",
+      "aggregate": {
+        "test_avg_mean": 89.92,
+        "test_avg_sd": 2.14,
+        "test_wga_mean": 78.89,
+        "test_wga_sd": 4.84,
+        "half_fit_test_avg_mean": 90.42,
+        "half_fit_test_wga_mean": 79.63,
+        "roles": {
+          "A": {
+            "mean": 89.87,
+            "sd": 2.94,
+            "per_seed": [
+              90.81,
+              86.57,
+              92.22
+            ]
+          },
+          "N": {
+            "mean": 88.15,
+            "sd": 2.26,
+            "per_seed": [
+              89.21,
+              85.56,
+              89.68
+            ]
+          },
+          "C": {
+            "mean": 90.85,
+            "sd": 1.49,
+            "per_seed": [
+              91.75,
+              89.13,
+              91.67
+            ]
+          }
+        }
+      },
+      "runs": [
+        {
+          "seed": 1,
+          "erm_baseline": {
+            "epoch": 152,
+            "val_avg_percent": 89.4271,
+            "val_wga_percent": 78.3333,
+            "val_worst_group": "g3 (car/bridge)",
+            "test_avg_percent": 90.0,
+            "test_wga_percent": 83.3333,
+            "test_worst_group": "g2 (car/downtown)",
+            "per_group_test_acc_percent": [
+              92.2222,
+              88.8889,
+              83.3333,
+              87.7778,
+              83.3333,
+              84.4444,
+              88.8889,
+              85.5556,
+              94.4444,
+              95.5556,
+              96.6667,
+              95.5556,
+              98.8889,
+              94.4444,
+              88.8889,
+              91.1111,
+              83.3333,
+              85.5556,
+              86.6667,
+              87.7778,
+              88.8889,
+              84.4444,
+              90.0,
+              88.8889,
+              92.2222,
+              94.4444,
+              84.4444,
+              88.8889,
+              90.0,
+              93.3333,
+              95.5556,
+              95.5556
+            ]
+          },
+          "primary": {
+            "selected_penalty": "l1",
+            "selected_C": 0.01,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 90.625,
+            "val_tune_wga_percent": 76.6667,
+            "val_tune_worst_group": "g3 (car/bridge)",
+            "half_fit_test_avg_percent": 90.9722,
+            "half_fit_test_wga_percent": 82.2222,
+            "half_fit_test_worst_group": "g4 (car/construction_site)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 90.8681,
+            "test_wga_32group_percent": 81.1111,
+            "test_worst_group": "g5 (car/desert_road)",
+            "confusion_matrix": [
+              [
+                624,
+                22,
+                61,
+                13
+              ],
+              [
+                5,
+                680,
+                8,
+                27
+              ],
+              [
+                75,
+                7,
+                632,
+                6
+              ],
+              [
+                3,
+                33,
+                3,
+                681
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 86.67,
+              "motorcycle": 94.44,
+              "truck": 87.78,
+              "bicycle": 94.58
+            },
+            "per_group_test_acc_percent": [
+              93.3333,
+              91.1111,
+              82.2222,
+              86.6667,
+              83.3333,
+              81.1111,
+              88.8889,
+              86.6667,
+              94.4444,
+              95.5556,
+              94.4444,
+              93.3333,
+              98.8889,
+              95.5556,
+              90.0,
+              93.3333,
+              84.4444,
+              85.5556,
+              86.6667,
+              87.7778,
+              87.7778,
+              88.8889,
+              91.1111,
+              90.0,
+              94.4444,
+              94.4444,
+              95.5556,
+              91.1111,
+              94.4444,
+              96.6667,
+              95.5556,
+              94.4444
+            ]
+          },
+          "l2_only": {
+            "selected_penalty": "l2",
+            "selected_C": 0.001,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 90.7292,
+            "val_tune_wga_percent": 70.0,
+            "val_tune_worst_group": "g4 (car/construction_site)",
+            "half_fit_test_avg_percent": 90.1736,
+            "half_fit_test_wga_percent": 77.7778,
+            "half_fit_test_worst_group": "g2 (car/downtown)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 90.9028,
+            "test_wga_32group_percent": 83.3333,
+            "test_worst_group": "g2 (car/downtown)",
+            "confusion_matrix": [
+              [
+                631,
+                13,
+                62,
+                14
+              ],
+              [
+                15,
+                673,
+                4,
+                28
+              ],
+              [
+                71,
+                6,
+                635,
+                8
+              ],
+              [
+                3,
+                36,
+                2,
+                679
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 87.64,
+              "motorcycle": 93.47,
+              "truck": 88.19,
+              "bicycle": 94.31
+            },
+            "per_group_test_acc_percent": [
+              92.2222,
+              88.8889,
+              83.3333,
+              88.8889,
+              88.8889,
+              86.6667,
+              87.7778,
+              84.4444,
+              93.3333,
+              95.5556,
+              92.2222,
+              91.1111,
+              98.8889,
+              93.3333,
+              90.0,
+              93.3333,
+              86.6667,
+              86.6667,
+              86.6667,
+              85.5556,
+              87.7778,
+              90.0,
+              90.0,
+              92.2222,
+              94.4444,
+              95.5556,
+              91.1111,
+              92.2222,
+              94.4444,
+              96.6667,
+              93.3333,
+              96.6667
+            ]
+          },
+          "l1_only": {
+            "selected_penalty": "l1",
+            "selected_C": 0.01,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 90.625,
+            "val_tune_wga_percent": 76.6667,
+            "val_tune_worst_group": "g3 (car/bridge)",
+            "half_fit_test_avg_percent": 90.9722,
+            "half_fit_test_wga_percent": 82.2222,
+            "half_fit_test_worst_group": "g4 (car/construction_site)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 90.8681,
+            "test_wga_32group_percent": 81.1111,
+            "test_worst_group": "g5 (car/desert_road)",
+            "confusion_matrix": [
+              [
+                624,
+                22,
+                61,
+                13
+              ],
+              [
+                5,
+                680,
+                8,
+                27
+              ],
+              [
+                75,
+                7,
+                632,
+                6
+              ],
+              [
+                3,
+                33,
+                3,
+                681
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 86.67,
+              "motorcycle": 94.44,
+              "truck": 87.78,
+              "bicycle": 94.58
+            },
+            "per_group_test_acc_percent": [
+              93.3333,
+              91.1111,
+              82.2222,
+              86.6667,
+              83.3333,
+              81.1111,
+              88.8889,
+              86.6667,
+              94.4444,
+              95.5556,
+              94.4444,
+              93.3333,
+              98.8889,
+              95.5556,
+              90.0,
+              93.3333,
+              84.4444,
+              85.5556,
+              86.6667,
+              87.7778,
+              87.7778,
+              88.8889,
+              91.1111,
+              90.0,
+              94.4444,
+              94.4444,
+              95.5556,
+              91.1111,
+              94.4444,
+              96.6667,
+              95.5556,
+              94.4444
+            ]
+          },
+          "tuning_grid": [
+            {
+              "penalty": "l2",
+              "C": 1.0,
+              "val_tune_avg_percent": 88.4375,
+              "val_tune_wga_percent": 63.3333,
+              "val_tune_worst_group": "g4 (car/construction_site)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.7,
+              "val_tune_avg_percent": 88.9583,
+              "val_tune_wga_percent": 63.3333,
+              "val_tune_worst_group": "g4 (car/construction_site)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.3,
+              "val_tune_avg_percent": 89.1667,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g4 (car/construction_site)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.1,
+              "val_tune_avg_percent": 89.1667,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g4 (car/construction_site)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.07,
+              "val_tune_avg_percent": 89.2708,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g4 (car/construction_site)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.03,
+              "val_tune_avg_percent": 89.375,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g4 (car/construction_site)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.01,
+              "val_tune_avg_percent": 89.7917,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g4 (car/construction_site)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.003,
+              "val_tune_avg_percent": 90.3125,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g4 (car/construction_site)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.001,
+              "val_tune_avg_percent": 90.7292,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g4 (car/construction_site)"
+            },
+            {
+              "penalty": "l1",
+              "C": 1.0,
+              "val_tune_avg_percent": 88.75,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g2 (car/downtown)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.7,
+              "val_tune_avg_percent": 88.9583,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g2 (car/downtown)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.3,
+              "val_tune_avg_percent": 90.2083,
+              "val_tune_wga_percent": 63.3333,
+              "val_tune_worst_group": "g4 (car/construction_site)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.1,
+              "val_tune_avg_percent": 90.5208,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g4 (car/construction_site)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.07,
+              "val_tune_avg_percent": 90.3125,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g4 (car/construction_site)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.03,
+              "val_tune_avg_percent": 90.1042,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g4 (car/construction_site)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.01,
+              "val_tune_avg_percent": 90.625,
+              "val_tune_wga_percent": 76.6667,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.003,
+              "val_tune_avg_percent": 89.4792,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.001,
+              "val_tune_avg_percent": 25.0,
+              "val_tune_wga_percent": 0.0,
+              "val_tune_worst_group": "g8 (motorcycle/highway)"
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "erm_baseline": {
+            "epoch": 254,
+            "val_avg_percent": 89.4271,
+            "val_wga_percent": 80.0,
+            "val_worst_group": "g3 (car/bridge)",
+            "test_avg_percent": 90.7292,
+            "test_wga_percent": 83.3333,
+            "test_worst_group": "g2 (car/downtown)",
+            "per_group_test_acc_percent": [
+              93.3333,
+              91.1111,
+              83.3333,
+              91.1111,
+              83.3333,
+              84.4444,
+              90.0,
+              85.5556,
+              92.2222,
+              100.0,
+              96.6667,
+              94.4444,
+              96.6667,
+              94.4444,
+              91.1111,
+              91.1111,
+              87.7778,
+              87.7778,
+              86.6667,
+              91.1111,
+              90.0,
+              84.4444,
+              88.8889,
+              92.2222,
+              92.2222,
+              94.4444,
+              88.8889,
+              85.5556,
+              91.1111,
+              93.3333,
+              93.3333,
+              96.6667
+            ]
+          },
+          "primary": {
+            "selected_penalty": "l2",
+            "selected_C": 0.7,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 88.4375,
+            "val_tune_wga_percent": 76.6667,
+            "val_tune_worst_group": "g6 (car/park)",
+            "half_fit_test_avg_percent": 88.8194,
+            "half_fit_test_wga_percent": 74.4444,
+            "half_fit_test_worst_group": "g2 (car/downtown)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 87.4653,
+            "test_wga_32group_percent": 73.3333,
+            "test_worst_group": "g2 (car/downtown)",
+            "confusion_matrix": [
+              [
+                581,
+                30,
+                96,
+                13
+              ],
+              [
+                22,
+                656,
+                4,
+                38
+              ],
+              [
+                86,
+                7,
+                624,
+                3
+              ],
+              [
+                10,
+                42,
+                10,
+                658
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 80.69,
+              "motorcycle": 91.11,
+              "truck": 86.67,
+              "bicycle": 91.39
+            },
+            "per_group_test_acc_percent": [
+              82.2222,
+              85.5556,
+              73.3333,
+              85.5556,
+              81.1111,
+              76.6667,
+              84.4444,
+              76.6667,
+              92.2222,
+              96.6667,
+              91.1111,
+              88.8889,
+              95.5556,
+              91.1111,
+              87.7778,
+              85.5556,
+              88.8889,
+              85.5556,
+              84.4444,
+              84.4444,
+              83.3333,
+              85.5556,
+              91.1111,
+              90.0,
+              91.1111,
+              95.5556,
+              87.7778,
+              87.7778,
+              92.2222,
+              94.4444,
+              85.5556,
+              96.6667
+            ]
+          },
+          "l2_only": {
+            "selected_penalty": "l2",
+            "selected_C": 0.7,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 88.4375,
+            "val_tune_wga_percent": 76.6667,
+            "val_tune_worst_group": "g6 (car/park)",
+            "half_fit_test_avg_percent": 88.8194,
+            "half_fit_test_wga_percent": 74.4444,
+            "half_fit_test_worst_group": "g2 (car/downtown)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 87.4653,
+            "test_wga_32group_percent": 73.3333,
+            "test_worst_group": "g2 (car/downtown)",
+            "confusion_matrix": [
+              [
+                581,
+                30,
+                96,
+                13
+              ],
+              [
+                22,
+                656,
+                4,
+                38
+              ],
+              [
+                86,
+                7,
+                624,
+                3
+              ],
+              [
+                10,
+                42,
+                10,
+                658
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 80.69,
+              "motorcycle": 91.11,
+              "truck": 86.67,
+              "bicycle": 91.39
+            },
+            "per_group_test_acc_percent": [
+              82.2222,
+              85.5556,
+              73.3333,
+              85.5556,
+              81.1111,
+              76.6667,
+              84.4444,
+              76.6667,
+              92.2222,
+              96.6667,
+              91.1111,
+              88.8889,
+              95.5556,
+              91.1111,
+              87.7778,
+              85.5556,
+              88.8889,
+              85.5556,
+              84.4444,
+              84.4444,
+              83.3333,
+              85.5556,
+              91.1111,
+              90.0,
+              91.1111,
+              95.5556,
+              87.7778,
+              87.7778,
+              92.2222,
+              94.4444,
+              85.5556,
+              96.6667
+            ]
+          },
+          "l1_only": {
+            "selected_penalty": "l1",
+            "selected_C": 0.3,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 89.4792,
+            "val_tune_wga_percent": 76.6667,
+            "val_tune_worst_group": "g3 (car/bridge)",
+            "half_fit_test_avg_percent": 90.1042,
+            "half_fit_test_wga_percent": 78.8889,
+            "half_fit_test_worst_group": "g5 (car/desert_road)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 90.4167,
+            "test_wga_32group_percent": 78.8889,
+            "test_worst_group": "g5 (car/desert_road)",
+            "confusion_matrix": [
+              [
+                613,
+                24,
+                66,
+                17
+              ],
+              [
+                11,
+                668,
+                6,
+                35
+              ],
+              [
+                69,
+                4,
+                643,
+                4
+              ],
+              [
+                4,
+                31,
+                5,
+                680
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 85.14,
+              "motorcycle": 92.78,
+              "truck": 89.31,
+              "bicycle": 94.44
+            },
+            "per_group_test_acc_percent": [
+              92.2222,
+              85.5556,
+              80.0,
+              87.7778,
+              83.3333,
+              78.8889,
+              88.8889,
+              84.4444,
+              92.2222,
+              97.7778,
+              90.0,
+              93.3333,
+              97.7778,
+              92.2222,
+              88.8889,
+              90.0,
+              88.8889,
+              85.5556,
+              88.8889,
+              92.2222,
+              88.8889,
+              85.5556,
+              90.0,
+              94.4444,
+              93.3333,
+              96.6667,
+              94.4444,
+              87.7778,
+              94.4444,
+              96.6667,
+              94.4444,
+              97.7778
+            ]
+          },
+          "tuning_grid": [
+            {
+              "penalty": "l2",
+              "C": 1.0,
+              "val_tune_avg_percent": 88.2292,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g23 (truck/forest_path)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.7,
+              "val_tune_avg_percent": 88.4375,
+              "val_tune_wga_percent": 76.6667,
+              "val_tune_worst_group": "g6 (car/park)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.3,
+              "val_tune_avg_percent": 88.4375,
+              "val_tune_wga_percent": 76.6667,
+              "val_tune_worst_group": "g6 (car/park)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.1,
+              "val_tune_avg_percent": 88.8542,
+              "val_tune_wga_percent": 76.6667,
+              "val_tune_worst_group": "g6 (car/park)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.07,
+              "val_tune_avg_percent": 88.8542,
+              "val_tune_wga_percent": 76.6667,
+              "val_tune_worst_group": "g23 (truck/forest_path)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.03,
+              "val_tune_avg_percent": 89.1667,
+              "val_tune_wga_percent": 76.6667,
+              "val_tune_worst_group": "g23 (truck/forest_path)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.01,
+              "val_tune_avg_percent": 89.5833,
+              "val_tune_wga_percent": 76.6667,
+              "val_tune_worst_group": "g6 (car/park)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.003,
+              "val_tune_avg_percent": 89.4792,
+              "val_tune_wga_percent": 76.6667,
+              "val_tune_worst_group": "g6 (car/park)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.001,
+              "val_tune_avg_percent": 89.7917,
+              "val_tune_wga_percent": 76.6667,
+              "val_tune_worst_group": "g6 (car/park)"
+            },
+            {
+              "penalty": "l1",
+              "C": 1.0,
+              "val_tune_avg_percent": 88.2292,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.7,
+              "val_tune_avg_percent": 88.8542,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.3,
+              "val_tune_avg_percent": 89.4792,
+              "val_tune_wga_percent": 76.6667,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.1,
+              "val_tune_avg_percent": 89.6875,
+              "val_tune_wga_percent": 76.6667,
+              "val_tune_worst_group": "g6 (car/park)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.07,
+              "val_tune_avg_percent": 89.6875,
+              "val_tune_wga_percent": 76.6667,
+              "val_tune_worst_group": "g6 (car/park)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.03,
+              "val_tune_avg_percent": 89.5833,
+              "val_tune_wga_percent": 76.6667,
+              "val_tune_worst_group": "g6 (car/park)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.01,
+              "val_tune_avg_percent": 89.8958,
+              "val_tune_wga_percent": 76.6667,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.003,
+              "val_tune_avg_percent": 89.5833,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.001,
+              "val_tune_avg_percent": 25.0,
+              "val_tune_wga_percent": 0.0,
+              "val_tune_worst_group": "g8 (motorcycle/highway)"
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "erm_baseline": {
+            "epoch": 235,
+            "val_avg_percent": 90.1562,
+            "val_wga_percent": 80.0,
+            "val_worst_group": "g19 (truck/bridge)",
+            "test_avg_percent": 91.25,
+            "test_wga_percent": 84.4444,
+            "test_worst_group": "g4 (car/construction_site)",
+            "per_group_test_acc_percent": [
+              93.3333,
+              92.2222,
+              87.7778,
+              88.8889,
+              84.4444,
+              84.4444,
+              90.0,
+              84.4444,
+              94.4444,
+              97.7778,
+              96.6667,
+              95.5556,
+              98.8889,
+              94.4444,
+              92.2222,
+              93.3333,
+              85.5556,
+              85.5556,
+              90.0,
+              91.1111,
+              88.8889,
+              84.4444,
+              92.2222,
+              93.3333,
+              92.2222,
+              93.3333,
+              91.1111,
+              86.6667,
+              92.2222,
+              94.4444,
+              93.3333,
+              96.6667
+            ]
+          },
+          "primary": {
+            "selected_penalty": "l1",
+            "selected_C": 0.03,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 89.6875,
+            "val_tune_wga_percent": 73.3333,
+            "val_tune_worst_group": "g21 (truck/desert_road)",
+            "half_fit_test_avg_percent": 91.4583,
+            "half_fit_test_wga_percent": 82.2222,
+            "half_fit_test_worst_group": "g7 (car/forest_path)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 91.4236,
+            "test_wga_32group_percent": 82.2222,
+            "test_worst_group": "g7 (car/forest_path)",
+            "confusion_matrix": [
+              [
+                625,
+                20,
+                64,
+                11
+              ],
+              [
+                6,
+                680,
+                5,
+                29
+              ],
+              [
+                62,
+                5,
+                648,
+                5
+              ],
+              [
+                4,
+                34,
+                2,
+                680
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 86.81,
+              "motorcycle": 94.44,
+              "truck": 90.0,
+              "bicycle": 94.44
+            },
+            "per_group_test_acc_percent": [
+              92.2222,
+              90.0,
+              86.6667,
+              85.5556,
+              84.4444,
+              84.4444,
+              88.8889,
+              82.2222,
+              93.3333,
+              97.7778,
+              93.3333,
+              96.6667,
+              97.7778,
+              93.3333,
+              92.2222,
+              91.1111,
+              87.7778,
+              85.5556,
+              91.1111,
+              92.2222,
+              90.0,
+              86.6667,
+              93.3333,
+              93.3333,
+              93.3333,
+              95.5556,
+              94.4444,
+              90.0,
+              93.3333,
+              96.6667,
+              94.4444,
+              97.7778
+            ]
+          },
+          "l2_only": {
+            "selected_penalty": "l2",
+            "selected_C": 0.001,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 89.8958,
+            "val_tune_wga_percent": 73.3333,
+            "val_tune_worst_group": "g5 (car/desert_road)",
+            "half_fit_test_avg_percent": 91.5972,
+            "half_fit_test_wga_percent": 83.3333,
+            "half_fit_test_worst_group": "g7 (car/forest_path)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 91.3542,
+            "test_wga_32group_percent": 81.1111,
+            "test_worst_group": "g5 (car/desert_road)",
+            "confusion_matrix": [
+              [
+                624,
+                21,
+                60,
+                15
+              ],
+              [
+                9,
+                678,
+                5,
+                28
+              ],
+              [
+                63,
+                5,
+                649,
+                3
+              ],
+              [
+                2,
+                35,
+                3,
+                680
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 86.67,
+              "motorcycle": 94.17,
+              "truck": 90.14,
+              "bicycle": 94.44
+            },
+            "per_group_test_acc_percent": [
+              93.3333,
+              88.8889,
+              86.6667,
+              86.6667,
+              84.4444,
+              81.1111,
+              88.8889,
+              83.3333,
+              93.3333,
+              97.7778,
+              94.4444,
+              94.4444,
+              97.7778,
+              92.2222,
+              91.1111,
+              92.2222,
+              87.7778,
+              86.6667,
+              90.0,
+              94.4444,
+              90.0,
+              84.4444,
+              93.3333,
+              94.4444,
+              93.3333,
+              95.5556,
+              94.4444,
+              88.8889,
+              93.3333,
+              96.6667,
+              95.5556,
+              97.7778
+            ]
+          },
+          "l1_only": {
+            "selected_penalty": "l1",
+            "selected_C": 0.03,
+            "val_tune_n": 960,
+            "val_tune_avg_percent": 89.6875,
+            "val_tune_wga_percent": 73.3333,
+            "val_tune_worst_group": "g21 (truck/desert_road)",
+            "half_fit_test_avg_percent": 91.4583,
+            "half_fit_test_wga_percent": 82.2222,
+            "half_fit_test_worst_group": "g7 (car/forest_path)",
+            "test_n": 2880,
+            "test_overall_acc_percent": 91.4236,
+            "test_wga_32group_percent": 82.2222,
+            "test_worst_group": "g7 (car/forest_path)",
+            "confusion_matrix": [
+              [
+                625,
+                20,
+                64,
+                11
+              ],
+              [
+                6,
+                680,
+                5,
+                29
+              ],
+              [
+                62,
+                5,
+                648,
+                5
+              ],
+              [
+                4,
+                34,
+                2,
+                680
+              ]
+            ],
+            "classes": [
+              "car",
+              "motorcycle",
+              "truck",
+              "bicycle"
+            ],
+            "per_class_recall_percent": {
+              "car": 86.81,
+              "motorcycle": 94.44,
+              "truck": 90.0,
+              "bicycle": 94.44
+            },
+            "per_group_test_acc_percent": [
+              92.2222,
+              90.0,
+              86.6667,
+              85.5556,
+              84.4444,
+              84.4444,
+              88.8889,
+              82.2222,
+              93.3333,
+              97.7778,
+              93.3333,
+              96.6667,
+              97.7778,
+              93.3333,
+              92.2222,
+              91.1111,
+              87.7778,
+              85.5556,
+              91.1111,
+              92.2222,
+              90.0,
+              86.6667,
+              93.3333,
+              93.3333,
+              93.3333,
+              95.5556,
+              94.4444,
+              90.0,
+              93.3333,
+              96.6667,
+              94.4444,
+              97.7778
+            ]
+          },
+          "tuning_grid": [
+            {
+              "penalty": "l2",
+              "C": 1.0,
+              "val_tune_avg_percent": 89.2708,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.7,
+              "val_tune_avg_percent": 89.4792,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.3,
+              "val_tune_avg_percent": 89.5833,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.1,
+              "val_tune_avg_percent": 89.375,
+              "val_tune_wga_percent": 63.3333,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.07,
+              "val_tune_avg_percent": 89.6875,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.03,
+              "val_tune_avg_percent": 90.2083,
+              "val_tune_wga_percent": 66.6667,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.01,
+              "val_tune_avg_percent": 90.5208,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.003,
+              "val_tune_avg_percent": 90.3125,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l2",
+              "C": 0.001,
+              "val_tune_avg_percent": 89.8958,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l1",
+              "C": 1.0,
+              "val_tune_avg_percent": 89.7917,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.7,
+              "val_tune_avg_percent": 89.8958,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g3 (car/bridge)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.3,
+              "val_tune_avg_percent": 90.625,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.1,
+              "val_tune_avg_percent": 90.2083,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.07,
+              "val_tune_avg_percent": 89.8958,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g21 (truck/desert_road)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.03,
+              "val_tune_avg_percent": 89.6875,
+              "val_tune_wga_percent": 73.3333,
+              "val_tune_worst_group": "g21 (truck/desert_road)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.01,
+              "val_tune_avg_percent": 89.6875,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.003,
+              "val_tune_avg_percent": 90.1042,
+              "val_tune_wga_percent": 70.0,
+              "val_tune_worst_group": "g5 (car/desert_road)"
+            },
+            {
+              "penalty": "l1",
+              "C": 0.001,
+              "val_tune_avg_percent": 25.0,
+              "val_tune_wga_percent": 0.0,
+              "val_tune_worst_group": "g8 (motorcycle/highway)"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -87,6 +87,12 @@ _DATASET_CFG = {
         'model'          : 'bert',
         'data_subdir'    : 'civilcomments',
     },
+    'RoadVehicles': {
+        'target_name'    : 'vehicle',
+        'confounder_names': ['place'],
+        'model'          : 'resnet50',
+        'data_subdir'    : 'roadvehicles',
+    },
 }
 
 _IDENTITY_COLS = [
@@ -165,7 +171,7 @@ def parse_args():
     args.root_dir          = os.path.join(args.data_dir, cfg['data_subdir'])
 
     # Dataset-specific augmentation: --augment_data alone is sufficient
-    args.augment_photometric = (args.augment_data and args.dataset == 'CUB')
+    args.augment_photometric = (args.augment_data and args.dataset in {'CUB', 'RoadVehicles'})
     args.augment_rotate      = (args.augment_data and args.dataset == 'CelebA')
 
     # Fields required by prepare_data / LossComputer / train

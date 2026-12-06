@@ -1,0 +1,113 @@
+{
+  "vanilla_a0.10": {
+    "ess_pct": 6.95,
+    "per_class_ess_pct": [
+      4.67,
+      14.74
+    ],
+    "ratio_C_A": 10.684,
+    "max_w": 33.594
+  },
+  "vanilla_a0.30": {
+    "ess_pct": 38.19,
+    "per_class_ess_pct": [
+      49.1,
+      55.06
+    ],
+    "ratio_C_A": 2.953,
+    "max_w": 20.004
+  },
+  "auto_ess_t0.25": {
+    "mode": "auto_ess_l1",
+    "target_ess_ratio": 0.25,
+    "target_chi2": 3.0,
+    "clip_cap": 20.0,
+    "global_ess": 854.65,
+    "global_ess_pct": 17.82,
+    "mean_temp_mad": 1.02509,
+    "mean_alpha_equiv": 0.21211,
+    "per_class": {
+      "0": {
+        "n": 3682,
+        "temp_mad": 1.07265,
+        "alpha_equiv": 0.1942,
+        "ess": 920.5,
+        "ess_pct": 25.0,
+        "chi2": 3.0,
+        "max_w": 20.586
+      },
+      "1": {
+        "n": 1113,
+        "temp_mad": 0.97752,
+        "alpha_equiv": 0.23003,
+        "ess": 278.25,
+        "ess_pct": 25.0,
+        "chi2": 3.0,
+        "max_w": 20.291
+      }
+    },
+    "ratio_C_A": 5.035
+  },
+  "auto_ess_t0.35": {
+    "mode": "auto_ess_l1",
+    "target_ess_ratio": 0.35,
+    "target_chi2": 1.8571,
+    "clip_cap": 20.0,
+    "global_ess": 1196.52,
+    "global_ess_pct": 24.95,
+    "mean_temp_mad": 1.25136,
+    "mean_alpha_equiv": 0.25936,
+    "per_class": {
+      "0": {
+        "n": 3682,
+        "temp_mad": 1.29381,
+        "alpha_equiv": 0.23424,
+        "ess": 1288.7,
+        "ess_pct": 35.0,
+        "chi2": 1.8571,
+        "max_w": 20.18
+      },
+      "1": {
+        "n": 1113,
+        "temp_mad": 1.20892,
+        "alpha_equiv": 0.28448,
+        "ess": 389.55,
+        "ess_pct": 35.0,
+        "chi2": 1.8571,
+        "max_w": 19.155
+      }
+    },
+    "ratio_C_A": 3.994
+  },
+  "auto_ess_t0.43": {
+    "mode": "auto_ess_l1",
+    "target_ess_ratio": 0.43,
+    "target_chi2": 1.3256,
+    "clip_cap": 20.0,
+    "global_ess": 1470.01,
+    "global_ess_pct": 30.66,
+    "mean_temp_mad": 1.42781,
+    "mean_alpha_equiv": 0.29559,
+    "per_class": {
+      "0": {
+        "n": 3682,
+        "temp_mad": 1.48879,
+        "alpha_equiv": 0.26954,
+        "ess": 1583.26,
+        "ess_pct": 43.0,
+        "chi2": 1.3256,
+        "max_w": 20.05
+      },
+      "1": {
+        "n": 1113,
+        "temp_mad": 1.36683,
+        "alpha_equiv": 0.32164,
+        "ess": 478.59,
+        "ess_pct": 43.0,
+        "chi2": 1.3256,
+        "max_w": 14.451
+      }
+    },
+    "ratio_C_A": 3.422
+  }
+}

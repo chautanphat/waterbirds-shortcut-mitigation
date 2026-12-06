@@ -1,90 +1,70 @@
-# Background Shortcut Learning Mitigation
+# Dual-$\chi^2$ POTER: Diagnosing and Stabilizing Optimal-Transport Reweighting under Multi-Class Spurious Correlations
 
-This project explores methods for mitigating shortcut learning and spurious correlations in machine-learning systems.
+Official code, diagnostic testbed (**RoadVehicles $4\times 8$**), audited experiment logs, solver unit tests, and Springer LNCS manuscript for **Dual-$\chi^2$ POTER**.
 
-The repository is intended for collaborative research across multiple datasets, baselines, and mitigation methods. The root README gives only the project-level conventions; detailed setup, implementation, and experiment guides belong in [`docs/`](docs/) and in the documentation for each method.
-
-## Repository layout
-
-The following is the intended repository structure. Directories are added as the project needs them; this layout is a shared convention, not a claim that every component already exists.
+## Repository Structure
 
 ```text
-waterbirds-shortcut-mitigation/
-├── README.md                   # Short project entry point
-├── requirements.txt            # Shared dependencies, when stable
-├── .github/                    # Issue/PR templates and GitHub workflows
-├── baselines/                  # Preserved external implementations
-│   └── <method-name>/
-├── configs/                    # YAML settings for datasets, baselines, and methods
-├── data/                       # Download/setup instructions; no raw data in Git
-├── docs/                       # Protocol, dataset, methods, and experiment documentation
-├── notebooks/                  # Exploration, debugging, and visualisation
-├── scripts/                    # Project-level train/evaluate/reproduce entry points
-├── src/
-│   ├── datasets/               # Shared data loading and transforms
-│   ├── models/                 # Shared backbones and classifiers
-│   ├── evaluation/             # Shared metrics and evaluation utilities
-│   ├── utils/                  # Shared seeding, logging, and checkpoint utilities
-│   └── methods/                # Project-owned or integrated method implementations
-│       └── <method-name>/
-│           └── ...             # Independent method implementations
-├── tests/                      # Tests for shared code and methods
-├── experiments/                # Experiment records and tracked metadata
-└── results/                    # Lightweight summaries, tables, and plots
+POTER/
+├── baselines/poter/                  # Core OT reweighting, Per-Class Auto-ESS, & Exact Fast-DRO workers
+│   ├── ot_reweight.py                # Sinkhorn OT potentials + Per-Class Auto-ESS (brentq + fallback logging)
+│   └── scripts/
+│       ├── fast_matrix_c_hard_worker.py   # RoadVehicles trainer + shift-invariant FP64 exact Fast-DRO solver
+│       └── fast_waterbirds_worker.py      # Waterbirds trainer (2x2 regression benchmark)
+├── road_vehicles_4x8_poter/          # Leakage-safe RoadVehicles 4x8 (32-group) dataset generation pipeline
+├── notebooks/                        # Self-contained Kaggle 2xT4 notebooks for all benchmarks & ablations
+├── scripts/
+│   ├── generate_dual_chi2_paper_figures.py   # Generates all 5 publication vector PDF/PNG figures from logs
+│   ├── audit_paper_manifests_and_logs.py     # Reproduces manifest, Bayes ceiling, source reuse, & metric audits
+│   ├── run_dfr_roadvehicles.py               # Canonical FP32 DFR^Val evaluation on RoadVehicles
+│   ├── audit_roadvehicles_visual_quality.py  # Visibility & compositing quality audit
+│   └── prepare_waterbirds.py                 # Waterbirds dataset preparation utilities
+├── tests/
+│   └── test_dual_chi2_solvers.py     # 13-case Fast-DRO vs CPU convex primal solver & 9-case Auto-ESS unit tests
+├── results/                          # Lightweight audited JSON/CSV/PNG logs & revision_audit.md (no .pt weights)
+│   ├── dual_chi2/                    # Matrix C-Hard & Waterbirds (tau=0.12, 0.18, 0.43) + revision_audit.md
+│   ├── auto_ess_l1/                  # Module 1 (Per-Class Auto-ESS) ablations on Matrix C-Hard
+│   ├── matrix_c_hard/                # 18-run Matrix C-Hard benchmark (ERM, POTER, GroupDRO)
+│   ├── erm_roadvehicles/             # Matrix C-Moderate ERM 3-seed logs
+│   ├── groupdro_roadvehicles/        # Matrix C-Moderate GroupDRO 3-seed logs
+│   ├── poter_roadvehicles/           # Matrix C-Moderate POTER 3-seed logs
+│   ├── poter_roadvehicles_ablation/  # Matrix C-Moderate alpha sharpness sweep
+│   ├── dfr_roadvehicles/             # DFR^Val evaluation logs
+│   └── poter/                        # Waterbirds vanilla POTER reproduction logs
+├── paper_dual_chi2_poter/            # Complete Springer LNCS LaTeX manuscript (<15 pages) + supplementary.tex
+├── configs/poter/                    # Reference Waterbirds POTER configuration
+└── docs/                             # Research handoffs & experiment design records
 ```
 
-Use `baselines/<method-name>/` for an official external implementation that is being preserved and reproduced. Use `src/methods/<method-name>/` for a method implemented by this project, reimplemented from a paper, or integrated into the project's common framework. Store tracked experiment settings in `configs/` or `experiments/`; keep raw data, large checkpoints, caches, and local logs out of version control.
+## Key Verified Results (3-Seed Mean of Per-Seed WGA $\pm$ SD)
 
-## Shared ERM
+| Benchmark | Method | Train / Val Group Labels | Test Avg (%) | Test WGA (%) |
+|---|---|---|---:|---:|
+| **RoadVehicles Hard** ($4\times 8$, $80\%$ ceiling) | Plain ERM | No / Sel | $86.53 \pm 0.24$ | $63.70 \pm 2.31$ |
+| | Default POTER ($\alpha=0.10$) | No / Ref+Sel | $87.42 \pm 0.30$ | $62.22 \pm 2.94$ |
+| | Fast-DRO Only ($\rho=0.50$) | No / Sel | $87.50 \pm 0.37$ | $68.52 \pm 1.70$ |
+| | Tuned POTER ($\alpha=0.30$) | No / Ref+Sel | $89.83 \pm 0.28$ | $78.52 \pm 1.28$ |
+| | Auto-ESS Only ($\tau=0.43$) | No / Ref+Sel | $89.83 \pm 0.22$ | $77.78 \pm 1.11$ |
+| | Auto-ESS Only ($\tau=0.35$) | No / Ref+Sel | $89.81 \pm 0.21$ | $79.26 \pm 1.70$ |
+| | **Dual-$\chi^2$ POTER ($\tau=0.43, \rho=0.50$)** | **No / Ref+Sel** | **$90.28 \pm 0.23$** | **$80.37 \pm 1.28$** |
+| | Plain ERM + AFR (GLF) | No / Bal. Val | $90.16 \pm 0.35$ | $82.22 \pm 1.11$ |
+| | $\text{DFR}^{\text{Val}}$ (ERM-best) | No / Bal. Val | $90.29$ | $82.96 \pm 1.28$ |
+| | GroupDRO (Oracle) | **Yes** / Sel | $89.34 \pm 0.27$ | $82.22 \pm 0.00$ |
+| **Waterbirds** ($2\times 2$, $95\%$ shortcut) | Vanilla POTER ($\alpha=0.10$, paper) | No / Ref+Sel | NR | $90.9 \pm 0.3$ |
+| | **Dual-$\chi^2$ POTER ($\tau=0.12, \rho=0.50$)** | **No / Ref+Sel** | **$96.95$ (Adj) / $94.38$** | **$90.50 \pm 0.16$** |
 
-Use `python scripts/train_erm.py` for the repository-wide, DPE-aligned standard ERM baseline. Its reusable dataset, backbone, evaluation, and feature-export modules live in `src/`; settings are in [`configs/erm/waterbirds_standard.yaml`](configs/erm/waterbirds_standard.yaml). See the [shared ERM guide](src/methods/erm/README.md) for setup, evaluation, and DPE handoff commands.
+## Quick Verification
 
-## Waterbirds Prediction Viewer
+```bash
+pip install -r requirements.txt
 
-Open [`scripts/viewer.html`](scripts/viewer.html) directly in Chrome or Edge to inspect per-image Waterbirds predictions across **DPE**, **AutoBackSwap**, **POTER**, and **ERM** (no local server required):
+# 1. Run Auto-ESS & Exact Mini-Batch Fast-DRO unit tests (vs CPU convex primal solver)
+python tests/test_dual_chi2_solvers.py
 
-1. **Predictions auto-load on open:** All 13 exported test runs under `experiments/` are pre-bundled in the HTML viewer for instant comparison across subpopulation groups (`G1–G4`), **Common Failures (All Wrong)**, **Methods Disagree**, **Compare A vs B**, and the **Bird Species Failure Ranking**.
-2. **Load bird photos (optional):** Click **`2. 🖼️ Load Bird Photos (data/waterbirds/)`** in the top bar and select your local `data/waterbirds` folder to render the bird photographs on each card.
-
-See the [Waterbirds Prediction Viewer Guide](docs/viewer.md), [Export Predictions Guide](docs/export_predictions.md), and [Shared Prediction CSV Protocol](docs/prediction_protocol.md) for details on exporting new methods (such as GroupDRO) and validating `predictions.csv` artifacts.
-
-## Team workflow
-
-For full contributor operating rules, repository conventions, and the baseline integration lifecycle, refer to [`CONTRIBUTING.md`](CONTRIBUTING.md).
-
-- Create a focused branch for each feature, method, experiment, fix, or documentation change.
-- Keep commits small and describe what changed.
-- Open a pull request for review when the work is ready.
-- Include validation steps and important configuration details in the pull request.
-- Keep unrelated changes and generated files out of the pull request.
-
-Suggested branch names:
-
-```text
-feature/<description>
-method/<name>
-experiment/<description>
-fix/<description>
-docs/<description>
+# 2. Regenerate all 5 publication vector figures directly from results/ logs
+python scripts/generate_dual_chi2_paper_figures.py
 ```
 
-## Adding a method
-
-For an official external implementation, add it under `baselines/<method-name>/` and preserve its source, README, dependencies, configurations, license notices, and original execution flow. Avoid unnecessary source changes.
-
-For a project-owned or integrated implementation, add it under `src/methods/<method-name>/` and include a method-level README with:
-
-- summary of the method (source, mechanism, architectures, pipeline,...);
-- setup and dependencies;
-- dataset expectations;
-- reproducible commands;
-- baseline and evaluation details; and
-- known limitations.
-
-Record the dataset, split, seed, model, main hyperparameters, environment, and metrics for meaningful experiments. Store tracked configurations in `configs/` or `experiments/`, and record the exact command in the method README and experiment log. Clearly distinguish exploratory results, smoke tests, and verified benchmark results.
-
-See [`docs/`](docs/) and [`CONTRIBUTING.md`](CONTRIBUTING.md) for detailed project guidance and the existing method directories for implementation-specific documentation.
-
-## DPE experiment evidence
-
-The [five-seed verification report](results/dpe/five_seed_verification_20261112/README.md) gives the current results, uncertainty and supported claims. The [results index](results/dpe/README.md) separates current evidence from historical checks; [notebook notes](notebooks/README.md) describe available workflows.
+## Notes for GitHub & Large Files
+- Local datasets (`data/`), model checkpoints (`*.pt`, `*.pth`), and archive bundles (`*.zip`) are excluded via `.gitignore`.
+- All reported tables, figures, and audits trace directly to lightweight JSON/CSV logs preserved under `results/`.

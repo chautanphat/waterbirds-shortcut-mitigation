@@ -13,18 +13,22 @@ class DRODataset(Dataset):
         group_array = []
         y_array = []
 
-        # for x,y,g in self:
-        #     group_array.append(g)
-        #     y_array.append(y)
+        # Fast path for datasets that expose metadata arrays directly without decoding JPEGs
+        if process_item_fn is None and hasattr(dataset, "dataset") and hasattr(dataset, "indices") and getattr(dataset.dataset, "_fast_metadata_arrays", False):
+            idx_arr = np.asarray(dataset.indices, dtype=np.int64)
+            self._group_array = torch.from_numpy(np.asarray(dataset.dataset.group_array, dtype=np.int64)[idx_arr].copy()).long()
+            self._y_array = torch.from_numpy(np.asarray(dataset.dataset.y_array, dtype=np.int64)[idx_arr].copy()).long()
+        elif process_item_fn is None and getattr(dataset, "_fast_metadata_arrays", False):
+            self._group_array = torch.from_numpy(np.asarray(dataset.group_array, dtype=np.int64).copy()).long()
+            self._y_array = torch.from_numpy(np.asarray(dataset.y_array, dtype=np.int64).copy()).long()
+        else:
+            for item in self:
+                x, y, g = item[:3]
+                group_array.append(g)
+                y_array.append(y)
+            self._group_array = torch.LongTensor(group_array)
+            self._y_array = torch.LongTensor(y_array)
 
-        for item in self:
-            x, y, g = item[:3]
-            group_array.append(g)
-            y_array.append(y)
-
-    
-        self._group_array = torch.LongTensor(group_array)
-        self._y_array = torch.LongTensor(y_array)
         self._group_counts = (torch.arange(self.n_groups).unsqueeze(1)==self._group_array).sum(1).float()
         self._y_counts = (torch.arange(self.n_classes).unsqueeze(1)==self._y_array).sum(1).float()
 

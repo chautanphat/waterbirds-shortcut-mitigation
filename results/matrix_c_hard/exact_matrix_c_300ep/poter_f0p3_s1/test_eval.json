@@ -1,0 +1,104 @@
+{
+  "run_name": "poter_f0p3_s1",
+  "method": "poter",
+  "seed": 1,
+  "f_power": 0.3,
+  "epochs_completed": 300,
+  "best_epoch": 298,
+  "val_avg_percent": 89.0625,
+  "val_wga_percent": 80.0,
+  "val_worst_group": "g3 (car/bridge)",
+  "test_avg_percent": 90.1389,
+  "test_wga_percent": 80.0,
+  "test_worst_group": "g7 (car/forest_path)",
+  "last_epoch_test_avg_percent": 89.8264,
+  "last_epoch_test_wga_percent": 76.6667,
+  "role_means_percent": {
+    "aligned": 91.4141,
+    "neutral": 87.7778,
+    "conflicting": 90.3175
+  },
+  "shortcut_gap_A_minus_C_pp": 1.0966,
+  "per_class_recall_percent": {
+    "car": 85.69,
+    "motorcycle": 95.83,
+    "truck": 89.03,
+    "bicycle": 90.0
+  },
+  "confusion_matrix": [
+    [
+      617,
+      25,
+      70,
+      8
+    ],
+    [
+      10,
+      690,
+      8,
+      12
+    ],
+    [
+      65,
+      7,
+      641,
+      7
+    ],
+    [
+      3,
+      64,
+      5,
+      648
+    ]
+  ],
+  "per_group_test_acc_percent": [
+    87.7778,
+    88.8889,
+    85.5556,
+    84.4444,
+    81.1111,
+    88.8889,
+    88.8889,
+    80.0,
+    94.4444,
+    97.7778,
+    97.7778,
+    97.7778,
+    98.8889,
+    94.4444,
+    91.1111,
+    94.4444,
+    86.6667,
+    84.4444,
+    86.6667,
+    90.0,
+    91.1111,
+    87.7778,
+    91.1111,
+    94.4444,
+    92.2222,
+    91.1111,
+    81.1111,
+    86.6667,
+    90.0,
+    93.3333,
+    92.2222,
+    93.3333
+  ],
+  "adv_probs_at_best_val": null,
+  "ot_summary": {
+    "f_power": 0.3,
+    "clip_cap": 20.0,
+    "reg_scale": 0.03,
+    "mean_A": 0.9241,
+    "mean_N": 1.4982,
+    "mean_C": 2.5178,
+    "ratio_C_over_A": 2.725,
+    "max_w": 18.444,
+    "ess": 1710.3,
+    "ess_pct": 42.76
+  },
+  "metadata_sha256": "42e35ba2119d480f27ec3119db263d820a2aadb60fc01856bb0500d27242c216",
+  "runtime_minutes": 96.92,
+  "mean_epoch_seconds": 19.27
+}

@@ -1,0 +1,67 @@
+{
+  "dataset": "Waterbirds",
+  "method": "poter",
+  "seed": 1,
+  "epochs": 300,
+  "batch_size": 128,
+  "lr": 1e-05,
+  "weight_decay": 1.0,
+  "f_power": null,
+  "auto_ess_tau": 0.18,
+  "fast_dro_rho": 0.5,
+  "clip_cap": 20.0,
+  "reg_scale": 0.03,
+  "amp_fp16": true,
+  "augment_data": true,
+  "metadata_sha256": "2f023b9dc371f6fbb82c7cb810ff0f03e19c54c8055a2e37517ae7bb56644362",
+  "cache_sha256": "3f81756c1d7ede9795f286264ae6db5303b190b56d7d8193c644c34cfc0ebbd7",
+  "ot_summary": {
+    "mode": "auto_ess_l1",
+    "f_power": null,
+    "auto_ess_tau": 0.18,
+    "clip_cap": 20.0,
+    "reg_scale": 0.03,
+    "mean_A": 0.7903,
+    "mean_C": 4.9791,
+    "ratio_C_over_A": 6.3,
+    "per_group_mean_w": [
+      0.4854,
+      3.8011,
+      8.8498,
+      1.7993
+    ],
+    "max_w": 45.134,
+    "ess": 615.4,
+    "ess_pct": 12.83,
+    "auto_ess_details": {
+      "mode": "auto_ess_l1",
+      "target_ess_ratio": 0.18,
+      "target_chi2": 4.5556,
+      "clip_cap": 20.0,
+      "global_ess": 615.35,
+      "global_ess_pct": 12.83,
+      "mean_temp_mad": 0.85377,
+      "mean_alpha_equiv": 0.17662,
+      "per_class": {
+        "0": {
+          "n": 3682,
+          "temp_mad": 0.89528,
+          "alpha_equiv": 0.16209,
+          "ess": 662.76,
+          "ess_pct": 18.0,
+          "chi2": 4.5556,
+          "max_w": 21.746
+        },
+        "1": {
+          "n": 1113,
+          "temp_mad": 0.81227,
+          "alpha_equiv": 0.19114,
+          "ess": 200.34,
+          "ess_pct": 18.0,
+          "chi2": 4.5556,
+          "max_w": 20.953
+        }
+      }
+    }
+  }
+}

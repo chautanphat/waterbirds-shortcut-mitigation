@@ -1,0 +1,109 @@
+{
+  "timestamp_utc": "2026-11-22T14:09:00+00:00",
+  "project_root": "C:\\Users\\ADMIN\\OneDrive - KonTum01\\Desktop\\POTER\\road_vehicles_4x8_poter",
+  "gate0_ready": false,
+  "gate4_matrix_c_ready": false,
+  "blockers": [
+    "Missing foreground archive: C:\\Users\\ADMIN\\OneDrive - KonTum01\\Desktop\\POTER\\road_vehicles_4x8_poter\\data\\raw\\foregrounds.zip (user Drive folder ID: 1pvImdtpPvSuCsHPrQvt1yrosRmv8N9gH)",
+    "Missing background archive: C:\\Users\\ADMIN\\OneDrive - KonTum01\\Desktop\\POTER\\road_vehicles_4x8_poter\\data\\raw\\backgrounds.zip (user Drive folder ID: 1pvImdtpPvSuCsHPrQvt1yrosRmv8N9gH)",
+    "Insufficient free disk space: 2.25 GB free (minimum 5.0 GB required)."
+  ],
+  "warnings": [
+    "Package 'ultralytics' not installed (required for Stage 1 YOLO11x/YOLOv8x background cleaning).",
+    "Neither 'timm' (for HuggingFace BiRefNet) nor 'onnxruntime' (for ONNX BiRefNet) is installed for Stage 2.",
+    "Gate 4 pending (Matrix C / group roles not yet filled): Matrix C has 32 unfilled/null weight(s). Supply all 32 weights explicitly (first missing: ['car/highway (group 0)', 'car/parking_lot (group 1)', 'car/downtown (group 2)', 'car/bridge (group 3)', 'car/construction_site (group 4)'])."
+  ],
+  "disk": {
+    "total_gb": 194.01,
+    "free_gb": 2.25,
+    "warn_gb": 20.0,
+    "fail_gb": 5.0
+  },
+  "archives": {
+    "foreground": {
+      "path": "C:\\Users\\ADMIN\\OneDrive - KonTum01\\Desktop\\POTER\\road_vehicles_4x8_poter\\data\\raw\\foregrounds.zip",
+      "exists": false,
+      "size_bytes": null,
+      "sha256": null,
+      "zip_valid": false
+    },
+    "background": {
+      "path": "C:\\Users\\ADMIN\\OneDrive - KonTum01\\Desktop\\POTER\\road_vehicles_4x8_poter\\data\\raw\\backgrounds.zip",
+      "exists": false,
+      "size_bytes": null,
+      "sha256": null,
+      "zip_valid": false
+    }
+  },
+  "matrix_c": {
+    "path": "C:\\Users\\ADMIN\\OneDrive - KonTum01\\Desktop\\POTER\\road_vehicles_4x8_poter\\configs\\matrix_c.yaml",
+    "valid": false,
+    "error": "Matrix C has 32 unfilled/null weight(s). Supply all 32 weights explicitly (first missing: ['car/highway (group 0)', 'car/parking_lot (group 1)', 'car/downtown (group 2)', 'car/bridge (group 3)', 'car/construction_site (group 4)'])."
+  },
+  "packages": {
+    "torch": {
+      "installed": true,
+      "version": "2.5.1"
+    },
+    "torchvision": {
+      "installed": true,
+      "version": "0.20.1"
+    },
+    "PIL": {
+      "installed": true,
+      "version": "12.3.0"
+    },
+    "cv2": {
+      "installed": true,
+      "version": "4.10.0"
+    },
+    "numpy": {
+      "installed": true,
+      "version": "1.26.4"
+    },
+    "pandas": {
+      "installed": true,
+      "version": "2.3.3"
+    },
+    "pyarrow": {
+      "installed": true,
+      "version": "25.0.1"
+    },
+    "yaml": {
+      "installed": true,
+      "version": "6.0.3"
+    },
+    "scipy": {
+      "installed": true,
+      "version": "1.15.3"
+    },
+    "sklearn": {
+      "installed": true,
+      "version": "1.7.2"
+    },
+    "ultralytics": {
+      "installed": false,
+      "version": null
+    },
+    "transformers": {
+      "installed": true,
+      "version": "4.44.2"
+    },
+    "timm": {
+      "installed": false,
+      "version": null
+    },
+    "onnxruntime": {
+      "installed": false,
+      "version": null
+    }
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.10.22",
+    "cpu_count": 12,
+    "cuda_available": true,
+    "gpu_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "torch_version": "2.5.1"
+  }
+}

@@ -1,0 +1,101 @@
+# Matrix C: 4 foreground classes × 8 background classes.
+# Fill all 32 numeric weights and all 32 group roles.
+# NEON MUST NOT infer or invent any missing values.
+
+semantics: "P(background | foreground)"
+row_sum_tolerance: 1.0e-6
+train_images_per_foreground_class: 1800
+min_train_per_group: 60
+
+# Every row must contain 8 numeric weights and sum to 1.0.
+weights:
+  car:
+    highway: null
+    parking_lot: null
+    downtown: null
+    bridge: null
+    construction_site: null
+    desert_road: null
+    park: null
+    forest_path: null
+  motorcycle:
+    highway: null
+    parking_lot: null
+    downtown: null
+    bridge: null
+    construction_site: null
+    desert_road: null
+    park: null
+    forest_path: null
+  truck:
+    highway: null
+    parking_lot: null
+    downtown: null
+    bridge: null
+    construction_site: null
+    desert_road: null
+    park: null
+    forest_path: null
+  bicycle:
+    highway: null
+    parking_lot: null
+    downtown: null
+    bridge: null
+    construction_site: null
+    desert_road: null
+    park: null
+    forest_path: null
+
+# Roles are class-conditional and must be explicitly supplied.
+# Allowed values: bias_aligned, bias_conflicting, neutral.
+# Do not infer roles from the weights without an explicit user-approved rule.
+group_roles:
+  car:
+    highway: null
+    parking_lot: null
+    downtown: null
+    bridge: null
+    construction_site: null
+    desert_road: null
+    park: null
+    forest_path: null
+  motorcycle:
+    highway: null
+    parking_lot: null
+    downtown: null
+    bridge: null
+    construction_site: null
+    desert_road: null
+    park: null
+    forest_path: null
+  truck:
+    highway: null
+    parking_lot: null
+    downtown: null
+    bridge: null
+    construction_site: null
+    desert_road: null
+    park: null
+    forest_path: null
+  bicycle:
+    highway: null
+    parking_lot: null
+    downtown: null
+    bridge: null
+    construction_site: null
+    desert_road: null
+    park: null
+    forest_path: null
+
+reference:
+  default_mode: standard_spurious
+  source_split: val
+  selection_rule: "all validation samples from groups with role=bias_conflicting"
+  samples_per_selected_group: 60
+  aligned_group_reference_count: 0
+  neutral_group_reference_count: 0
+  within_selected_samples: uniform_empirical
+  require_at_least_one_conflicting_group_per_foreground_class: true
+  optional_symmetric_label_noise_mode:
+    enabled: false
+    rule: "Within each class, match aligned and conflicting validation counts."

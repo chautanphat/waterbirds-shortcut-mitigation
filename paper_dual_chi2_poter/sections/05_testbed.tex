@@ -1,0 +1,27 @@
+\section{The RoadVehicles $4\times 8$ Diagnostic Testbed}
+\label{sec:testbed}
+
+To evaluate OT reweighting beyond binary $2\times 2$ shifts while isolating shortcut strength from evaluation noise, we build \textbf{RoadVehicles}, a 32-group many-to-many testbed ($4$ vehicle classes $\times$ $8$ backgrounds) with two controlled training regimes sharing identical balanced validation and test splits.
+
+\subsection{Many-to-Many Structure: Matrix~C-Moderate vs.\ Matrix~C-Hard}
+\label{sec:regimes}
+
+Each $256\times 256$ composite pairs a foreground vehicle $y \in \{\textit{car}, \textit{motorcycle}, \textit{truck}, \textit{bicycle}\}$ with one of eight environments $b \in \{\textit{highway}, \textit{parking lot}, \textit{downtown}, \textit{bridge}, \textit{construction site}, \textit{desert road}, \textit{park}, \textit{forest path}\}$, indexed $g = 8y + b \in \{0,\dots,31\}$ (representative composites appear in the supplementary material). The 32 groups divide into \textbf{11 bias-aligned} (\texttt{[A]}), \textbf{7 neutral} (\texttt{[N]}), and \textbf{14 bias-conflicting} (\texttt{[C]}) cells with overlapping scenes (e.g., \textit{highway} aligns with motorized classes yet conflicts with \textit{bicycle}; \textit{downtown} aligns with \textit{car} and \textit{motorcycle} while remaining neutral for \textit{truck} and \textit{bicycle}).
+
+Both regimes share the exact same balanced validation split ($1{,}920$ images; $60$/group; $48\%$ of Hard's training size), balanced test split ($2{,}880$ images; $90$/group), and POTER conflicting validation reference set ($840$ images: all $60$ validation samples from each of the $14$ \texttt{[C]} cells, i.e., $21\%$ of Hard's training size and strictly a subset of the validation split with zero test overlap):
+\begin{itemize}
+    \item \textbf{Matrix~C-Moderate ($N_{\text{tr}}=7{,}200$, $1{,}800$/class):} $72.0\%$ \texttt{[A]} ($5{,}184$), $14.0\%$ \texttt{[N]} ($1{,}008$), and $14.0\%$ \texttt{[C]} ($1{,}008$; $72$ images/\texttt{[C]} cell; $12\%$ \texttt{[C]} for motorized classes, $20\%$ for \textit{bicycle}), giving exact background-only Bayes ceiling $\mathrm{Acc}_{\text{bg}}^* = 3{,}852/7{,}200 = 53.50\%$ (Figure~\ref{fig:regimes}a).
+    \item \textbf{Matrix~C-Hard ($N_{\text{tr}}=4{,}000$, $1{,}000$/class):} Deterministic subsample (seed~2026; canonical \texttt{metadata.csv} SHA-256 \texttt{42e35ba2119d...2c216}) allocating $93.0\%$ \texttt{[A]} ($3{,}720$), $3.5\%$ \texttt{[N]} ($140$), and $3.5\%$ \texttt{[C]} ($140$; $10$ images/\texttt{[C]} cell, i.e., $1.0\%$ per cell and $3\text{--}5\%$ per class), raising $\mathrm{Acc}_{\text{bg}}^* = 3{,}200/4{,}000 = 80.00\%$ (Figure~\ref{fig:regimes}b).
+\end{itemize}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_matrix_c_regimes.pdf}
+\caption{\textbf{Two-Regime RoadVehicles Training Allocations (Exact Manifest Counts).} (a)~Matrix~C-Moderate ($7{,}200$ train, exact Bayes ceiling $3{,}852/7{,}200 = 53.50\%$, $72$ samples/\texttt{[C]} cell). (b)~Matrix~C-Hard ($4{,}000$ train, exact Bayes ceiling $3{,}200/4{,}000 = 80.00\%$, $10$ samples/\texttt{[C]} cell), sharing identical validation ($1{,}920$) and test ($2{,}880$) splits.}
+\label{fig:regimes}
+\end{figure}
+
+\subsection{Audited Construction, Disjointness, and Source Reuse}
+\label{sec:pipeline_audit}
+
+RoadVehicles combines Open Images~V7 vehicle instances (building on the Open Images benchmark~\cite{openimages}; $23{,}538$ images, $62{,}624$ instances) and Places365 scenes~\cite{places365} ($40{,}000$ backgrounds) via a four-stage pipeline: (1)~pre-split SHA-256 and 64-bit perceptual-hash deduplication (Hamming $\le 6$) before a 60\%/16\%/24\% source split (seed~42); (2)~YOLO11x~\cite{yolo11} ($\tau=0.15$) background decontamination ($20{,}930$ clean scenes) and BiRefNet~\cite{birefnet} alpha matting ($\text{IoA}\le 0.02$, $6{,}716$ clean cutouts); (3)~group-agnostic ground-anchored compositing (scale $[0.35, 0.65]$, Lab harmonization $0.35$, feathering, contact shadows); and (4)~Qwen2.5-VL-7B~\cite{qwen25vl} defect filtering ($15{,}481$ candidates $\ge 3/5$) plus an independent visibility audit over all $4{,}800$ validation/test images ($2.35\%$ severely low-visibility, $p<0.05$). Auditing all $12{,}000$ finalized composites confirms \textbf{no detected cross-split overlap} in image ID, output SHA-256, foreground source image ID, foreground instance ID, or background source ID, and all $12{,}000$ foreground--background pairs are unique. Because composite count exceeds unique source count, we report exact source reuse: Moderate Train ($7{,}200$) draws from $4{,}587$ unique cutouts ($1.57\times$ mean, $3\times$ max; $4{,}213$ source images) and $6{,}339$ backgrounds ($1.14\times$ mean); Hard Train ($4{,}000$) draws from $3{,}336$ cutouts ($1.20\times$ mean) and $3{,}669$ backgrounds ($1.09\times$ mean), with every 10-image \texttt{[C]} cell containing $10$ distinct cutouts and $10$ distinct backgrounds.

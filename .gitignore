@@ -1,85 +1,48 @@
-# Python
+# Python caches & build artifacts
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
-*.egg
 *.egg-info/
-.Python
 build/
 dist/
-.eggs/
-wheels/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-.tox/
-.nox/
-.hypothesis/
-.coverage
-.coverage.*
-htmlcov/
 
 # Virtual environments
 .venv/
 venv/
 env/
-ENV/
-.envrc
 
-# Secrets and local configuration
-.env
-.env.*
-!.env.example
-
-# Jupyter
-.ipynb_checkpoints/
-.ipython/
-profile_default/
-
-# IDEs and editors
+# IDE & OS
 .idea/
 .vscode/
-.spyderproject
-.spyproject
-.ropeproject
-
-# OS
 .DS_Store
 Thumbs.db
+.ipynb_checkpoints/
 
-# Local datasets and generated data
-/datasets/
-/dataset/
+# Large local datasets, archives, and model checkpoints (not tracked in Git)
 /data/
-*.npy
-*.npz
-
-# Model weights and checkpoints
+*.zip
+*.tar.gz
 *.pt
 *.pth
 *.ckpt
 *.safetensors
-/checkpoints/
-
-# Experiment outputs and logs
-/logs/
-/runs/
-/wandb/
-/mlruns/
-/lightning_logs/
-/outputs/
-# Generated per-example evaluation artifacts; keep experiment configs/records tracked.
-/experiments/*/predictions/
-
-# Temporary files
+*.npy
+*.npz
 *.log
 *.tmp
-tempCodeRunnerFile.py
 
 # LaTeX build artifacts
-*.synctex.gz
-*.synctex(busy)
-*.fls
+*.aux
+*.bbl
+*.blg
 *.fdb_latexmk
-
+*.fls
+*.out
+*.synctex.gz
+*.toc
+paper_dual_chi2_poter/main.pdf
+paper_dual_chi2_poter/supplementary.pdf

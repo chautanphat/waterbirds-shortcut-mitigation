@@ -1,0 +1,80 @@
+{
+  "dataset": "RoadVehicles_MatrixCHard",
+  "method": "poter",
+  "seed": 3,
+  "epochs": 300,
+  "batch_size": 128,
+  "lr": 1e-05,
+  "weight_decay": 1.0,
+  "f_power": null,
+  "auto_ess_tau": 0.43,
+  "clip_cap": 20.0,
+  "reg_scale": 0.03,
+  "robust_step_size": null,
+  "amp_fp16": true,
+  "augment_data": true,
+  "metadata_sha256": "42e35ba2119d480f27ec3119db263d820a2aadb60fc01856bb0500d27242c216",
+  "cache_sha256": "ec8ab775cebed01381f47a0fce169c7181e1cac4012371cfc80cfca8fa8d6c99",
+  "ot_summary": {
+    "mode": "auto_ess_l1",
+    "f_power": null,
+    "auto_ess_tau": 0.43,
+    "clip_cap": 20.0,
+    "reg_scale": 0.03,
+    "mean_A": 0.9239,
+    "mean_N": 1.4902,
+    "mean_C": 2.5327,
+    "ratio_C_over_A": 2.741,
+    "max_w": 16.918,
+    "ess": 1720.0,
+    "ess_pct": 43.0,
+    "auto_ess_details": {
+      "mode": "auto_ess_l1",
+      "target_ess_ratio": 0.43,
+      "target_chi2": 1.3256,
+      "clip_cap": 20.0,
+      "global_ess": 1720.0,
+      "global_ess_pct": 43.0,
+      "mean_temp_mad": 1.52285,
+      "mean_alpha_equiv": 0.33544,
+      "per_class": {
+        "0": {
+          "n": 1000,
+          "temp_mad": 1.58078,
+          "alpha_equiv": 0.31088,
+          "ess": 430.0,
+          "ess_pct": 43.0,
+          "chi2": 1.3256,
+          "max_w": 16.918
+        },
+        "1": {
+          "n": 1000,
+          "temp_mad": 1.64492,
+          "alpha_equiv": 0.34817,
+          "ess": 430.0,
+          "ess_pct": 43.0,
+          "chi2": 1.3256,
+          "max_w": 11.505
+        },
+        "2": {
+          "n": 1000,
+          "temp_mad": 1.41994,
+          "alpha_equiv": 0.35646,
+          "ess": 430.0,
+          "ess_pct": 43.0,
+          "chi2": 1.3256,
+          "max_w": 10.703
+        },
+        "3": {
+          "n": 1000,
+          "temp_mad": 1.44577,
+          "alpha_equiv": 0.32626,
+          "ess": 430.0,
+          "ess_pct": 43.0,
+          "chi2": 1.3256,
+          "max_w": 14.381
+        }
+      }
+    }
+  }
+}

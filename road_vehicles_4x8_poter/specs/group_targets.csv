@@ -1,0 +1,97 @@
+split_name,split_id,y,foreground_class,place,background_class,group_id,target_count,target_rule
+train,0,0,car,0,highway,0,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,0,car,1,parking_lot,1,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,0,car,2,downtown,2,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,0,car,3,bridge,3,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,0,car,4,construction_site,4,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,0,car,5,desert_road,5,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,0,car,6,park,6,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,0,car,7,forest_path,7,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,1,motorcycle,0,highway,8,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,1,motorcycle,1,parking_lot,9,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,1,motorcycle,2,downtown,10,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,1,motorcycle,3,bridge,11,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,1,motorcycle,4,construction_site,12,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,1,motorcycle,5,desert_road,13,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,1,motorcycle,6,park,14,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,1,motorcycle,7,forest_path,15,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,2,truck,0,highway,16,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,2,truck,1,parking_lot,17,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,2,truck,2,downtown,18,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,2,truck,3,bridge,19,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,2,truck,4,construction_site,20,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,2,truck,5,desert_road,21,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,2,truck,6,park,22,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,2,truck,7,forest_path,23,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,3,bicycle,0,highway,24,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,3,bicycle,1,parking_lot,25,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,3,bicycle,2,downtown,26,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,3,bicycle,3,bridge,27,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,3,bicycle,4,construction_site,28,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,3,bicycle,5,desert_road,29,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,3,bicycle,6,park,30,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+train,0,3,bicycle,7,forest_path,31,,Matrix C constrained integer allocation; 1800/class; minimum 60/group
+val,1,0,car,0,highway,0,60,Exactly 60 per group
+val,1,0,car,1,parking_lot,1,60,Exactly 60 per group
+val,1,0,car,2,downtown,2,60,Exactly 60 per group
+val,1,0,car,3,bridge,3,60,Exactly 60 per group
+val,1,0,car,4,construction_site,4,60,Exactly 60 per group
+val,1,0,car,5,desert_road,5,60,Exactly 60 per group
+val,1,0,car,6,park,6,60,Exactly 60 per group
+val,1,0,car,7,forest_path,7,60,Exactly 60 per group
+val,1,1,motorcycle,0,highway,8,60,Exactly 60 per group
+val,1,1,motorcycle,1,parking_lot,9,60,Exactly 60 per group
+val,1,1,motorcycle,2,downtown,10,60,Exactly 60 per group
+val,1,1,motorcycle,3,bridge,11,60,Exactly 60 per group
+val,1,1,motorcycle,4,construction_site,12,60,Exactly 60 per group
+val,1,1,motorcycle,5,desert_road,13,60,Exactly 60 per group
+val,1,1,motorcycle,6,park,14,60,Exactly 60 per group
+val,1,1,motorcycle,7,forest_path,15,60,Exactly 60 per group
+val,1,2,truck,0,highway,16,60,Exactly 60 per group
+val,1,2,truck,1,parking_lot,17,60,Exactly 60 per group
+val,1,2,truck,2,downtown,18,60,Exactly 60 per group
+val,1,2,truck,3,bridge,19,60,Exactly 60 per group
+val,1,2,truck,4,construction_site,20,60,Exactly 60 per group
+val,1,2,truck,5,desert_road,21,60,Exactly 60 per group
+val,1,2,truck,6,park,22,60,Exactly 60 per group
+val,1,2,truck,7,forest_path,23,60,Exactly 60 per group
+val,1,3,bicycle,0,highway,24,60,Exactly 60 per group
+val,1,3,bicycle,1,parking_lot,25,60,Exactly 60 per group
+val,1,3,bicycle,2,downtown,26,60,Exactly 60 per group
+val,1,3,bicycle,3,bridge,27,60,Exactly 60 per group
+val,1,3,bicycle,4,construction_site,28,60,Exactly 60 per group
+val,1,3,bicycle,5,desert_road,29,60,Exactly 60 per group
+val,1,3,bicycle,6,park,30,60,Exactly 60 per group
+val,1,3,bicycle,7,forest_path,31,60,Exactly 60 per group
+test,2,0,car,0,highway,0,90,Exactly 90 per group
+test,2,0,car,1,parking_lot,1,90,Exactly 90 per group
+test,2,0,car,2,downtown,2,90,Exactly 90 per group
+test,2,0,car,3,bridge,3,90,Exactly 90 per group
+test,2,0,car,4,construction_site,4,90,Exactly 90 per group
+test,2,0,car,5,desert_road,5,90,Exactly 90 per group
+test,2,0,car,6,park,6,90,Exactly 90 per group
+test,2,0,car,7,forest_path,7,90,Exactly 90 per group
+test,2,1,motorcycle,0,highway,8,90,Exactly 90 per group
+test,2,1,motorcycle,1,parking_lot,9,90,Exactly 90 per group
+test,2,1,motorcycle,2,downtown,10,90,Exactly 90 per group
+test,2,1,motorcycle,3,bridge,11,90,Exactly 90 per group
+test,2,1,motorcycle,4,construction_site,12,90,Exactly 90 per group
+test,2,1,motorcycle,5,desert_road,13,90,Exactly 90 per group
+test,2,1,motorcycle,6,park,14,90,Exactly 90 per group
+test,2,1,motorcycle,7,forest_path,15,90,Exactly 90 per group
+test,2,2,truck,0,highway,16,90,Exactly 90 per group
+test,2,2,truck,1,parking_lot,17,90,Exactly 90 per group
+test,2,2,truck,2,downtown,18,90,Exactly 90 per group
+test,2,2,truck,3,bridge,19,90,Exactly 90 per group
+test,2,2,truck,4,construction_site,20,90,Exactly 90 per group
+test,2,2,truck,5,desert_road,21,90,Exactly 90 per group
+test,2,2,truck,6,park,22,90,Exactly 90 per group
+test,2,2,truck,7,forest_path,23,90,Exactly 90 per group
+test,2,3,bicycle,0,highway,24,90,Exactly 90 per group
+test,2,3,bicycle,1,parking_lot,25,90,Exactly 90 per group
+test,2,3,bicycle,2,downtown,26,90,Exactly 90 per group
+test,2,3,bicycle,3,bridge,27,90,Exactly 90 per group
+test,2,3,bicycle,4,construction_site,28,90,Exactly 90 per group
+test,2,3,bicycle,5,desert_road,29,90,Exactly 90 per group
+test,2,3,bicycle,6,park,30,90,Exactly 90 per group
+test,2,3,bicycle,7,forest_path,31,90,Exactly 90 per group

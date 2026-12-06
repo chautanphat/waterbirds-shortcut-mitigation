@@ -1,0 +1,102 @@
+\section{Diagnosing Multi-Class Failure of OT Reweighting}
+\label{sec:diagnosis}
+
+\subsection{Setup: $K\times M$ Many-to-Many Shifts and Vanilla POTER}
+\label{sec:diagnosis_setup}
+
+Consider $K$ target classes $y\in\{1,\dots,K\}$ and $M$ background environments $b\in\{1,\dots,M\}$, defining $G = K\cdot M$ groups $g=(y,b)$. Unlike binary $2\times 2$ shifts where each class has one aligned and one conflicting background, a $K\times M$ shift partitions each class's $M$ backgrounds into \emph{bias-aligned} (\texttt{[A]}), \emph{neutral} (\texttt{[N]}), and \emph{bias-conflicting} (\texttt{[C]}) cells. Shortcut strength is quantified by the \emph{background-only Bayes ceiling},
+\begin{equation}
+    \mathrm{Acc}_{\text{bg}}^* = \sum_{b=1}^{M} \max_{y \in \{1,\dots,K\}} P_{\text{tr}}(y, b),
+\end{equation}
+which equals $95.0\%$ on Waterbirds, $53.50\%$ on RoadVehicles Moderate ($3{,}852/7{,}200$), and $80.00\%$ on RoadVehicles Hard ($3{,}200/4{,}000$). Robustness is evaluated on a balanced test split by Worst-Group Accuracy, $\mathrm{WGA} = \min_{g\in\{1,\dots,G\}} \mathrm{Acc}_{\text{test}}(g)$.
+
+In offline Stage~1, POTER~\cite{poter} embeds training data $\mathcal{D}_{\text{tr}}$ ($N$ samples) and a group-annotated bias-conflicting validation reference set $\mathcal{D}_{\text{ref}}$ via frozen ImageNet-pretrained ResNet-50 $\phi_0$, then solves class-conditioned entropic Sinkhorn OT~\cite{cuturi2013} ($\varepsilon_y = 0.03\,\overline{C}_y$) for source dual potentials $f_{\text{raw}}(x_i)$. Potentials are median--MAD standardized per class, $\tilde{f}_i = (f_{\text{raw}}(x_i)-\mathrm{med}_y)/\mathrm{MAD}_y$, shifted globally so $f_0(x_i)=\tilde{f}_i - \min_k \tilde{f}_k \ge 0$, and converted into sampling weights via one global sharpness parameter $\alpha$:
+\begin{equation}
+    w_i^{\text{raw}}(\alpha) = \exp\!\left(-\frac{f_0(x_i)}{\alpha \cdot \mathrm{median}(f_0)}\right),
+    \label{eq:vanilla_poter}
+\end{equation}
+followed by per-class mean normalization, uniform class-mass balancing, global clipping at $c_{\max}=20.0$, and post-clip mean renormalization. Stage~2 performs one end-to-end ResNet-50 fine-tuning run with SGD and \texttt{WeightedRandomSampler($w$)}.
+
+\subsection{The $\mathrm{ESS}_y / M$ Effective-Budget Proxy and Multi-Class Concentration}
+\label{sec:ess_law}
+
+For weights $w_y = (w_i)_{i\in\mathcal{D}_y}$ over the $n_y$ samples of class $y$ with conditional probabilities $a_i = w_i / \sum_{j\in\mathcal{D}_y} w_j$, Kish's Effective Sample Size~\cite{kish1965} and its exact group decomposition are
+\begin{equation}
+    \mathrm{ESS}_y = \frac{1}{\sum_{i\in\mathcal{D}_y} a_i^2},
+    \qquad
+    \hat{\tau}_y = \frac{\mathrm{ESS}_y}{n_y},
+    \qquad
+    \frac{1}{\mathrm{ESS}_y} = \sum_{g:\, q_g > 0} \frac{q_g^2}{\mathrm{ESS}_g},
+    \label{eq:ess_def}
+\end{equation}
+where $q_g = \sum_{i\in g} a_i$ is group $g$'s conditional sampling mass and $\mathrm{ESS}_g = q_g^2 / \sum_{i\in g} a_i^2 \le n_g$ is group $g$'s true within-group Kish ESS. Note carefully that $\mathrm{ESS}_y / M$ is a \emph{class-level effective-budget proxy} rather than the true effective image count inside every cell: for example, a 10-image conflicting cell on RoadVehicles Hard cannot exceed $\mathrm{ESS}_g \le 10$ regardless of $\mathrm{ESS}_y/M$, and two weightings with identical $\mathrm{ESS}_y/M$ can differ sharply in minimum group mass $q_g$.
+
+Even as a class-level proxy, however, $\mathrm{ESS}_y/M$ exposes why default $\alpha=0.10$ transfers poorly from $2\times 2$ to $4\times 8$ (Table~\ref{tab:stage1_diagnosis} and Figure~\ref{fig:ess_law}a). Global ESS is nearly identical across Waterbirds ($6.95\%$), RoadVehicles Moderate ($6.83\%$), and RoadVehicles Hard ($6.22\%$), yet Waterbirds reaches $91.04\%$ WGA while RoadVehicles drops to $72.59\%$ (Moderate) and $62.22\%$ (Hard, below ERM's $63.70\%$).
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Stage-1 OT Weight Diagnostics and Downstream Test WGA.} Under default POTER ($\alpha=0.10$), similar global ESS ($\approx 6.2\text{--}7.0\%$) yields proxy $\mathrm{ESS}_y/M = 82.0$ on Waterbirds ($M=2$) but only $6.6\text{--}11.2$ for \textit{car} on RoadVehicles ($M=8$). Per-Class Auto-ESS equalizes $\hat{\tau}_y=\tau$ and $D_{\chi^2}$ across classes; the last column reports Module~1 only vs.\ Dual-$\chi^2$ ($\rho=0.50$) mean-of-seed Test WGA.}
+\label{tab:stage1_diagnosis}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Benchmark ($K\times M$) & Stage-1 Weighting & Global ESS (\%) & Min $\hat{\tau}_y$ (\%) & Min Proxy ($\mathrm{ESS}_y/M$) & Max $D_{\chi^2}$ & $[\text{C}]/[\text{A}]$ & Test WGA (M1 / Dual) \\
+\midrule
+Waterbirds ($2\times 2$) & Vanilla ($\alpha=0.10$) & 6.95 & 4.67 (\textit{landbird}) & \textbf{82.0} & 20.41 & $10.68\times$ & \textbf{91.04}$^*$ / -- \\
+Waterbirds ($2\times 2$) & Auto-ESS ($\tau=0.43$) & 30.66 & 43.00 (equal) & 239.3 & 1.326 & $3.42\times$ & 84.31 / 86.71 \\
+Waterbirds ($2\times 2$) & Auto-ESS ($\tau=0.12$) & 8.56 & 12.00 (equal) & \textbf{66.8} & 7.333 & $8.19\times$ & -- / \textbf{90.50} \\
+\midrule
+RV Moderate ($4\times 8$) & Vanilla ($\alpha=0.10$) & 6.83 & 4.96 (\textit{car}) & \textbf{11.2} & 19.18 & $7.97\times$ & 72.59 / -- \\
+RV Moderate ($4\times 8$) & Vanilla ($\alpha=0.30$) & 45.64 & 39.55 (\textit{car}) & 89.0 & 1.529 & $2.34\times$ & 84.44$^*$ / -- \\
+RV Moderate ($4\times 8$) & Auto-ESS ($\tau=0.43$) & 43.00 & 43.00 (equal) & \textbf{96.8} & 1.326 & $2.46\times$ & \textcolor{rvblue}{\emph{TBD}} / \textcolor{rvblue}{\emph{TBD}} \\
+\midrule
+RV Hard ($4\times 8$) & Vanilla ($\alpha=0.10$) & 6.22 & 5.27 (\textit{car}) & \textbf{6.6} & 17.97 & $7.35\times$ & 62.22 / -- \\
+RV Hard ($4\times 8$) & Auto-ESS ($\tau=0.35$) & 35.00 & 35.00 (equal) & 43.8 & 1.857 & $3.14\times$ & 79.26 / -- \\
+RV Hard ($4\times 8$) & Auto-ESS ($\tau=0.43$) & 43.00 & 43.00 (equal) & \textbf{53.8} & 1.326 & $2.74\times$ & 77.78 / \textbf{80.37} \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{1pt}
+{\footnotesize $^*$Single-seed reproduction/ablation. On Waterbirds, global ESS differs from per-class $\tau$ because class sizes are imbalanced ($3{,}682$ vs.\ $1{,}113$) while POTER enforces uniform $50/50$ class mass.}
+\end{table}
+
+Two mechanisms underlie this drop. First, \textbf{concentration scales with $M$}: on Waterbirds ($M=2$), $\mathrm{ESS}_0 = 172$ and $\mathrm{ESS}_1 = 164$ give $\mathrm{ESS}_y/M \in [82, 86]$, whereas on RoadVehicles Hard ($M=8, n_y=1{,}000$), $\mathrm{ESS}_0 = 52.7$ for \textit{car} yields $\mathrm{ESS}_0/8 = 6.6$, heavily concentrating sampling onto a tiny fraction of \textit{car} examples, starving aligned scenes (\textit{car}/\textit{downtown} falls to $62.2\%$), and dropping \textit{car} recall from $85.8\%$ to $74.2\%$. Second, \textbf{cross-class $\chi^2$ asymmetry} persists even at milder $\alpha=0.30$: a shared global temperature produces a $9.4\text{--}14.0$\,pp ESS spread across classes (\textit{car} $39.6\%$ vs.\ \textit{bicycle} $53.5\%$ on Moderate; \textit{motorcycle} $37.9\%$ vs.\ \textit{truck} $47.4\%$ on Hard). Moreover, although a constant additive shift cancels in normalized exponentials, shifting globally by $\min_k \tilde{f}_k$ alters the denominator $\alpha\cdot\mathrm{median}(f_0)$ in Eq.~\eqref{eq:vanilla_poter}, coupling every class's effective temperature to the single most extreme outlier across all classes.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_ess_law_and_sensitivity.pdf}
+\caption{\textbf{Effective-Budget Proxy Across Regimes and Waterbirds $\tau$ Trade-Off.} (a)~Test WGA vs.\ $\mathrm{ESS}/G$ (log scale): below $\mathrm{ESS}/G < 18$ (red zone), default multi-class OT reweighting collapses on both RoadVehicles regimes, whereas Dual-$\chi^2$ POTER operates in the $50\text{--}100$ proxy regime on both RoadVehicles Hard ($80.4\%$) and Waterbirds ($90.5\%$). (b)~Waterbirds $\tau$ sweep with Fast-DRO ($\rho=0.50$): lowering $\tau$ toward the $M=2$ balanced-ESS threshold ($19\%$) lifts WGA from $86.71\%$ to $90.50\%$ while retaining high Adjusted Average Accuracy ($96.95\%$).}
+\label{fig:ess_law}
+\end{figure}
+
+\subsection{$\chi^2$-Divergence Geometry and the Limit of Static Reweighting}
+\label{sec:chi2_theory}
+
+Importance-weighting generalization bounds~\cite{cortes2010} depend on the Pearson $\chi^2$-divergence between normalized class weights $\bar{w}_y = w_y / \sum_{i\in\mathcal{D}_y} w_i$ and uniform empirical distribution $u_y = (1/n_y, \dots, 1/n_y)$:
+\begin{equation}
+    D_{\chi^2}(\bar{w}_y \,\|\, u_y)
+    = \sum_{i\in\mathcal{D}_y} u_{y,i} \left(\frac{\bar{w}_{y,i}}{u_{y,i}} - 1\right)^2
+    = n_y \sum_{i\in\mathcal{D}_y} \bar{w}_{y,i}^2 - 1.
+    \label{eq:chi2_def}
+\end{equation}
+
+\begin{proposition}[ESS--$\chi^2$ Identity and Minority-Mass Inequality]
+\label{prop:chi2_bound}
+For any probability vector $\bar{w}_y$ on $n_y$ samples of class $y$ with normalized ESS $\hat{\tau}_y = \mathrm{ESS}_y / n_y$:
+\begin{enumerate}
+    \item \textbf{$\chi^2$-Sphere Identity:} $\hat{\tau}_y = \big(1 + D_{\chi^2}(\bar{w}_y \,\|\, u_y)\big)^{-1} \Longleftrightarrow D_{\chi^2}(\bar{w}_y \,\|\, u_y) = \hat{\tau}_y^{-1} - 1$.
+    \item \textbf{Minority-Mass Bound:} For any subgroup $S \subset \mathcal{D}_y$ with class-conditional frequency $p = |S|/n_y$ and reweighted mass $q = \sum_{i\in S} \bar{w}_{y,i}$,
+    \begin{equation}
+        |q - p| \;\le\; \sqrt{D_{\chi^2}(\bar{w}_y \,\|\, u_y)\,p(1 - p)}
+        \;=\; \sqrt{\left(\frac{1}{\hat{\tau}_y} - 1\right) p(1 - p)}.
+        \label{eq:mass_bound}
+    \end{equation}
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Part~(1) substitutes $\mathrm{ESS}_y = 1/\sum_i \bar{w}_{y,i}^2$ into Eq.~\eqref{eq:chi2_def}. Part~(2) writes $q - p = \sum_i u_{y,i}(\bar{w}_{y,i}/u_{y,i} - 1)(\mathbf{1}_{i\in S} - p)$ and applies Cauchy--Schwarz under $u_y$, yielding $\sqrt{D_{\chi^2}(\bar{w}_y\,\|\,u_y)\,\mathrm{Var}_{u_y}(\mathbf{1}_S)} = \sqrt{D_{\chi^2}(\bar{w}_y\,\|\,u_y)\,p(1-p)}$. \qed
+\end{proof}
+
+Proposition~\ref{prop:chi2_bound} characterizes weight concentration and mass-shift limits (without directly proving downstream WGA). On Waterbirds ($p=0.05$ for one conflicting group), reaching $50/50$ balance ($q=0.50$) requires $D_{\chi^2} \ge 0.45^2/(0.05\cdot 0.95)=4.26$, or $\hat{\tau}_y \le 19.0\%$; thus $\tau=0.43$ caps $q\le 0.301$ ($84.3\%$ WGA), whereas $\tau=0.12$ permits full rebalancing ($90.5\%$ WGA). On RoadVehicles Hard, each individual conflicting cell has frequency $p_{\text{cell}} = 10/1{,}000 = 1.0\%$ of its class ($0.25\%$ of train), while per-class conflicting unions are $p_y = 3.0\%$ for \textit{car}/\textit{motorcycle}/\textit{truck} ($3$ cells) and $p_y = 5.0\%$ for \textit{bicycle} ($5$ cells; $3.5\%$ aggregate). At $\tau=0.43$ ($D_{\chi^2}=1.326$), Eq.~\eqref{eq:mass_bound} caps a $3\%$ class conflicting union at $q\le 0.226$ ($q\le 0.301$ for \textit{bicycle}; $q\le 0.125$ for any single cell). Furthermore, static offline weights ignore live training confusion where \textit{motorcycle} reaches $96.2\%$ recall at only $86.5\%$ precision by absorbing false positives from \textit{car} and \textit{bicycle}. Addressing this without collapsing offline ESS motivates an online $\chi^2$ loss-level mechanism.

@@ -1,0 +1,137 @@
+\section{Experiments and Analysis}
+\label{sec:experiments}
+
+\subsection{Experimental Setup, Metrics, and Supervision Accounting}
+\label{sec:exp_setup}
+
+We evaluate across three benchmarks spanning an $8\times$ increase in group count ($4\to 32$) and three shortcut strengths: \textbf{Waterbirds} ($2\times 2 = 4$ groups, $95\%$ shortcut, $4{,}795$ train / $1{,}199$ val / $5{,}794$ test)~\cite{waterbirds,wah2011}, \textbf{RoadVehicles Matrix~C-Moderate} ($4\times 8 = 32$ groups, $53.50\%$ ceiling, $7{,}200$ train), and \textbf{RoadVehicles Matrix~C-Hard} ($4\times 8 = 32$ groups, $80.00\%$ ceiling, $4{,}000$ train).
+
+All end-to-end methods fine-tune ImageNet-pretrained ResNet-50 (\texttt{IMAGENET1K\_V1})~\cite{resnet} with SGD (lr $10^{-5}$, momentum $0.9$, weight decay $1.0$, batch size $128$, $300$ epochs) using random resized cropping ($224\times 224$, scale $[0.7,1.0]$, ratio $[1.0,4/3]$) and horizontal flips. Checkpoints are chosen strictly by validation WGA without test peeking. Across all tables, we report \textbf{mean of per-seed WGA} ($\frac{1}{S}\sum_s \min_g \mathrm{Acc}_s(g)$, mean $\pm$ sample SD with $\text{ddof}=1$), which in general is lower than or equal to the WGA of the 3-seed mean group-accuracy matrix ($\min_g \frac{1}{S}\sum_s \mathrm{Acc}_s(g)$). We fix $\rho_{\text{ot}}=0.03$, $c_{\max}=20.0$, and online Fast-DRO radius $\rho=0.50$ ($\mathrm{ESS}_{\text{batch}}/B\ge 50.0\%$) across all runs, using $\tau=0.12$ on Waterbirds and $\tau=0.43$ on RoadVehicles. Table~\ref{tab:main_results} transparently records group-label usage on both splits: Dual-$\chi^2$ POTER uses zero training group labels and no validation head retraining, but retains POTER's group-annotated validation reference subset ($840$ of $1{,}920$ validation images on RoadVehicles; $599$ on Waterbirds) and validation checkpoint selection.
+
+\subsection{Main Cross-Benchmark Results}
+\label{sec:main_results}
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Main Cross-Benchmark Results (Mean of Per-Seed Metrics $\pm$ SD, \%).} Train/Val group usage distinguishes OT reference subset (\emph{Ref}), balanced-validation head retraining (\emph{Bal.\ Val}), and checkpoint selection (\emph{Sel}). Best \emph{training-time, train-group-free} WGA per benchmark is in \textbf{bold}.}
+\label{tab:main_results}
+\scriptsize
+\setlength{\tabcolsep}{2.3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllccccc@{}}
+\toprule
+Benchmark & Method & Train / Val Grp & Seeds & Val WGA & Test Avg$^\dagger$ & Test WGA & $\Delta$ vs.\ Def.\ POTER \\
+\midrule
+\multirow{6}{*}{\shortstack[l]{\textbf{Waterbirds}\\($2\times 2 = 4$ grp)\\95\% shortcut}}
+  & Plain ERM~\cite{waterbirds} & No / Sel & 3 & NR & $\sim 97.3$ & $\sim 72.6$ & $-18.3$ \\
+  & Vanilla POTER ($\alpha=0.10$, paper~\cite{poter}) & No / Ref+Sel & 3 & NR & NR & $90.9 \pm 0.3$ & -- \\
+  & Vanilla POTER ($\alpha=0.10$, repro.) & No / Ref+Sel & 1 & 90.13 & 92.57 (92.01) & \textbf{91.04} & $+0.14$ \\
+  & Auto-ESS Only ($\tau=0.43$) & No / Ref+Sel & 3 & 83.46 & 96.98 (91.13) & $84.31 \pm 0.28$ & $-6.59$ \\
+  & \textbf{Dual-$\chi^2$ POTER ($\tau=0.12, \rho=0.50$)} & \textbf{No / Ref+Sel} & \textbf{3} & \textbf{88.80} & \textbf{96.95 (94.38)} & \textbf{90.50 $\pm$ 0.16} & \textbf{$-0.40$} \\
+  & GroupDRO (Oracle~\cite{waterbirds}) & \textbf{Yes} / Sel & 3 & NR & $\sim 93.5$ & $\sim 91.4$ & $+0.50$ \\
+\midrule
+\multirow{7}{*}{\shortstack[l]{\textbf{RoadVehicles}\\\textbf{Matrix~C-Mod.}\\($4\times 8 = 32$ grp)\\53.5\% ceiling}}
+  & Plain ERM (Val-WGA) & No / Sel & 3 & 79.44 & 90.67 $\pm$ 0.63 & 83.70 $\pm$ 0.64 & $+11.11$ \\
+  & Plain ERM + AFR (best / last, GLF) & No / Bal.\ Val & 3 & -- & 90.97 / 85.60 & 83.33 / 70.00 & $+10.74$ \\
+  & $\text{DFR}^{\text{Val}}$ (ERM-best, $L_1$) & No / Bal.\ Val & 3 & 75.00$^\ddagger$ & 90.90 $\pm$ 0.50 & 80.74 $\pm$ 1.70 & $+8.15$ \\
+  & Vanilla POTER ($\alpha=0.10$, default) & No / Ref+Sel & 3 & 72.22 & 87.60 $\pm$ 0.31 & 72.59 $\pm$ 0.64 & -- \\
+  & Tuned POTER ($\alpha=0.30$, manual) & No / Ref+Sel & 1 & 78.33 & 91.63 & \textbf{84.44} & $+11.85$ \\
+  & \textbf{Dual-$\chi^2$ POTER ($\tau=0.43, \rho=0.50$)} & \textbf{No / Ref+Sel} & \textbf{3} & \textcolor{rvblue}{\emph{TBD}} & \textcolor{rvblue}{\emph{TBD}} & \textcolor{rvblue}{\emph{TBD}} & \textcolor{rvblue}{\emph{TBD}} \\
+  & GroupDRO (Oracle) & \textbf{Yes} / Sel & 3 & 81.67 & 91.20 $\pm$ 0.13 & 84.07 $\pm$ 0.64 & $+11.48$ \\
+\midrule
+\multirow{7}{*}{\shortstack[l]{\textbf{RoadVehicles}\\\textbf{Matrix~C-Hard}\\($4\times 8 = 32$ grp)\\80.0\% ceiling}}
+  & Plain ERM (Val-WGA) & No / Sel & 3 & 58.89 & 86.53 $\pm$ 0.24 & 63.70 $\pm$ 2.31 & $+1.48$ \\
+  & Vanilla POTER ($\alpha=0.10$, default) & No / Ref+Sel & 3 & 67.78 & 87.42 $\pm$ 0.30 & 62.22 $\pm$ 2.94 & -- \\
+  & Tuned POTER ($\alpha=0.30$, manual) & No / Ref+Sel & 3 & 80.56 & 89.83 $\pm$ 0.28 & 78.52 $\pm$ 1.28 & $+16.30$ \\
+  & \textbf{Dual-$\chi^2$ POTER ($\tau=0.43, \rho=0.50$)} & \textbf{No / Ref+Sel} & \textbf{3} & \textbf{82.22} & \textbf{90.28 $\pm$ 0.23} & \textbf{80.37 $\pm$ 1.28} & \textbf{$+18.15$} \\
+  \cmidrule(lr){2-8}
+  & Plain ERM + AFR (post-hoc, GLF) & No / Bal.\ Val & 3 & -- & 90.16 $\pm$ 0.35 & 82.22 $\pm$ 1.11 & $+20.00$ \\
+  & $\text{DFR}^{\text{Val}}$ (ERM-last / ERM-best) & No / Bal.\ Val & 3 & 76.67$^\ddagger$ & 90.57 / 90.29 & 82.59 / 82.96 & $+20.37$ \\
+  & GroupDRO (Oracle) & \textbf{Yes} / Sel & 3 & 81.67 & 89.34 $\pm$ 0.27 & 82.22 $\pm$ 0.00$^\S$ & $+20.00$ \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{1pt}
+{\footnotesize $^\dagger$Waterbirds reports Adjusted Avg (Unadjusted Avg in parentheses). $^\ddagger$50\% Val-tune WGA before full-val refit. $^\S$All three GroupDRO seeds reached $74/90 = 82.22\%$ at distinct epochs ($248, 267, 213$) and worst groups ($g_4, g_{16}, g_4$; WGA of 3-seed mean matrix is $82.59\%$). \textcolor{rvblue}{\emph{TBD}}: final 3-seed Moderate confirmation run.}
+\end{table}
+
+\paragraph{RoadVehicles Matrix~C-Hard ($80\%$ Shortcut).}
+Table~\ref{tab:main_results} shows an $18.52$\,pp gap between Plain ERM ($63.70\pm 2.31\%$) and train-group-supervised GroupDRO ($82.22\pm 0.00\%$). Transferring default POTER ($\alpha=0.10$) drops WGA to $62.22\pm 2.94\%$ (below ERM). \textbf{Dual-$\chi^2$ POTER} ($\tau=0.43, \rho=0.50$) reaches \textbf{$80.37\pm 1.28\%$ Test WGA}, recovering $+18.15$\,pp over default $\alpha=0.10$ and improving $+1.85$\,pp over manually tuned POTER ($\alpha=0.30$, $78.52\pm 1.28\%$; paired seed gains $[+1.11, +1.11, +3.33]$\,pp, 95\% $t$-CI $[-1.34, +5.04]$\,pp). While GroupDRO ($82.22\%$), ERM+AFR ($82.22\%$), and $\text{DFR}^{\text{Val}}$ ($82.96\%$) remain ahead on Hard WGA under their respective supervision regimes, Dual-$\chi^2$ POTER achieves higher Test Average Accuracy ($90.28\%$ vs.\ $89.34\%$), Validation WGA ($82.22\%$ vs.\ $81.67\%$), and all three role averages than GroupDRO (Figure~\ref{fig:hard_heatmaps}). On the 3-seed mean group-accuracy matrix, $30/32$ groups reach $\ge 82.2\%$ (matching GroupDRO's WGA), with only \textit{car}/\textit{downtown} ($81.48\%$) and \textit{bicycle}/\textit{downtown} ($80.37\%$) lower (per-seed counts $\ge 81.5\%$ are $29, 30, 31$).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_hard_heatmaps_4panel.pdf}
+\caption{\textbf{3-Seed Mean $4\times 8$ Test Accuracy Heatmaps on RoadVehicles Matrix~C-Hard.} (a)~Plain ERM fails on conflicting and neutral cells (\textit{bike}/\textit{dwntwn} $64\%$, \textit{moto}/\textit{forest} $67\%$). (b)~Default POTER ($\alpha=0.10$) suffers bias inversion, starving \textit{car}/\textit{dwntwn} \texttt{[A]} to $62\%$. (c)~Dual-$\chi^2$ POTER removes bias inversion, lifting $30/32$ groups on the 3-seed mean matrix to $\ge 82.2\%$ (mean-of-seed WGA $80.4\%$, WGA-of-mean $80.4\%$) with higher average accuracy than GroupDRO (d, $90.3\%$ vs.\ $89.3\%$).}
+\label{fig:hard_heatmaps}
+\end{figure}
+
+\paragraph{Waterbirds Regression Check ($2\times 2$).}
+On Waterbirds, Dual-$\chi^2$ POTER ($\tau=0.12, \rho=0.50$) reaches \textbf{$90.50\pm 0.16\%$ Test WGA} across three seeds ($[90.50, 90.34, 90.65]$; all four groups $\ge 90.5\%$: $g_0=98.0\%, g_1=91.8\%, g_2=90.5\%, g_3=94.5\%$), comparable to published vanilla POTER ($90.9\pm 0.3\%$ under a separate 3-seed setup) and our 1-seed reproduction ($91.04\%$). At the same time, Dual-$\chi^2$ POTER achieves $96.95\pm 0.09\%$ Adjusted Average Accuracy and $94.38\pm 0.15\%$ Unadjusted Average Accuracy (vs.\ $92.57\%$ and $92.01\%$ in our 1-seed POTER reproduction; matched multi-seed POTER runs remain necessary for formal variance or adjusted-accuracy significance).
+
+\subsection{$2\times 2$ Component Ablation and Complementary Error Analysis}
+\label{sec:ablation}
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{$2\times 2$ Component Ablation on RoadVehicles Matrix~C-Hard (3 Seeds, Mean $\pm$ SD, \%).} Module~1 and Module~2 provide complementary gains: adding Fast-DRO to Auto-ESS ($\tau=0.43$) raises WGA on all 3 seeds ($+2.59$\,pp mean), lifts \textit{car} recall ($+1.7$\,pp) and \textit{motorcycle} precision ($86.5\%\to 89.2\%$), and surpasses GroupDRO on \texttt{[A]}, \texttt{[N]}, and \texttt{[C]} means.}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+Method (Matrix~C-Hard, 3 seeds) & M1 & M2 & Test Avg & Test WGA & \textit{Car} & \textit{Moto} & \textit{Truck} & \textit{Bike} & \texttt{[A]} / \texttt{[N]} / \texttt{[C]} & \texttt{A}$-$\texttt{C} \\
+\midrule
+Plain ERM & -- & -- & 86.53 $\pm$ 0.24 & 63.70 $\pm$ 2.31 & 85.2 & 90.0 & 86.3 & 84.6 & 91.3 / 81.3 / 85.4 & $+5.94$ \\
+Vanilla POTER ($\alpha=0.10$) & -- & -- & 87.42 $\pm$ 0.30 & 62.22 $\pm$ 2.94 & \textbf{74.2} & 92.6 & 91.4 & 91.4 & 85.3 / 86.7 / 89.4 & $-4.12$ \\
+Fast-DRO Only ($\rho=0.50$) & -- & $\checkmark$ & 87.50 $\pm$ 0.37 & 68.52 $\pm$ 1.70 & 86.1 & 91.5 & 86.6 & 85.8 & 91.6 / 83.3 / 86.4 & $+5.18$ \\
+Auto-ESS Only ($\tau=0.43$) & $\checkmark$ & -- & 89.83 $\pm$ 0.22 & 77.78 $\pm$ 1.11 & 84.7 & 96.2 & 88.9 & 89.5 & 91.1 / 86.9 / 90.3 & $+0.79$ \\
+Auto-ESS Only ($\tau=0.35$) & $\checkmark$ & -- & 89.81 $\pm$ 0.21 & 79.26 $\pm$ 1.70 & 84.5 & 96.0 & 88.5 & 90.3 & 91.0 / 86.9 / 90.4 & $+0.61$ \\
+\textbf{Dual-$\chi^2$ POTER ($\tau=0.43, \rho=0.50$)} & \textbf{$\checkmark$} & \textbf{$\checkmark$} & \textbf{90.28 $\pm$ 0.23} & \textbf{80.37 $\pm$ 1.28} & \textbf{86.4} & \textbf{94.5} & \textbf{89.1} & \textbf{91.1} & \textbf{91.5 / 87.4 / 90.7} & \textbf{$+0.83$} \\
+\midrule
+GroupDRO (Oracle, 32g Train) & \multicolumn{2}{c}{Oracle} & 89.34 $\pm$ 0.27 & 82.22 $\pm$ 0.00 & 86.3 & 93.2 & 86.2 & 91.6 & 89.5 / 87.0 / 90.4 & $-0.84$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_ablation_and_recall.pdf}
+\caption{\textbf{Component Ablation and Per-Class Precision--Recall Balance on Matrix~C-Hard (3 Seeds).} (a)~$2\times 2$ ablation showing complementary gains over ERM, Fast-DRO only ($68.5\%$), and Auto-ESS only ($77.8\%$ at $\tau=0.43$). (b)~Per-class recall showing Module~1 rescuing \textit{car} ($74.2\%\to 84.7\%$) while Module~2 lifts \textit{motorcycle} precision by $+2.7$\,pp ($86.5\%\to 89.2\%$) and lowers \textit{car}-to-\textit{motorcycle} confusions.}
+\label{fig:ablation_recall}
+\end{figure}
+
+Table~\ref{tab:ablation} and Figure~\ref{fig:ablation_recall} isolate both modules. Fast-DRO alone on uniform sampling adds $+4.81$\,pp over ERM ($68.52\%$), while Auto-ESS alone ($\tau=0.43$) reaches $77.78\%$ ($79.26\%$ at $\tau=0.35$). Combining both modules yields a positive paired gain on all three seeds over Auto-ESS ($\tau=0.43$): $[+4.44, +1.11, +2.22]$\,pp (mean $+2.59$\,pp WGA, $+0.45$\,pp Avg). Because the descriptive $2\times 2$ interaction contrast is slightly negative ($80.37 - 77.78 - 68.52 + 63.70 = -2.22$\,pp; 95\% CI $[-9.53, +5.08]$) and the $n=3$ paired $t$-interval for Module~2 is wide ($[-1.62, +6.81]$\,pp), we characterize the two modules as \emph{complementary} rather than super-additively synergistic. Evaluating full precision and recall on mean test confusion matrices shows an associated error shift: under Auto-ESS ($\tau=0.43$) alone, \textit{motorcycle} has $96.2\%$ recall but the lowest precision of any class ($86.5\%$), absorbing $30.0$ false positives from \textit{car} and $69.0$ from \textit{bicycle}. Adding Fast-DRO ($\rho=0.50$) lifts \textit{motorcycle} precision by $+2.7$\,pp to $89.2\%$ (recall $94.5\%$), cuts \textit{car}-to-\textit{motorcycle} confusions by $42\%$ to $17.3$ and \textit{bicycle}-to-\textit{motorcycle} confusions to $59.3$, and raises \textit{car} ($86.4\%$) and \textit{truck} ($89.1\%$) recall above GroupDRO. A consistent directional gain also appears on Waterbirds at $\tau=0.43$ ($+2.40$\,pp across $3/3$ seeds: $84.31\% \to 86.71\%$; Figure~\ref{fig:ess_law}b).
+
+\subsection{$\tau$ Stability vs.\ $\alpha$ Fragility and the Candidate $m_{\text{eff}}$ Heuristic}
+\label{sec:sensitivity}
+
+In vanilla POTER, reducing $\alpha$ from $0.30 \to 0.10 \to 0.05$ on RoadVehicles Moderate drops WGA sharply from $84.44\% \to 72.59\% \to 6.67\%$ (ESS $1.6\%$). By contrast, sweeping $\tau$ in Dual-$\chi^2$ POTER varies smoothly: on RoadVehicles Hard ($M=8$), $\tau\in\{0.35, 0.43\}$ both operate stably ($79.26\%$ M1; $80.37\%$ Dual-$\chi^2$), and on Waterbirds ($M=2$), $\tau\in\{0.43, 0.18, 0.12\}$ with fixed $\rho=0.50$ monotonically lifts WGA ($86.71\% \to 89.56\% \to 90.50\%$) while keeping Adjusted Avg high ($97.73\% \to 96.95\%$). Retrospectively, both $M=2$ ($\tau=0.12$, proxy $66.8$) and $M=8$ ($\tau=0.43$, proxy $53.8$) lie near the candidate heuristic $\tau_{\text{pred}} = \min(0.5,\, 60 M / \min_y n_y)$ (which predicts $0.108$ and $0.48$, respectively), though prospective validation on unseen $M$ and external datasets remains required.
+
+\subsection{Negative Ablation: Post-Hoc AFR Across Regimes}
+\label{sec:afr_ablation}
+
+Before adopting online Fast-DRO, we tested attaching post-hoc AFR~\cite{afr} to frozen Stage-1 backbones via exact L-BFGS on the full $1{,}920$-image balanced validation split (tuning $(\gamma,\lambda)$ on a stratified 50/50 split with zero test peeking). Table~\ref{tab:afr_ablation} reports a negative result on Matrix~C-Hard: while AFR lifts biased ERM by $+18.5$\,pp to $82.22\%$, it gains only $+0.74$\,pp on Auto-ESS ($\tau=0.35$, $80.00\%$) and degrades Auto-ESS ($\tau=0.43$) under group-label-free selection ($76.67\%$). Once Stage~1 is partially debiased, bimodal confidence $p_1(y\mid x)$ flattens (weakening AFR's upweighting), and static $\tau=0.35$ sampling caps even the single-fit $\text{DFR}^{\text{Val}}$ probe at $80.37\%$.
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Post-Hoc Head Retraining Ablation on Matrix~C-Hard (3 Seeds, \%).} AFR excels on biased ERM ($82.22\%$) but underperforms on partially debiased OT backbones, motivating training-time online adaptation (Fast-DRO).}
+\label{tab:afr_ablation}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Stage-1 Backbone & Stage-1 WGA & + AFR (0 Grp Lbl) & + AFR (Val-WGA) & + $\text{DFR}^{\text{Val}}$ Probe$^*$ \\
+\midrule
+Plain ERM (\texttt{best}) & 63.70 $\pm$ 2.31 & \textbf{82.22 $\pm$ 1.11} & 79.26 $\pm$ 2.57 & 80.37 $\pm$ 1.28 \\
+Tuned POTER ($\alpha=0.30$) & 78.52 $\pm$ 1.28 & 74.44 $\pm$ 5.77 & 77.41 $\pm$ 5.48 & 81.11 $\pm$ 0.00 \\
+Auto-ESS L1 ($\tau=0.35$) & 79.26 $\pm$ 1.70 & 80.00 $\pm$ 2.22 & 80.00 $\pm$ 2.22 & 80.37 $\pm$ 1.28 \\
+Auto-ESS L1 ($\tau=0.43$) & 77.78 $\pm$ 1.11 & 76.67 $\pm$ 5.88 & 80.37 $\pm$ 1.28 & 80.37 $\pm$ 2.31 \\
+\bottomrule
+\end{tabular}
+\par\vspace{1pt}
+{\footnotesize $^*$Single-fit $L_1$/$L_2$ logistic probe on the same extracted features (canonical 10-subsample FP32 $\text{DFR}^{\text{Val}}$ on ERM-best reaches $82.96\pm 1.28\%$ in Table~\ref{tab:main_results}).}
+\end{table}
+
+Evaluating the exact same FP32 AFR protocol on \textbf{Matrix~C-Moderate} (Table~\ref{tab:main_results}) further shows the regime sensitivity of post-hoc head retraining: \texttt{ERM-best + AFR} drops slightly below Plain ERM with $3\times$ higher SD ($83.33\pm 1.92\%$ GLF and $82.22\pm 1.11\%$ Val-WGA vs.\ ERM's $83.70\pm 0.64\%$), canonical \texttt{ERM-last + AFR} drops to $70.00\pm 1.92\%$ under late-epoch weight decay ($71.48\%$ Val-WGA), and $\text{DFR}^{\text{Val}}$ trails ERM at $80.74\pm 1.70\%$. In contrast, Dual-$\chi^2$ POTER adapts representations during fine-tuning without needing a $1{,}920$-image balanced validation split for head retraining.

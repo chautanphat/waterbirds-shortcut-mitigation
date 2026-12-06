@@ -1,0 +1,94 @@
+{
+  "checkpoint_epoch": 207,
+  "seed": 3,
+  "val_n": 1920,
+  "val_overall_acc_percent": 87.4479,
+  "val_wga_32group_percent": 73.3333,
+  "val_worst_group": "g3 (car/bridge)",
+  "test_n": 2880,
+  "test_overall_acc_percent": 87.9167,
+  "test_wga_32group_percent": 72.2222,
+  "test_worst_group": "g2 (car/downtown)",
+  "max_val_32group_diff_vs_csv_pp": 8e-06,
+  "max_test_32group_diff_vs_csv_pp": 6e-06,
+  "metadata_sha256_matches_local": true,
+  "metadata_sha256_matches_poter": true,
+  "last_logged_epoch": 296,
+  "epoch296_test_avg_percent": 82.7778,
+  "epoch296_test_wga_percent": 53.3333,
+  "runtime_hours": 7.75,
+  "mean_epoch_seconds": 93.95,
+  "peak_vram_gib": 10.866,
+  "confusion_matrix": [
+    [
+      571,
+      27,
+      81,
+      41
+    ],
+    [
+      8,
+      651,
+      5,
+      56
+    ],
+    [
+      57,
+      8,
+      631,
+      24
+    ],
+    [
+      4,
+      37,
+      0,
+      679
+    ]
+  ],
+  "classes": [
+    "car",
+    "motorcycle",
+    "truck",
+    "bicycle"
+  ],
+  "per_class_recall_percent": {
+    "car": 79.31,
+    "motorcycle": 90.42,
+    "truck": 87.64,
+    "bicycle": 94.31
+  },
+  "per_group_test_acc_percent": [
+    85.5556,
+    83.3333,
+    72.2222,
+    78.8889,
+    76.6667,
+    76.6667,
+    84.4444,
+    76.6667,
+    93.3333,
+    94.4444,
+    85.5556,
+    85.5556,
+    88.8889,
+    90.0,
+    93.3333,
+    92.2222,
+    91.1111,
+    87.7778,
+    83.3333,
+    82.2222,
+    83.3333,
+    85.5556,
+    93.3333,
+    94.4444,
+    95.5556,
+    96.6667,
+    97.7778,
+    92.2222,
+    97.7778,
+    98.8889,
+    88.8889,
+    86.6667
+  ]
+}

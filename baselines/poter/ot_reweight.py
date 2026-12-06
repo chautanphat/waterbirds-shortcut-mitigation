@@ -166,3 +166,124 @@ def compute_sample_weights(
         w = w / (w.mean() + eps)
 
     return w
+
+
+def _class_weights_from_temp(f_cls: np.ndarray, temp: float, clip_cap: float = 20.0) -> np.ndarray:
+    """Compute within-class normalized & clipped POTER weights for temperature `temp` (in MAD units)."""
+    eps = 1e-12
+    f0 = f_cls - np.min(f_cls)  # non-negative so exp(-f0 / temp) never overflows
+    w = np.exp(-f0 / (temp + eps))
+    w = w / (w.mean() + eps)
+    if clip_cap is not None:
+        w = np.clip(w, 0.0, float(clip_cap))
+        w = w / (w.mean() + eps)
+    return w
+
+
+def solve_alpha_per_class(
+    f_cls: np.ndarray,
+    target_ess_ratio: float = 0.43,
+    clip_cap: float = 20.0,
+    t_min: float = 1e-3,
+    t_max: float = 100.0,
+) -> tuple:
+    """Level-1 Auto-ESS (Adaptive Tempered SMC + chi^2-divergence ball).
+
+    Finds the unique class-wise temperature T_y > 0 (and equivalent POTER
+    f_power alpha_y = T_y / median(f_cls - min(f_cls))) such that:
+        ESS_y / n_y == target_ess_ratio
+        <=> D_{chi^2}(w_bar_y || u_y) == (1 / target_ess_ratio) - 1.
+
+    Returns:
+        (temp_y, alpha_equiv_y, w_y)
+    """
+    from scipy.optimize import brentq
+
+    f_cls = np.asarray(f_cls, dtype=np.float64).reshape(-1)
+    n_y = len(f_cls)
+    if n_y <= 1 or not (0.0 < target_ess_ratio < 1.0):
+        return float(t_max), float(t_max), np.ones(n_y, dtype=np.float64)
+
+    def ess_gap(temp: float) -> float:
+        w = _class_weights_from_temp(f_cls, temp, clip_cap=clip_cap)
+        ess = (w.sum() ** 2) / ((w ** 2).sum() + 1e-12)
+        return (ess / n_y) - target_ess_ratio
+
+    if ess_gap(t_min) >= 0.0:
+        t_star = float(t_min)
+    elif ess_gap(t_max) <= 0.0:
+        t_star = float(t_max)
+    else:
+        t_star = float(brentq(ess_gap, a=t_min, b=t_max, xtol=1e-6))
+
+    w_y = _class_weights_from_temp(f_cls, t_star, clip_cap=clip_cap)
+    med_span = float(np.median(f_cls - np.min(f_cls)))
+    alpha_equiv = t_star / max(med_span, 1e-12)
+    return t_star, alpha_equiv, w_y
+
+
+def compute_auto_ess_weights(
+    f_star: np.ndarray,
+    y_train: np.ndarray,
+    target_ess_ratio: float = 0.43,
+    clip_cap: float = 20.0,
+) -> tuple:
+    """Compute Level-1 Per-Class Auto-ESS sample weights with uniform class mass.
+
+    Every class y is calibrated independently onto the same chi^2-divergence
+    sphere D_{chi^2}(w_bar_y || u_y) = 1/target_ess_ratio - 1, preventing
+    cross-class ESS collapse without manual alpha tuning.
+
+    Returns:
+        (weights, diagnostics_dict)
+    """
+    f_star = np.asarray(f_star, dtype=np.float64).reshape(-1)
+    y = np.asarray(y_train).reshape(-1)
+    labels = np.unique(y)
+    n_total = len(y)
+    n_cls = max(len(labels), 1)
+
+    w_all = np.zeros(n_total, dtype=np.float64)
+    per_class_diag = {}
+    for cls in labels:
+        m = (y == cls)
+        t_y, a_y, w_y = solve_alpha_per_class(
+            f_star[m], target_ess_ratio=target_ess_ratio, clip_cap=clip_cap
+        )
+        # Uniform class mass: each class receives total weight n_total / n_cls
+        w_all[m] = w_y * (n_total / (n_cls * float(m.sum())))
+        ess_y = float((w_y.sum() ** 2) / ((w_y ** 2).sum() + 1e-12))
+        achieved_tau = ess_y / float(m.sum())
+        tol_ok = abs(achieved_tau - float(target_ess_ratio)) <= 1e-3
+        fallback_reason = None
+        if not tol_ok:
+            fallback_reason = (
+                "lower_bound_clamped" if achieved_tau > float(target_ess_ratio)
+                else "upper_bound_clamped"
+            )
+        per_class_diag[int(cls)] = {
+            "n": int(m.sum()),
+            "temp_mad": round(t_y, 5),
+            "alpha_equiv": round(a_y, 5),
+            "ess": round(ess_y, 2),
+            "ess_pct": round(100.0 * achieved_tau, 2),
+            "target_reached": bool(tol_ok),
+            "fallback_reason": fallback_reason,
+            "chi2": round((float(m.sum()) / ess_y) - 1.0, 4),
+            "max_w": round(float(w_y.max()), 3),
+        }
+
+    w_all = w_all / (w_all.mean() + 1e-12)
+    ess_global = float((w_all.sum() ** 2) / ((w_all ** 2).sum() + 1e-12))
+    diag = {
+        "mode": "auto_ess_l1",
+        "target_ess_ratio": float(target_ess_ratio),
+        "target_chi2": round((1.0 / target_ess_ratio) - 1.0, 4),
+        "clip_cap": float(clip_cap) if clip_cap is not None else None,
+        "global_ess": round(ess_global, 2),
+        "global_ess_pct": round(100.0 * ess_global / n_total, 2),
+        "mean_temp_mad": round(float(np.mean([v["temp_mad"] for v in per_class_diag.values()])), 5),
+        "mean_alpha_equiv": round(float(np.mean([v["alpha_equiv"] for v in per_class_diag.values()])), 5),
+        "per_class": per_class_diag,
+    }
+    return w_all, diag

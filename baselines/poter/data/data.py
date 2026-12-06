@@ -10,6 +10,7 @@ dataset_attributes = {
     'CUB'          : {'root_dir': 'cub'},
     'CMNIST'       : {'root_dir': 'CMNIST'},
     'CivilComments': {'root_dir': 'civilcomments'},
+    'RoadVehicles' : {'root_dir': 'roadvehicles'},
 }
 
 shift_types = ['confounder', 'label_shift_step']

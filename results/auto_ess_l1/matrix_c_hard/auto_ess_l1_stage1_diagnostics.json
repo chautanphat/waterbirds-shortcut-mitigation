@@ -1,0 +1,176 @@
+{
+  "tau_0.35": {
+    "mode": "auto_ess_l1",
+    "target_ess_ratio": 0.35,
+    "target_chi2": 1.8571,
+    "clip_cap": 20.0,
+    "global_ess": 1400.0,
+    "global_ess_pct": 35.0,
+    "mean_temp_mad": 1.34342,
+    "mean_alpha_equiv": 0.29596,
+    "per_class": {
+      "0": {
+        "n": 1000,
+        "temp_mad": 1.38279,
+        "alpha_equiv": 0.27194,
+        "ess": 350.0,
+        "ess_pct": 35.0,
+        "chi2": 1.8571,
+        "max_w": 20.073,
+        "ratio_C_over_A": 3.486,
+        "ratio_N_over_A": 0.895
+      },
+      "1": {
+        "n": 1000,
+        "temp_mad": 1.45642,
+        "alpha_equiv": 0.30827,
+        "ess": 350.0,
+        "ess_pct": 35.0,
+        "chi2": 1.8571,
+        "max_w": 14.799,
+        "ratio_C_over_A": 2.871,
+        "ratio_N_over_A": 2.386
+      },
+      "2": {
+        "n": 1000,
+        "temp_mad": 1.24858,
+        "alpha_equiv": 0.31344,
+        "ess": 350.0,
+        "ess_pct": 35.0,
+        "chi2": 1.8571,
+        "max_w": 13.801,
+        "ratio_C_over_A": 2.612,
+        "ratio_N_over_A": 0.942
+      },
+      "3": {
+        "n": 1000,
+        "temp_mad": 1.2859,
+        "alpha_equiv": 0.29018,
+        "ess": 350.0,
+        "ess_pct": 35.0,
+        "chi2": 1.8571,
+        "max_w": 18.832,
+        "ratio_C_over_A": 3.52,
+        "ratio_N_over_A": 3.676
+      }
+    },
+    "global_ratio_C_over_A": 3.136,
+    "global_ratio_N_over_A": 1.71
+  },
+  "tau_0.43": {
+    "mode": "auto_ess_l1",
+    "target_ess_ratio": 0.43,
+    "target_chi2": 1.3256,
+    "clip_cap": 20.0,
+    "global_ess": 1720.0,
+    "global_ess_pct": 43.0,
+    "mean_temp_mad": 1.52285,
+    "mean_alpha_equiv": 0.33544,
+    "per_class": {
+      "0": {
+        "n": 1000,
+        "temp_mad": 1.58078,
+        "alpha_equiv": 0.31088,
+        "ess": 430.0,
+        "ess_pct": 43.0,
+        "chi2": 1.3256,
+        "max_w": 16.918,
+        "ratio_C_over_A": 3.042,
+        "ratio_N_over_A": 0.916
+      },
+      "1": {
+        "n": 1000,
+        "temp_mad": 1.64492,
+        "alpha_equiv": 0.34817,
+        "ess": 430.0,
+        "ess_pct": 43.0,
+        "chi2": 1.3256,
+        "max_w": 11.505,
+        "ratio_C_over_A": 2.53,
+        "ratio_N_over_A": 2.199
+      },
+      "2": {
+        "n": 1000,
+        "temp_mad": 1.41994,
+        "alpha_equiv": 0.35646,
+        "ess": 430.0,
+        "ess_pct": 43.0,
+        "chi2": 1.3256,
+        "max_w": 10.703,
+        "ratio_C_over_A": 2.314,
+        "ratio_N_over_A": 0.968
+      },
+      "3": {
+        "n": 1000,
+        "temp_mad": 1.44577,
+        "alpha_equiv": 0.32626,
+        "ess": 430.0,
+        "ess_pct": 43.0,
+        "chi2": 1.3256,
+        "max_w": 14.381,
+        "ratio_C_over_A": 3.026,
+        "ratio_N_over_A": 3.225
+      }
+    },
+    "global_ratio_C_over_A": 2.741,
+    "global_ratio_N_over_A": 1.613
+  },
+  "tau_0.50": {
+    "mode": "auto_ess_l1",
+    "target_ess_ratio": 0.5,
+    "target_chi2": 1.0,
+    "clip_cap": 20.0,
+    "global_ess": 2000.0,
+    "global_ess_pct": 50.0,
+    "mean_temp_mad": 1.69402,
+    "mean_alpha_equiv": 0.37328,
+    "per_class": {
+      "0": {
+        "n": 1000,
+        "temp_mad": 1.74879,
+        "alpha_equiv": 0.34392,
+        "ess": 500.0,
+        "ess_pct": 50.0,
+        "chi2": 1.0,
+        "max_w": 13.388,
+        "ratio_C_over_A": 2.714,
+        "ratio_N_over_A": 0.929
+      },
+      "1": {
+        "n": 1000,
+        "temp_mad": 1.8303,
+        "alpha_equiv": 0.38741,
+        "ess": 500.0,
+        "ess_pct": 50.0,
+        "chi2": 1.0,
+        "max_w": 9.353,
+        "ratio_C_over_A": 2.29,
+        "ratio_N_over_A": 2.055
+      },
+      "2": {
+        "n": 1000,
+        "temp_mad": 1.58988,
+        "alpha_equiv": 0.39912,
+        "ess": 500.0,
+        "ess_pct": 50.0,
+        "chi2": 1.0,
+        "max_w": 8.685,
+        "ratio_C_over_A": 2.105,
+        "ratio_N_over_A": 0.985
+      },
+      "3": {
+        "n": 1000,
+        "temp_mad": 1.60712,
+        "alpha_equiv": 0.36267,
+        "ess": 500.0,
+        "ess_pct": 50.0,
+        "chi2": 1.0,
+        "max_w": 11.46,
+        "ratio_C_over_A": 2.683,
+        "ratio_N_over_A": 2.894
+      }
+    },
+    "global_ratio_C_over_A": 2.46,
+    "global_ratio_N_over_A": 1.538
+  }
+}

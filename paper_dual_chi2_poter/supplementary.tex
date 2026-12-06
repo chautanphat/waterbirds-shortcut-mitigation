@@ -1,0 +1,46 @@
+% Optional Standalone Supplementary Material for Dual-chi^2 POTER (Springer LNCS).
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+
+\begin{document}
+\title{Supplementary Material: Dual-$\chi^2$ POTER}
+\titlerunning{Supplementary Material: Dual-$\chi^2$ POTER}
+\author{Nguyen Phu Trong\inst{1,2}}
+\authorrunning{N. P. Trong}
+\institute{Faculty of Information Technology, University of Science, Ho Chi Minh City, Vietnam \and
+Vietnam National University, Ho Chi Minh City, Vietnam}
+\maketitle
+
+\section{Representative RoadVehicles $4\times 8$ Composites}
+Figure~\ref{fig:supp_grid} displays representative evaluation images from our 32-group RoadVehicles benchmark across all four vehicle classes and four environments, annotated with Matrix~C group roles (\textbf{A}: bias-aligned, \textbf{N}: neutral, \textbf{C}: bias-conflicting).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/fig_dataset_grid_4x4.pdf}
+\caption{Representative evaluation composites from \textbf{RoadVehicles} spanning all four vehicle classes and four environments (\textit{highway}, \textit{downtown}, \textit{construction site}, \textit{forest path}). Badges indicate Matrix~C group roles: \textbf{A}~(blue) = bias-aligned, \textbf{N}~(gray) = neutral, \textbf{C}~(red) = bias-conflicting.}
+\label{fig:supp_grid}
+\end{figure}
+
+\section{Extended Proof of Proposition~1}
+Let $\bar{w}_y = w_y / \sum_{i\in\mathcal{D}_y} w_i$ be the normalized sampling distribution over the $n_y$ samples of class $y$, and let $u_y = (1/n_y, \dots, 1/n_y)$ be the uniform empirical measure. By Kish's definition, $\mathrm{ESS}_y = (\sum_i \bar{w}_{y,i})^2 / \sum_i \bar{w}_{y,i}^2 = 1 / \sum_i \bar{w}_{y,i}^2$, so
+\begin{equation}
+    D_{\chi^2}(\bar{w}_y \,\|\, u_y)
+    = \sum_{i=1}^{n_y} u_{y,i} \left(\frac{\bar{w}_{y,i}}{u_{y,i}} - 1\right)^2
+    = n_y \sum_{i=1}^{n_y} \bar{w}_{y,i}^2 - 1
+    = \frac{n_y}{\mathrm{ESS}_y} - 1
+    = \frac{1}{\hat{\tau}_y} - 1.
+\end{equation}
+For any subgroup $S \subset \mathcal{D}_y$ with empirical frequency $p = |S|/n_y$ and post-reweighting probability mass $q = \sum_{i\in S} \bar{w}_{y,i}$, applying the Cauchy--Schwarz inequality under $u_y$ yields
+\begin{align}
+    |q - p|
+    &= \left|\sum_{i=1}^{n_y} u_{y,i} \left(\frac{\bar{w}_{y,i}}{u_{y,i}} - 1\right) (\mathbf{1}_{i\in S} - p)\right| \\
+    &\le \sqrt{\sum_{i=1}^{n_y} u_{y,i} \left(\frac{\bar{w}_{y,i}}{u_{y,i}} - 1\right)^2}
+         \sqrt{\sum_{i=1}^{n_y} u_{y,i} (\mathbf{1}_{i\in S} - p)^2}
+    = \sqrt{D_{\chi^2}(\bar{w}_y \,\|\, u_y) \cdot p(1 - p)}. \qed
+\end{align}
+\end{document}

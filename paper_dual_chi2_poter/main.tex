@@ -1,0 +1,64 @@
+% Springer LNCS manuscript for Dual-chi^2 POTER (Rank B target: <15 pages).
+\documentclass[runningheads]{llncs}
+%
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{placeins}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.90}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.68}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{1pt}
+\raggedbottom
+
+\definecolor{rvblue}{HTML}{1E4E8C}
+\definecolor{rvred}{HTML}{C53030}
+\definecolor{rvgreen}{HTML}{22543D}
+
+\begin{document}
+%
+\title{Dual-$\chi^2$ POTER: Diagnosing and Fixing Optimal-Transport Reweighting under Multi-Class Spurious Correlations}
+\titlerunning{Dual-$\chi^2$ POTER under Multi-Class Spurious Correlations}
+%
+% === Double-Blind Anonymous Mode (uncomment below and comment out author block before submission) ===
+% \author{Anonymous Author(s)}
+% \authorrunning{Anonymous Author(s)}
+% \institute{Anonymous Institution}
+%
+\author{Nguyen Phu Trong\inst{1,2}}
+\authorrunning{N. P. Trong}
+\institute{Faculty of Information Technology, University of Science, Ho Chi Minh City, Vietnam \and
+Vietnam National University, Ho Chi Minh City, Vietnam\\
+\email{nptrong2530@apcs.fitus.edu.vn}}
+%
+\maketitle
+%
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_diagnosis}
+\input{sections/04_method}
+\input{sections/05_testbed}
+\input{sections/06_experiments}
+\input{sections/07_conclusion}
+%
+\FloatBarrier
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}

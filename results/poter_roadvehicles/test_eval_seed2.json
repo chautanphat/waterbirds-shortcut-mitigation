@@ -1,0 +1,44 @@
+{
+  "checkpoint_epoch": 212,
+  "test_n": 2880,
+  "test_overall_acc_percent": 87.6042,
+  "test_wga_32group_percent": 72.2222,
+  "confusion_matrix": [
+    [
+      568,
+      29,
+      77,
+      46
+    ],
+    [
+      6,
+      666,
+      3,
+      45
+    ],
+    [
+      64,
+      11,
+      618,
+      27
+    ],
+    [
+      2,
+      46,
+      1,
+      671
+    ]
+  ],
+  "classes": [
+    "car",
+    "motorcycle",
+    "truck",
+    "bicycle"
+  ],
+  "per_class_recall_percent": {
+    "car": 78.89,
+    "motorcycle": 92.5,
+    "truck": 85.83,
+    "bicycle": 93.19
+  }
+}

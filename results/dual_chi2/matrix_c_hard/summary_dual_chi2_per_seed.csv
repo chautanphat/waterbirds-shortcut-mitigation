@@ -1,0 +1,7 @@
+Method,Seed,Best Ep,Val WGA (%),Test Avg (%),Test WGA (%),Car,Moto,g26 Bike/Dwn,g7 Car/For,DRO Act%,DRO bESS%,Gap [A]-[C],Worst Group,Min
+dual_chi2_t0p43_r0p50,1,282,81.67,90.31,81.11,86.67,94.72,81.11,81.11,82.6,50.0,1.32,g4 (car/construction_site),106.88
+dual_chi2_t0p43_r0p50,2,267,81.67,90.03,78.89,85.69,93.75,78.89,83.33,82.6,50.0,0.24,g26 (bicycle/downtown),99.68
+dual_chi2_t0p43_r0p50,3,298,83.33,90.49,81.11,86.94,95.14,81.11,82.22,82.9,50.0,0.95,g26 (bicycle/downtown),100.07
+fastdro_only_r0p50,1,294,58.33,87.78,68.89,86.25,91.39,68.89,84.44,80.4,50.0,4.89,g26 (bicycle/downtown),105.25
+fastdro_only_r0p50,2,295,61.67,87.08,66.67,86.53,91.11,66.67,83.33,80.1,50.0,5.9,g26 (bicycle/downtown),101.57
+fastdro_only_r0p50,3,286,63.33,87.64,70.0,85.42,92.08,70.0,84.44,80.5,50.0,4.75,g26 (bicycle/downtown),101.35

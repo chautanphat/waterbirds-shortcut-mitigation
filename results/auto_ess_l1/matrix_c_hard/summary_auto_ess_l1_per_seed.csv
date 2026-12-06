@@ -1,0 +1,7 @@
+Method,Seed,Best Ep,Val WGA (%),Test Avg (%),Test WGA (%),Car Rec,Bike/Dwntwn,[A],[N],[C],Gap [A]-[C],Worst Group,Min
+poter_auto_ess_t0p35,1,293,80.0,89.79,77.78,84.44,83.33,91.01,87.46,90.0,1.01,g7 (car/forest_path),98.45
+poter_auto_ess_t0p35,2,283,80.0,89.62,78.89,83.89,78.89,90.81,86.35,90.32,0.49,g26 (bicycle/downtown),94.92
+poter_auto_ess_t0p35,3,290,81.67,90.03,81.11,85.14,81.11,91.11,86.83,90.79,0.32,g4 (car/construction_site),95.06
+poter_auto_ess_t0p43,1,298,80.0,90.0,76.67,84.58,80.0,91.62,87.46,90.0,1.62,g7 (car/forest_path),95.0
+poter_auto_ess_t0p43,2,283,80.0,89.58,77.78,84.86,77.78,90.71,86.35,90.32,0.39,g26 (bicycle/downtown),90.99
+poter_auto_ess_t0p43,3,295,80.0,89.9,78.89,84.72,78.89,90.91,86.98,90.56,0.35,g26 (bicycle/downtown),90.88

@@ -1,0 +1,33 @@
+{
+  "dataset": "Waterbirds",
+  "methods": {
+    "auto_ess_only_t0p43": {
+      "n_seeds": 3,
+      "test_adj_avg_mean": 96.9822,
+      "test_adj_avg_sd": 0.0782,
+      "test_avg_mean": 91.1288,
+      "test_wga_mean": 84.3127,
+      "test_wga_sd": 0.2829,
+      "mean_per_group_test_acc": [
+        98.5366,
+        84.4346,
+        85.0987,
+        94.6521
+      ]
+    },
+    "dual_chi2_t0p43_r0p50": {
+      "n_seeds": 3,
+      "test_adj_avg_mean": 97.7347,
+      "test_adj_avg_sd": 0.097,
+      "test_avg_mean": 92.7684,
+      "test_wga_mean": 86.7093,
+      "test_wga_sd": 0.179,
+      "mean_per_group_test_acc": [
+        98.98,
+        87.2431,
+        87.1236,
+        96.0021
+      ]
+    }
+  }
+}

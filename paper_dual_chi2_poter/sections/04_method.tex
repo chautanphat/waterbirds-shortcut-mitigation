@@ -1,0 +1,77 @@
+\section{Dual-$\chi^2$ POTER: Two-Level $\chi^2$ Control}
+\label{sec:method}
+
+To prevent severe offline weight concentration while dynamically rebalancing live training errors, \textbf{Dual-$\chi^2$ POTER} (Figure~\ref{fig:architecture}, Algorithm~\ref{alg:dual_chi2}) pairs two complementary $\chi^2$-divergence controls: offline per-class sampling calibration and online mini-batch robust optimization. Note that the two constraints act relative to different reference distributions (each class's uniform empirical measure offline vs.\ the sampled mini-batch uniform measure online) and should be interpreted as complementary objectives rather than a multiplicative combined ESS bound.
+
+\subsection{Module~1: Offline Input-Level $\chi^2$ Calibration (Per-Class Auto-ESS)}
+\label{sec:module1}
+
+Instead of sharing one global temperature via $\alpha\cdot\mathrm{median}(f_0)$ in Eq.~\eqref{eq:vanilla_poter}, we calibrate an independent temperature $T_y > 0$ on each class's shifted potential $f_{0,i}^{(y)} = \tilde{f}_i - \min_{j\in\mathcal{D}_y}\tilde{f}_j$, eliminating cross-class outlier coupling in the denominator. For candidate $T > 0$, define the clipped within-class weights
+\begin{equation}
+    u_i(T) = \frac{\exp(-f_{0,i}^{(y)} / T)}{\frac{1}{n_y}\sum_{j\in\mathcal{D}_y}\exp(-f_{0,j}^{(y)} / T)},
+    \qquad
+    \tilde{w}_i(T) = \frac{\min(u_i(T),\, c_{\max})}{\frac{1}{n_y}\sum_{j\in\mathcal{D}_y}\min(u_j(T),\, c_{\max})}.
+    \label{eq:per_class_weights}
+\end{equation}
+Given a target per-class ESS ratio $\tau \in (0, 1)$, we solve
+\begin{equation}
+    \psi_y(T) \;\triangleq\; \frac{\left(\sum_{i\in\mathcal{D}_y}\tilde{w}_i(T)\right)^2}{n_y \sum_{i\in\mathcal{D}_y}\tilde{w}_i(T)^2} - \tau \;=\; 0
+    \label{eq:brentq}
+\end{equation}
+via Brent's method~\cite{brent1973} (\texttt{brentq}) over $[10^{-3}, 10^2]$ to tolerance $10^{-6}$. Without clipping, $\hat{\tau}_y(T)$ is strictly increasing in $T$~\cite{delmoral2012}; with clipping ($c_{\max}=20$, followed by post-clip renormalization matching vanilla POTER), monotonicity was verified empirically on all tested classes of Waterbirds and RoadVehicles. When a requested $\tau$ is unattainable (e.g., constant or tied potentials), our solver uses a deterministic bracket-boundary fallback and explicitly logs achieved $\hat{\tau}_y$ and fallback status. The 1D root solve itself takes $<3$\,ms on CPU (separate from offline feature extraction and Sinkhorn OT), placing every reachable class on $D_{\chi^2}(\bar{w}_y\,\|\,u_y)=1/\tau-1$, followed by uniform class-mass scaling $w_i = \tilde{w}_i(T_y^*)\frac{N}{K n_y}$.
+
+\paragraph{Candidate Per-Group Budget Heuristic ($m_{\text{eff}}$).}
+Retrospectively inspecting Table~\ref{tab:stage1_diagnosis}, the best-performing $\tau$ across $M=2$ and $M=8$ falls near a similar effective-budget proxy $m_{\text{eff}} = \mathrm{ESS}_y/M \approx 54\text{--}67$ ($66.8$ on Waterbirds at $\tau=0.12$; $53.8$ on RoadVehicles Hard at $\tau=0.43$). This suggests a candidate heuristic $\tau_{\text{pred}} = \min\!\big(0.5,\; 60 M / \min_y n_y\big)$, which predicts $\tau_{\text{pred}} \approx 0.108$ on Waterbirds (evaluated at $\tau=0.12$) and $\tau_{\text{pred}} \approx 0.48$ on Hard (evaluated at $\tau=0.43$). We emphasize that this heuristic is retrospective, requires knowing $M$, and awaits prospective validation on unseen configurations.
+
+\subsection{Module~2: Online Loss-Level $\chi^2$ Adaptation (Exact Mini-Batch Fast-DRO)}
+\label{sec:module2}
+
+To adapt to live training errors without training group labels, Module~2 replaces uniform mini-batch cross-entropy with the $\chi^2$-DRO objective~\cite{fastdro} of radius $\rho > 0$ (using the $\tfrac{1}{2}$-scaled $\chi^2$ ball of Levy et al.~\cite{fastdro}, with $D_{\chi^2}$ from Eq.~\eqref{eq:chi2_def}):
+\begin{equation}
+    \mathcal{L}_{\chi^2}(\theta;\,\rho)
+    \;=\; \sup_{\substack{p \in \Delta_B \\ \frac{1}{2} D_{\chi^2}(p \,\|\, u_B) \le \rho}} \sum_{i=1}^{B} p_i\,\ell_i(\theta)
+    \;=\; \min_{\eta \in \mathbb{R}} \left\{ \eta + c_\rho \sqrt{\frac{1}{B} \sum_{i=1}^{B} \big[\ell_i(\theta) - \eta\big]_+^2} \right\},
+    \label{eq:fastdro}
+\end{equation}
+where $u_B=(1/B,\dots,1/B)$, $c_\rho = \sqrt{1 + 2\rho}$, and $[z]_+ = \max(z, 0)$.
+
+\paragraph{Exact $O(B\log B)$ Solver and Numerical Edge Cases.}
+Let $\ell_{(1)} \ge \dots \ge \ell_{(B)}$ be detached losses sorted descending ($\ell_{(B+1)}=-\infty$). On each interval $[\ell_{(k+1)}, \ell_{(k)}]$ with $c_\rho^2 (k/B) > 1$, setting the dual derivative to zero gives
+\begin{equation}
+    \eta_k = \mu_k - \sqrt{\frac{\sigma_k^2}{c_\rho^2 (k/B) - 1}},
+    \qquad
+    \mu_k = \frac{1}{k}\sum_{i=1}^{k}\ell_{(i)},
+    \qquad
+    \sigma_k^2 = \frac{1}{k}\sum_{i=1}^{k}\ell_{(i)}^2 - \mu_k^2.
+    \label{eq:exact_eta}
+\end{equation}
+By convexity of the 1D dual, a global minimizer $\eta^*$ satisfies $\ell_{(k+1)} \le \eta_k \le \ell_{(k)}$ on non-degenerate batches. To ensure numerical robustness, we shift losses by $\ell_{(1)}$ and compute Eqs.~\eqref{eq:fastdro}--\eqref{eq:exact_eta} in \texttt{float64} (eliminating \texttt{float32} prefix-variance cancellation on large near-constant losses), return uniform ERM when $\rho=0$, $B=1$, or losses are constant, and explicitly return the uniform average over tied maxima whenever $m_{\max}$ tied maxima fit inside the $\chi^2$ ball ($B/m_{\max}-1 \le 2\rho$). Validated against an independent CPU convex primal solver across 13 edge cases, our solver achieves objective error $<10^{-6}$ on standard batches and exact unit gradient sums. Differentiating at detached $\eta^*$ yields adversarial gradient weights
+\begin{equation}
+    q_i^* = \frac{c_\rho}{\sqrt{B}}\cdot \frac{[\ell_i - \eta^*]_+}{\sqrt{\sum_{j=1}^{B}[\ell_j - \eta^*]_+^2}},
+    \qquad \sum_{i=1}^{B} q_i^* = 1,
+    \qquad \frac{\mathrm{ESS}_{\text{batch}}(q^*)}{B} \ge \frac{1}{1 + 2\rho}.
+    \label{eq:fastdro_ess}
+\end{equation}
+We fix a conservative radius $\rho=0.50$ across all runs, guaranteeing normalized batch $\mathrm{ESS}_{\text{batch}}/B \ge 50.0\%$ (with exact equality on non-degenerate batches). Synchronized GPU solver overhead is $1.7\text{--}3.5$\,ms/batch on RTX~4050, corresponding to $<1\%$ end-to-end training wall time on Tesla~T4 ($19.96$\,s/epoch vs.\ $19.8$\,s/epoch for uniform CE).
+
+\begin{algorithm}[tbp]
+\caption{Dual-$\chi^2$ POTER (Offline Auto-ESS + Online Exact Fast-DRO)}
+\label{alg:dual_chi2}
+\scriptsize
+\begin{algorithmic}[1]
+\Require $\mathcal{D}_{\text{tr}}$, $\mathcal{D}_{\text{ref}}$, frozen encoder $\phi_0$, target ESS $\tau \in (0,1)$, $\chi^2$-DRO radius $\rho=0.50$, clip cap $c_{\max}=20$, epochs $E$, batch size $B$.
+\State Extract frozen features $\phi_0(\mathcal{D}_{\text{tr}}), \phi_0(\mathcal{D}_{\text{ref}})$ and solve per-class Sinkhorn OT for standardized potentials $\tilde{f}_i$.
+\For{each class $y \in \{1,\dots,K\}$} \Comment{\textbf{Module~1: Offline Auto-ESS ($<3$\,ms root solve)}}
+    \State Shift $f_{0,i}^{(y)} \leftarrow \tilde{f}_i - \min_{j\in\mathcal{D}_y}\tilde{f}_j$; solve $\psi_y(T_y^*)=0$ (Eq.~\eqref{eq:brentq}) via \texttt{brentq} (with fallback logging); set $w_i \leftarrow \tilde{w}_i(T_y^*)\frac{N}{K n_y}$.
+\EndFor
+\State Initialize ResNet-50 $h_\theta$ and sampler $\mathcal{S} \leftarrow \texttt{WeightedRandomSampler}(w)$.
+\For{epoch $t = 1, \dots, E$} \Comment{\textbf{Module~2: Online Exact Fast-DRO ($<1\%$ wall-time overhead)}}
+    \For{mini-batch $\{(x_i, y_i)\}_{i=1}^{B} \sim \mathcal{S}$}
+        \State Compute FP32 losses $\ell_i = \ell_{\text{CE}}(h_\theta(x_i), y_i)$; shift by $\ell_{(1)}$ in FP64; solve exact $\eta^*$ (Eq.~\eqref{eq:exact_eta}) with constant/tied-maxima handling.
+        \State Update $\theta$ by SGD on $\nabla_\theta \mathcal{L}_{\chi^2}(\theta;\rho)$ using Eq.~\eqref{eq:fastdro} with detached $\eta^*$.
+    \EndFor
+    \State Evaluate validation WGA and save \texttt{best\_validation.pt}.
+\EndFor
+\State \Return $h_{\theta^*}$ at highest validation WGA.
+\end{algorithmic}
+\end{algorithm}

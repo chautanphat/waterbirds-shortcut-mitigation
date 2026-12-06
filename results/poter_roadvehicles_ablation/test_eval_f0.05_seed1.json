@@ -1,0 +1,104 @@
+{
+  "checkpoint_epoch": 285,
+  "seed": 1,
+  "method": "poter",
+  "f_power": 0.05,
+  "clip_cap": 20.0,
+  "val_n": 1920,
+  "val_overall_acc_percent": 55.5208,
+  "val_wga_32group_percent": 10.0,
+  "val_worst_group": "g21 (truck/desert_road)",
+  "test_n": 2880,
+  "test_overall_acc_percent": 55.3819,
+  "test_wga_32group_percent": 6.6667,
+  "test_worst_group": "g18 (truck/downtown)",
+  "max_val_32group_diff_vs_csv_pp": 5e-06,
+  "max_test_32group_diff_vs_csv_pp": 5e-06,
+  "metadata_sha256_matches_local": true,
+  "metadata_sha256_matches_poter": true,
+  "cache_sha256_matches_poter": true,
+  "last_epoch": 299,
+  "epoch299_test_avg_percent": 53.4375,
+  "epoch299_test_wga_percent": 4.4444,
+  "runtime_hours": 9.29,
+  "mean_epoch_seconds": 111.53,
+  "peak_vram_gib": null,
+  "role_means_percent": {
+    "aligned": 44.0404,
+    "neutral": 49.0476,
+    "conflicting": 67.4603
+  },
+  "bias_inversion_C_minus_A_pp": 23.4199,
+  "confusion_matrix": [
+    [
+      344,
+      64,
+      10,
+      302
+    ],
+    [
+      16,
+      537,
+      0,
+      167
+    ],
+    [
+      148,
+      56,
+      155,
+      361
+    ],
+    [
+      45,
+      116,
+      0,
+      559
+    ]
+  ],
+  "classes": [
+    "car",
+    "motorcycle",
+    "truck",
+    "bicycle"
+  ],
+  "per_class_recall_percent": {
+    "car": 47.78,
+    "motorcycle": 74.58,
+    "truck": 21.53,
+    "bicycle": 77.64
+  },
+  "per_group_test_acc_percent": [
+    53.3333,
+    51.1111,
+    30.0,
+    33.3333,
+    38.8889,
+    31.1111,
+    67.7778,
+    76.6667,
+    72.2222,
+    78.8889,
+    57.7778,
+    61.1111,
+    67.7778,
+    73.3333,
+    94.4444,
+    91.1111,
+    20.0,
+    24.4444,
+    6.6667,
+    21.1111,
+    15.5556,
+    13.3333,
+    26.6667,
+    44.4444,
+    82.2222,
+    87.7778,
+    91.1111,
+    81.1111,
+    85.5556,
+    91.1111,
+    61.1111,
+    41.1111
+  ]
+}

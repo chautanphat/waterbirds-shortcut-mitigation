@@ -3,12 +3,14 @@ from data.cub_dataset import CUBDataset
 from data.dro_dataset import DRODataset
 from data.civilcomments_dataset import CivilCommentsDataset
 from data.cmnist_dataset import CMNISTDataset
+from data.roadvehicles_dataset import RoadVehiclesDataset
 
 confounder_settings = {
     'CelebA'       : {'constructor': CelebADataset},
     'CUB'          : {'constructor': CUBDataset},
     'CivilComments': {'constructor': CivilCommentsDataset},
     'CMNIST'       : {'constructor': CMNISTDataset},
+    'RoadVehicles' : {'constructor': RoadVehiclesDataset},
 }
 
 ########################
@@ -17,7 +19,7 @@ confounder_settings = {
 def prepare_confounder_data(args, train, return_full_dataset=False):
     constructor = confounder_settings[args.dataset]['constructor']
     extra_kwargs = {}
-    if args.dataset in {'CUB', 'CelebA'}:
+    if args.dataset in {'CUB', 'CelebA', 'RoadVehicles'}:
         extra_kwargs['augment_photometric'] = getattr(args, 'augment_photometric', False)
         extra_kwargs['augment_rotate'] = getattr(args, 'augment_rotate', False)
 

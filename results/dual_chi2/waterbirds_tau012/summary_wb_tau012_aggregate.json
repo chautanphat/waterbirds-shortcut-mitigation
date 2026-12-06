@@ -1,0 +1,28 @@
+{
+  "dual_chi2_t0p12_r0p50": {
+    "n_seeds": 3,
+    "test_adj_mean": 96.9479,
+    "test_avg_mean": 94.3793,
+    "test_wga_mean": 90.4984,
+    "test_wga_sd": 0.1558,
+    "mean_per_group": [
+      98.0488,
+      91.7664,
+      90.4984,
+      94.5483
+    ]
+  },
+  "dual_chi2_t0p18_r0p50": {
+    "n_seeds": 1,
+    "test_adj_mean": 97.2869,
+    "test_avg_mean": 93.9938,
+    "test_wga_mean": 89.5639,
+    "test_wga_sd": 0.0,
+    "mean_per_group": [
+      98.3592,
+      90.51,
+      89.5639,
+      95.3271
+    ]
+  }
+}

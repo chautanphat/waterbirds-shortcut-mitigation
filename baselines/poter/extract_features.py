@@ -81,6 +81,16 @@ _DATASET_CFG = {
         'data_subdir'         : 'civilcomments',
         'default_ref_per_group': {0: 0, 1: 5000, 2: 2111, 3: 0},
     },
+    'RoadVehicles': {
+        'target_name'         : 'vehicle',
+        'confounder_names'    : ['place'],
+        'model'               : 'resnet50',
+        'data_subdir'         : 'roadvehicles',
+        'default_ref_per_group': {
+            g: (60 if g in {4, 6, 7, 9, 12, 15, 17, 22, 23, 24, 25, 27, 28, 29} else 0)
+            for g in range(32)
+        },
+    },
 }
 
 
@@ -263,7 +273,8 @@ def main():
     args = parse_args()
 
     device = torch.device(f'cuda:{args.gpu}' if torch.cuda.is_available() else 'cpu')
-    torch.cuda.set_device(device)
+    if torch.cuda.is_available():
+        torch.cuda.set_device(device)
     print(f'Device: {device}')
 
     cfg = _DATASET_CFG[args.dataset]
@@ -274,6 +285,17 @@ def main():
         ref_per_group = _parse_ref_per_group(args.ref_per_group)
     else:
         ref_per_group = cfg['default_ref_per_group']
+        if args.dataset == 'RoadVehicles':
+            import json
+            from data.roadvehicles_dataset import resolve_roadvehicles_dir
+            rv_dir = resolve_roadvehicles_dir(os.path.join(args.data_dir, cfg['data_subdir']))
+            ref_cfg_path = os.path.join(rv_dir, 'reference_config.json')
+            if os.path.isfile(ref_cfg_path):
+                with open(ref_cfg_path, 'r', encoding='utf-8') as fh:
+                    ref_cfg = json.load(fh)
+                if 'ref_per_group' in ref_cfg:
+                    ref_per_group = {int(k): int(v) for k, v in ref_cfg['ref_per_group'].items()}
+                    print(f'Loaded ref_per_group from {ref_cfg_path}')
     print(f'Reference set composition: {ref_per_group}')
 
     # Load dataset
