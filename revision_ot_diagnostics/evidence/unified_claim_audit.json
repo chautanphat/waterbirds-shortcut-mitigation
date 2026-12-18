@@ -1,0 +1,55 @@
+{
+  "total_runs_in_unified_ledger": 252,
+  "runs_by_source_suite": {
+    "p0_p1_registry": 225,
+    "e2_rv_temp_search": 9,
+    "e1_nico_b2": 9,
+    "e2_nico_b2_temp_search": 9
+  },
+  "runs_by_eval_scope": {
+    "test_evaluated": 243,
+    "validation_only": 9
+  },
+  "headline_wga_parity": {
+    "rv_truck_rare_nominal": 60.37,
+    "rv_truck_rare_matched": 67.78,
+    "rv_truck_rare_delta": 7.41,
+    "rv_truck_rare_local_T1": 71.11,
+    "rv_car_rare_nominal": 55.19,
+    "rv_car_rare_matched": 58.89,
+    "rv_car_rare_delta": 3.7,
+    "nico_b2_nominal": 56.67,
+    "nico_b2_matched": 61.33,
+    "nico_b2_perclass": 59.33,
+    "nico_b2_delta_matched_minus_nominal": 4.67,
+    "nico_b2_transfer_T1": 56.67,
+    "nico_b2_local_T3p36": 57.33
+  },
+  "rcc_p0_summary": {
+    "tau043_tv_rcc_vs_matched": {
+      "NICO++_B2": 0.011927547254144605,
+      "RV_8x_truck_rare": 0.004445002677536308,
+      "RV_8x_car_rare": 0.0021509633549085323
+    },
+    "hetero_max_tv_rcc_vs_matched": {
+      "hetero_bimodal_rare": 0.12684825014134612,
+      "hetero_rare_flat": 0.17993468984158476,
+      "hetero_rare_sharp": 0.12057375616804397,
+      "homogeneous_mad": 0.014159513933266771
+    },
+    "replication_max_abs_delta_T": {
+      "Global_Matched": 0.02049000000000012,
+      "Global_Nominal": 97.3228,
+      "Per_Class": 0.0,
+      "RCC": 0.0
+    }
+  },
+  "latex_audit": {
+    "standalone_missing_refs": [],
+    "extended_missing_refs": [],
+    "standalone_missing_cites": [],
+    "extended_missing_cites": [],
+    "anonymization_patterns_checked": 9,
+    "anonymization_total_hits": 0
+  }
+}

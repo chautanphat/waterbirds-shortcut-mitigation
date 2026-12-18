@@ -1,0 +1,39 @@
+\section{Experimental setup}
+\label{sec:setup}
+
+\paragraph{RoadVehicles.}
+RoadVehicles places a masked vehicle instance from Open Images~\cite{openimages} on a photograph from a Places365-derived scene pool~\cite{places365}. Each resulting composite has a foreground class (car, motorcycle, truck or bicycle), a scene label (one of eight contexts) and identifiers for both source photographs. Crossing the two labels yields 32 groups. The 12,000 composites supply a 7,200-image training pool, 1,920 validation images and 2,880 balanced test images. Train, validation and test are disjoint by image ID, candidate ID, output hash, foreground photograph, foreground instance and background source. We partition validation into 960 checkpoint-selection images and a separate pool, from which 420 images in 14 predefined conflicting cells enter the OT reference. The two validation portions share no recorded foreground or background source. Truck-rare and car-rare each use 2,000 training images, with class counts $(500,375,125,1000)$ and $(125,375,500,1000)$, respectively, and share their evaluation images.
+
+\paragraph{NICO++ photographs.}
+The FACTS-derived NICO++95 parent~\cite{facts2023,nicopp2023} has six classes, six contexts and 9,717 training images. B2 retains all conflicting training photographs and deterministically subsamples aligned cells using a fixed hash ranking of image paths. It contains 5,400 training images with class counts $(2400,1200,200,400,400,800)$ and at least eight training photographs per group. B2 and its parent share the validation and test data. The B2 inventory construction uses training group labels. Table~\ref{tab:primary_splits} gives the primary allocations and distinguishes the data used to construct the sampling probabilities from those used to select a checkpoint.
+
+\paragraph{Spawrious.}
+We construct a $4\times4$ allocation from the Spawrious M2M image pool~\cite{spawrious}. We use the M2M-Hard breed--scene associations to label aligned and conflicting groups and sample a fresh split with both types represented in training. Bulldog, dachshund, labrador and corgi contribute 125, 375, 500 and 1,000 training images respectively, with 12\% conflicting images per breed. A fixed hash ordering within each cell assigns images to disjoint splits. The reference contains 30 images per conflicting cell. We reserve 800 additional images for an independent audit after checkpoint selection. All 4,800 selected images have distinct file and decoded RGB hashes.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Primary allocations. Reference counts show the images used to compute OT. B2 draws its 300 reference images from a disjoint pool of 360. The test set is balanced over the class--context groups.}
+\label{tab:primary_splits}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Allocation & Groups & Train & OT reference & Selection & Test (per group) \\
+\midrule
+Truck-rare & 32 & 2,000 & 420 & 960 & 2,880 (90) \\
+NICO++ B2 & 36 & 5,400 & 300 & 360 & 1,800 (50) \\
+Spawrious & 16 & 2,000 & 240 & 160 & 1,600 (100) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Scores and sampler.}
+We extract fixed image features and solve entropic OT between the empirical training and conflicting reference features within each class. The cost is squared Euclidean distance and the Sinkhorn regularization is $\varepsilon_y=0.03\,\overline C_y$, where $\overline C_y$ is the within-class mean transport cost. We standardize the source dual potentials by the class median and median absolute deviation and shift the minimum to zero. Let $n_y$ be the number of training images in class $y$, $N=\sum_y n_y$, and $f_i$ the resulting score. At temperature $T_y$, exponentiated scores $\exp(-f_i/T_y)$ are normalized to class mean one to obtain $u_i(T_y)$. With cap $c=20$, the global draw probability is
+\begin{equation}
+ p_i=q_y\,
+ \frac{\min\{u_i(T_y),c\}}{\sum_{j:y_j=y}\min\{u_j(T_y),c\}},
+ \qquad q_y=\frac{1}{K}.
+ \label{eq:within_class_weights}
+\end{equation}
+A replacement epoch contains $N$ draws. Global Nominal solves for one $T$ at $E/N=\tau$, and Global Matched solves at $E/E_{\max}=\tau$. Per-Class solves for $T_y$ at $E_y/n_y=\tau$. We use the development target $\tau=0.43$ on RoadVehicles, B2 and Spawrious. The NICO++ parent uses the archived targets in Table~\ref{tab:unified}. Brent's method searches $[10^{-3},10^2]$ for a bracketed target, with endpoint fallbacks logged. Recomputed probabilities determine the achieved concentration where available.
+
+\paragraph{Training and supervision.}
+All primary arms fine-tune ImageNet-initialized ResNet-50~\cite{resnet} for 300 epochs on RoadVehicles and 100 on NICO++ and Spawrious. We use SGD with momentum 0.9 and retain the learning rate $10^{-5}$, weight decay 1.0 and batch size 128 from the POTER Waterbirds protocol~\cite[Table~5]{poter}. These optimizer settings are fixed across comparisons. Fast-DRO~\cite{fastdro} at radius $\rho=0.50$ reweights per-image losses after drawing a minibatch. We also train with mean cross-entropy (CE) on B2 and Spawrious. Checkpoints maximize validation WGA, then overall validation accuracy, with ties resolved in favor of the earliest epoch. We report WGA (minimum group accuracy), Worst-4 (mean of the four lowest group accuracies), and overall accuracy on the balanced test set. We compute each metric per fit before averaging over seeds. Group labels are used for the reference, diagnostic strata, checkpoint selection and evaluation. The within-group permutation requires training group labels. Both losses use class labels.

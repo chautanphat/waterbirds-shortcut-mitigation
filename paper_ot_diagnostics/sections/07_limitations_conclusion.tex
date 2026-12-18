@@ -1,0 +1,13 @@
+\section{Interpretation and limitations}
+\label{sec:limitations}
+
+The within-group permutation asks a practical question about a trained pipeline. Once the probabilities assigned to each group are fixed, does it matter which image receives each probability? The Spawrious results illustrate the distinction between an assignment effect and an interaction. Under CE, the original assignment gains six WGA points over permutation. Fast-DRO raises WGA for both assignments by similar amounts. On B2, the relative performance changes with the loss and with the inclusion of a single class.
+
+\paragraph{Scope of inference.}
+The controls compare OT with random reassignment of its own weights. An independent ranking applied to the same weights would test the value of the OT ordering against a competing score. A sampler that spreads each group's mass uniformly over its images would provide a separate baseline for the benefit of unequal weighting, while changing ESS and coverage. We use one backbone and one permutation per seed, so variation combines training and permutation randomness. Permutation can change realized batches, source exposure and loss weights. The paired intervals condition on the evaluation images. The derived Spawrious split and NICO++ B2 each represent one allocation. The two RoadVehicles allocations share evaluation images, as do the two NICO++ allocations.
+
+\paragraph{Reproducibility and data provenance.}
+The CPU artifact recomputes contrasts from predictions and verifies the sampling vectors and checkpoint choices. Truck-rare reuses earlier A fits, with possible differences in training environments. A reconstruction package verifies all 12,000 RoadVehicles JPEG hashes and recovers the selection and reference images. Rebuilding the composites from source photographs remains unverified because photographs and mattes are missing, the BiRefNet checkpoint is unpinned and the background provenance mapping is incomplete.
+
+\paragraph{Conclusion.}
+Equal ESS, group draw probabilities and expected group coverage can coexist with different worst-group accuracies. The original OT assignment has higher mean WGA under Fast-DRO in all three allocations. Under CE its advantage varies in sign. Reporting both assignment contrasts and their paired interaction clarifies which findings transfer across training objectives.

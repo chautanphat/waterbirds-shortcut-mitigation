@@ -1,0 +1,72 @@
+% P8 revision blocks for the four-seed discussion draft.
+% Compile independently for a proof of the changed passages. In the P8 source,
+% copy each marked passage to its original location. Keep the existing citation
+% key for POTER [9] and use the existing label for the new Table 4 if needed.
+% No external assets are needed for this proof.
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs}
+\usepackage[letterpaper,textwidth=12.2cm,textheight=20.5cm]{geometry}
+\begin{document}
+\begin{center}
+\textbf{\large Who Gets the Weight?}\\[3pt]
+Testing Within-Group Rankings in Optimal Transport Reweighting\\[6pt]
+\small Discussion draft  $\cdot$  Waterbirds follow-up  $\cdot$  4 of 5 seeds
+\end{center}
+
+% Replace the abstract body, preserving the keywords.
+\begin{abstract}
+Beating a reversed ranking does not establish that a sampler gives its highest probabilities to the right images. We measure the benefit of an optimal transport ranking by shuffling its final probabilities within each class and context and retraining. For independent draws with replacement, these permutations are exactly the fixed assignments preserving expected group coverage at every draw count. We give sharp bounds on the gain over shuffling given only the original and reversed scores. At the same relative effective sample size, the original ranking beats reversal by 10.77 points of worst-group accuracy on NICO++ and 12.40 on Spawrious. Yet its gain over shuffling is $-$2.20 points on NICO++ (95\% paired interval [$-$8.39, 3.99]) and 5.40 on Spawrious [2.05, 8.75]. On Waterbirds the gain is 10.65 points [7.57, 13.72]. Under the released POTER settings, it averages 6.30 points across four completed seeds. Reversal can be costly even when the benefit of following the ranking remains uncertain.
+\end{abstract}
+
+% Section 4, last paragraph on the main protocol.
+\noindent\emph{Relation to POTER.} POTER [9] tunes weight sharpness and clipping by validation WGA and reports 300 epochs of weighted ERM on Waterbirds. Our main study uses 100 epochs. We retain class-conditional transport and weighted resampling, standardize potentials within class, restore equal class mass after clipping and calibrate temperature by ESS. Section 5.4 tests the released settings separately.
+
+% Section 5.4. The counters below apply only to this standalone proof.
+\setcounter{section}{5}
+\setcounter{subsection}{3}
+\setcounter{table}{3}
+\subsection{Does the ranking help under the released POTER settings?}
+We use the released POTER [9] weight function with \texttt{f\_power} fixed at 0.1 and a clipping cap of 20, without repeating the tuning search. Omitting class rebalancing and ESS calibration gives an ESS of 330.96. $B$ and $F$ permute the same weights within each class and background.
+
+\medskip\noindent\emph{Selection and pairing.} We reimplement the 300-epoch loop with the released augmentations and one shuffle per seed. The 599 conflicting reference images also belong to the 1,199 validation images used to select the earliest epoch with maximal validation WGA. The test set stays separate. Sampling, reference use, augmentation and duration differ across protocols, so we cannot isolate the effect of calibration.
+
+\medskip\noindent\emph{Interim results.} In all four completed seeds (12 of 15 fits), $A$ beats $B$ and $B$ beats $F$ at selection and at epoch 300 (Table~\ref{tab:wb-released-four}). At selection, the 15.90-point gap between $A$ and $F$ splits into a 9.60-point reversal cost and a 6.30-point ranking gain. At selection, $G$ ranges from 5.24 to 7.89 points. At epoch 300 it averages 5.17.
+
+\medskip\noindent\emph{Uncertainty.} The descriptive 95\% paired t intervals are [4.36, 8.24] for $G$, [7.78, 11.42] for $R$ and [$-$0.16, 6.76] for $D$. The interval for $D$ leaves the relative size of the two effects unresolved. We make no adjustment for interim inspection. Seed 81005 is pending.
+
+\clearpage
+% Table 4. The 81003 F entry is observed. Use unrounded predictions for contrasts.
+\begin{table}[!ht]
+\centering\small
+\caption{Waterbirds, ResNet-50 with cross-entropy. $A$ (original), $B$ (shuffled) and $F$ (reversed) report test WGA in percent. $R=B-F$, $G=A-B$ and $D=R-G$ are paired differences in percentage points, computed before rounding. Rows use validation-selected checkpoints unless marked epoch 300.}
+\label{tab:wb-released-four}
+\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Setting or seed & $A$ & $B$ & $F$ & $R$ & $G$ & $D$ \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Class-balanced variant, 100 epochs (five-seed means)}}\\
+$\rho=.43$ & 71.83 & 61.18 & 51.14 & 10.05 & 10.65 & $-0.60$ \\
+$\rho=.70$ & 67.56 & 63.44 & 57.21 & 6.23 & 4.12 & 2.12 \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Released POTER settings, 300 epochs (four completed seeds)}}\\
+81001 & 90.16 & 83.55 & 73.36 & 10.18 & 6.61 & 3.58 \\
+81002 & 90.29 & 85.05 & 75.70 & 9.35 & 5.24 & 4.10 \\
+81003 & 89.88 & 84.42 & 73.68 & 10.75 & 5.45 & 5.30 \\
+81004 & 90.78 & 82.88 & 74.77 & 8.12 & 7.89 & 0.22 \\
+\midrule
+\textbf{Mean, selected} & \textbf{90.27} & \textbf{83.98} & \textbf{74.38} & \textbf{9.60} & \textbf{6.30} & \textbf{3.30} \\
+Mean, epoch 300 & 89.09 & 83.92 & 73.05 & 10.86 & 5.17 & 5.69 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\noindent\emph{Which groups benefit?} At selection, $A$ improves on $B$ by 5.24 points for landbirds on water and 8.29 for waterbirds on land. Accuracy falls by 4.96 points for landbirds on land and 2.06 for waterbirds on water. The gain in mean group accuracy is 1.63 points [$-$0.60, 3.86]. The remaining 4.67 points of the WGA gain come from narrowing the gap between the group mean and the minimum (Section 5.6).
+
+% Replace only the final two paragraphs of Section 7.
+\bigskip
+\noindent\emph{Scope.} The main study fixes one reference allocation per dataset. NICO++ and Spawrious use controlled splits with small selection groups. Only NICO++ ResNet CE varies shuffles within seed. Five seeds limit precision, and the exploratory intervals lack simultaneous coverage. The released-settings audit uses one shuffle per seed and remains preliminary after four seeds.
+
+\medskip\noindent\emph{Conclusion.} Reversal hurts relative to shuffling on all three datasets under ResNet CE. Following the ranking improves worst-group accuracy over shuffling on Waterbirds and Spawrious. On NICO++, this benefit remains uncertain even after repeated shuffles. On Waterbirds the ranking also beats shuffling in all four completed seeds under the released POTER settings, by 6.30 points on average.
+\end{document}

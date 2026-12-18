@@ -32,11 +32,14 @@ from PIL import Image
 from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 from torchvision import transforms
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
+ROOT = SCRIPT_DIR.parent
+for _p in (str(ROOT), str(SCRIPT_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 from ot_reweight import compute_auto_ess_weights, compute_ot_potentials, compute_sample_weights
+from fast_matrix_c_hard_worker import chi2_fast_dro_loss
 
 CLASS_NAMES = ("landbird", "waterbird")
 BG_NAMES = ("land", "water")
@@ -150,56 +153,7 @@ def normalize_u8_batch(x_u8: torch.Tensor, mean: torch.Tensor, std: torch.Tensor
     return x_u8.float().mul_(1.0 / 255.0).sub_(mean).div_(std)
 
 
-def chi2_fast_dro_loss(per_sample_loss: torch.Tensor, rho: float):
-    """Exact O(B log B) dual solver for chi^2-DRO (Levy et al., NeurIPS 2020)."""
-    if rho <= 0.0:
-        return per_sample_loss.mean(), 1.0, 1.0
-    B = int(per_sample_loss.numel())
-    if B <= 1:
-        return per_sample_loss.mean(), 1.0, 1.0
-    c = float(np.sqrt(1.0 + 2.0 * float(rho)))
-    with torch.no_grad():
-        v, _ = torch.sort(per_sample_loss.detach().float(), descending=True)
-        if float((v[0] - v[-1]).item()) < 1e-8:
-            eta_star = v[0]
-            active_frac = 1.0
-            batch_ess_ratio = 1.0
-        else:
-            ks = torch.arange(1, B + 1, device=v.device, dtype=torch.float32)
-            s1 = torch.cumsum(v, dim=0)
-            s2 = torch.cumsum(v * v, dim=0)
-            mu = s1 / ks
-            var = torch.clamp(s2 / ks - mu * mu, min=0.0)
-            denom = (c * c) * (ks / float(B)) - 1.0
-            valid_k = denom > 1e-9
-            z = torch.sqrt(torch.where(valid_k, var / torch.clamp(denom, min=1e-9), torch.zeros_like(var)))
-            eta_cand = mu - z
-            lower = torch.empty_like(v)
-            lower[:-1] = v[1:]
-            lower[-1] = -1e30
-            in_interval = valid_k & (eta_cand <= v + 1e-6) & (eta_cand >= lower - 1e-6)
-            if torch.any(in_interval):
-                idx = int(torch.nonzero(in_interval, as_tuple=False)[0].item())
-                eta_star = eta_cand[idx]
-            else:
-                cands = eta_cand[valid_k]
-                if cands.numel() == 0:
-                    eta_star = v[-1]
-                else:
-                    diffs = torch.relu(v[None, :] - cands[:, None])
-                    vals = cands + c * torch.sqrt((diffs * diffs).mean(dim=1) + 1e-12)
-                    eta_star = cands[int(torch.argmin(vals).item())]
-            pos = torch.relu(v - eta_star)
-            active_frac = float((pos > 0).float().mean().item())
-            w_eff = pos / (pos.sum() + 1e-12)
-            batch_ess_ratio = float(1.0 / (float(B) * float((w_eff * w_eff).sum().item()) + 1e-12))
-
-    excess = torch.relu(per_sample_loss - eta_star)
-    mean_sq = (excess * excess).mean()
-    if float(mean_sq.detach().item()) < 1e-14:
-        return per_sample_loss.mean(), 1.0, 1.0
-    loss = eta_star + c * torch.sqrt(mean_sq + 1e-12)
-    return loss, active_frac, batch_ess_ratio
+# chi2_fast_dro_loss is imported from fast_matrix_c_hard_worker (shift-invariant FP64 guarded solver).
 
 
 @torch.inference_mode()

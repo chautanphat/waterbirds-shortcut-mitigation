@@ -1,0 +1,42 @@
+\section{Experimental Design}
+\label{sec:design}
+\paragraph{NICO++ B2.}
+We construct a six-class allocation from the NICO++95 data used in FACTS~\cite{nicopp2023,facts2023}. Each class has one aligned context and five conflicting contexts. We retain conflicting training records and subsample aligned records, giving 470 conflicting records among 5,400. We use 50 conflicting reference photographs per class. After removing exact matches to training, the checkpoint selection set contains 358 records (9--10 per group) and the test set contains 1,792 (48--50 per group). Four repeated test records are removed in a separate sensitivity analysis. This is a controlled split with known groups.
+
+\paragraph{Waterbirds.}
+We keep the official training and test sets~\cite{waterbirds}. The training split includes 184 landbirds on water and 56 waterbirds on land. We reserve 50 images from each of these two conflicting validation groups by fixed filename hash for the reference. The remaining 1,099 validation images select checkpoints. In both datasets we use context labels to define groups, construct reference sets, permute training weights and evaluate checkpoints. Neither loss takes group identity as an input. The controls require more supervision than applying a score learned from a small labeled reference set alone.
+
+\begin{table}[tb]
+\centering\small
+\caption{Sampling distributions used in the main comparisons. Distinct counts are expected training records per epoch. TV compares A with F. Within each row every assignment has the same ESS and coverage law.}
+\label{tab:design}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Allocation & Groups & Train & Test & $\rho$ & ESS & Distinct & TV\\
+\midrule
+\nico{} &36&5,400&1,792&.43&1,238.40&2,280.06&.640\\
+Waterbirds &4&4,795&5,794&.43&1,470.00&2,194.32&.647\\
+Waterbirds &4&4,795&5,794&.70&2,393.03&2,539.88&.321\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Features and classifiers.}
+A frozen ImageNet-pretrained \rn{}~\cite{resnet} supplies penultimate features throughout. We require both marginal $\ell_1$ errors to fall below $10^{-10}$ in double precision. Table~\ref{tab:design} reports the resulting samplers. Our default classifier is a separately fine-tuned \rn{} with a fresh head. We train for 100 epochs with batch size 128, SGD, learning rate $10^{-5}$, momentum 0.9 and weight decay 1.0. The baseline objective averages per-example cross-entropies (CE). For the second objective, \dro{}~\cite{fastdro}, a batch of $b$ losses $\ell_j$ contributes
+\begin{equation}
+ \max_{v\in\Delta_b}\sum_{j=1}^b v_j\ell_j
+ \quad\text{subject to}\quad
+ \frac{1}{2b}\sum_{j=1}^b (bv_j-1)^2\leq0.5,
+ \label{eq:dro}
+\end{equation}
+with $\Delta_b$ the probability simplex. We also fine-tune ConvNeXt-Tiny~\cite{convnext} on NICO++ with CE and AdamW~\cite{adamw}. This comparison changes both classifier and optimizer while retaining the OT features, probabilities and sampled indices.
+
+\paragraph{Pairing and model selection.}
+Each condition uses seeds 41001 through 41005. We share the shuffle across objectives and classifiers for a given seed, and retain the same permutations across concentrations on Waterbirds. Changes of assignment can change the sampled indices. We select the epoch maximizing validation worst-group accuracy (WGA), resolving ties by overall validation accuracy and then the earliest epoch. We also evaluate epoch 100. The main comparisons cover 60 new fits (30 NICO++ \rn{}, 15 NICO++ ConvNeXt and 15 Waterbirds at .70) and 30 earlier Waterbirds fits at .43. Earlier exploratory work is reported separately in the supplement.
+
+\paragraph{Order of analysis.}
+The initial experiments motivated the distinction between $R$ and $G$. For Waterbirds at .43, CE $R$ was specified before fitting. For the new NICO++ \rn{} CE experiment we fixed an ordered rule before training. Test $R$ at the selected checkpoint first. If its two-sided 95\% paired seed interval lies above zero, apply the same rule to $D$. Report $G$ regardless of either result. The prior NICO++ observations informed this design, which reuses the same underlying images. There was no external preregistration. We scored all 45 locked NICO++ fits before receiving the last Waterbirds block, earlier than the planned joint analysis. The protocol was already fixed, and the final merge reproduced the interim NICO++ results. All additional contrasts are exploratory.
+
+\paragraph{Uncertainty.}
+We report the mean of five paired differences and a Student interval with four degrees of freedom. These intervals describe variation across seeds conditional on the data, reference set and training recipe. One permutation per seed combines shuffle and optimization variability. As a separate check, we resample test images within groups 10,000 times, sharing indices across models and recomputing each minimum. We use 1,788 distinct NICO++ photographs and all 5,794 Waterbirds test images. These percentile intervals condition on fitted models. Neither interval accounts jointly for training, test sampling and the design choices informed by earlier runs.

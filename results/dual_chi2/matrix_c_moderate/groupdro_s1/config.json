@@ -1,0 +1,20 @@
+{
+  "dataset": "RoadVehicles_MatrixCHard",
+  "method": "groupdro",
+  "seed": 1,
+  "epochs": 300,
+  "batch_size": 128,
+  "lr": 1e-05,
+  "weight_decay": 1.0,
+  "f_power": null,
+  "auto_ess_tau": null,
+  "clip_cap": null,
+  "reg_scale": null,
+  "robust_step_size": 0.01,
+  "fast_dro_rho": null,
+  "amp_fp16": true,
+  "augment_data": true,
+  "metadata_sha256": "e66cccdd0a0e3e94f227ace9368bbd9ba231de1acc6e3bd4d02b8774ec8cc9ef",
+  "cache_sha256": null,
+  "ot_summary": null
+}

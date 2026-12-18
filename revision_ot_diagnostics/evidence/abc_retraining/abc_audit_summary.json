@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "runs_verified": 18,
+  "incoming_zips": {
+    "NICO_B2_ABC_results.zip": {
+      "sha256": "5e47906cdfb43b21fdf0a353f329481ee75be035050655dd3727f21bf4826769",
+      "size_bytes": 747250,
+      "members": 68
+    },
+    "TruckRare_ABC_results.zip": {
+      "sha256": "1be7b831019ff08a9a93d4602decafafa44bd9e4b4dfa277e3d1c210bbc7f99d",
+      "size_bytes": 1035442,
+      "members": 73
+    }
+  },
+  "truck_rare": {
+    "bundle_hashes_verified": 32,
+    "protocol_sha256": "369ceedc3817ea80978775a9fa540ee4a55b2e91ce54fa4cb8e606d2f1393d11",
+    "environment": {
+      "devices": [
+        "Tesla T4",
+        "Tesla T4"
+      ],
+      "torch": "2.11.0+cu130",
+      "torchvision": "0.26.0+cu130",
+      "cuda": "13.0",
+      "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+      "bundle_sha256": "369ceedc3817ea80978775a9fa540ee4a55b2e91ce54fa4cb8e606d2f1393d11"
+    },
+    "manifest_sha256": "f7ca4dd7bd5efe1f3ef33402ce4804f65ba77fb49d11aa3c3a166fbd812ddef7",
+    "n_train": 2000,
+    "n_val": 960,
+    "n_test": 2880,
+    "n_groups": 32,
+    "test_per_group": 90
+  },
+  "nico_b2": {
+    "bundle_hashes_verified": 26,
+    "environment": {
+      "torch": "2.11.0+cu130",
+      "torchvision": "0.26.0+cu130",
+      "cuda": "13.0",
+      "cudnn": 92700,
+      "numpy": "2.1.3",
+      "pandas": "2.3.3",
+      "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+      "devices": [
+        "Tesla T4",
+        "Tesla T4"
+      ],
+      "bundle_id": "a092ce1980d62f966368b607388c65da5de92a3edd5e86f5bc5b3c0c42fa77dd"
+    },
+    "manifest_sha256": "45cf4b65d45e7b2d02c8b0102f9c0d3704d89ee6d9101c843ee8058766efb4eb",
+    "n_train": 5400,
+    "n_val": 360,
+    "n_test": 1800,
+    "n_groups": 36,
+    "test_per_group": 50
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "utils/hashing.py": "382df4da4a24206bfefde413f4693c95d12156149dda05ee78a8671f518e45d7",
+  "stage3_composite.py": "3417e2829dfd29706f371510b8cf6324a72ef3b7c4d7ecdd6afdcf82be65e51f",
+  "stage2_matte_fg.py": "f6374e7399a1241a6f9bd7f1dd4fe8c321edaae3bd947bb3cafb9fe54f93d084",
+  "stage1_clean_bg.py": "c6d4a8f78fed4ad5941bb95e89854f13f19343f6aedd19778ec3cc0934b2d532"
+}

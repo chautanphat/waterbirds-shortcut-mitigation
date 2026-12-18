@@ -1,0 +1,112 @@
+{
+  "run_name": "B2_poter_a010_s2",
+  "method": "poter",
+  "seed": 2,
+  "f_power": 0.1,
+  "auto_ess_tau": null,
+  "global_auto_ess_tau": null,
+  "class_balanced": null,
+  "fast_dro_rho": null,
+  "epochs_completed": 300,
+  "best_epoch": 295,
+  "val_avg_percent": 85.9375,
+  "val_wga_percent": 56.6667,
+  "val_worst_group": "g4 (car/construction_site)",
+  "test_avg_percent": 86.0417,
+  "test_wga_percent": 55.5556,
+  "test_worst_group": "g2 (car/downtown)",
+  "last_epoch_test_avg_percent": 85.0347,
+  "last_epoch_test_wga_percent": 51.1111,
+  "role_means_percent": {
+    "aligned": 82.5253,
+    "neutral": 86.5079,
+    "conflicting": 88.5714
+  },
+  "shortcut_gap_A_minus_C_pp": -6.0461,
+  "per_class_recall_percent": {
+    "car": 71.94,
+    "motorcycle": 92.92,
+    "truck": 92.78,
+    "bicycle": 86.53
+  },
+  "confusion_matrix": [
+    [
+      518,
+      36,
+      145,
+      21
+    ],
+    [
+      2,
+      669,
+      16,
+      33
+    ],
+    [
+      37,
+      10,
+      668,
+      5
+    ],
+    [
+      0,
+      86,
+      11,
+      623
+    ]
+  ],
+  "per_group_test_acc_percent": [
+    84.4444,
+    73.3333,
+    55.5556,
+    68.8889,
+    70.0,
+    72.2222,
+    74.4444,
+    76.6667,
+    93.3333,
+    95.5556,
+    87.7778,
+    87.7778,
+    96.6667,
+    93.3333,
+    93.3333,
+    95.5556,
+    91.1111,
+    92.2222,
+    92.2222,
+    93.3333,
+    92.2222,
+    91.1111,
+    94.4444,
+    95.5556,
+    88.8889,
+    92.2222,
+    94.4444,
+    84.4444,
+    86.6667,
+    96.6667,
+    77.7778,
+    71.1111
+  ],
+  "adv_probs_at_best_val": null,
+  "ot_summary": {
+    "mode": "fixed_alpha",
+    "f_power": 0.1,
+    "auto_ess_tau": null,
+    "global_auto_ess_tau": null,
+    "clip_cap": 20.0,
+    "reg_scale": 0.03,
+    "mean_A": 0.7733,
+    "mean_N": 2.9477,
+    "mean_C": 5.0769,
+    "ratio_C_over_A": 6.565,
+    "max_w": 35.307,
+    "ess": 231.2,
+    "ess_pct": 5.78,
+    "auto_ess_details": null
+  },
+  "metadata_sha256": "c99b7233ab5ee7c383a07a4d1c6fa2799cc9af24a3eb3bdc39c67c3ad28d4746",
+  "runtime_minutes": 102.55,
+  "mean_epoch_seconds": 20.41
+}

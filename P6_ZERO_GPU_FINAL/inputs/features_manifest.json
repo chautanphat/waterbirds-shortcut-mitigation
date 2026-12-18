@@ -1,0 +1,19 @@
+{
+  "device": "cpu",
+  "dtype": "float32",
+  "shape": [
+    5700,
+    2048
+  ],
+  "feature_file_sha256": "e3afe764b3f76fa4e7b04ddc708ae83428ccee67c09542e6a01d3dd5e33cd9d6",
+  "ordered_ids_sha256": "eea61eb99b49165226d5e585b7ff87f780460da7f967ffaa1acde378b2199307",
+  "torch": "2.5.1",
+  "torchvision": "0.20.1",
+  "weights": "0676ba61b6795bbe1773cffd859882e5e297624d384b6993f7c9e683e722fb8a",
+  "batch": 32,
+  "threads": 8,
+  "numpy": "1.26.4",
+  "method": "Re-extracted, frozen V1 penultimate. B2 RGB256 center224, CPU FP32, no test/selection, train then val_ref role C.",
+  "historical_py": "8f6c6909dabbe87949a8940508e1d411241486fd1138c908db22f14fb65c04dd",
+  "extract_py": "1b0f6fbe3d21e574c825e8edd85d308e883bfadbf9a285d849ffdd6319256d12"
+}

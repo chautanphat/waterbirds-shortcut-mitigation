@@ -1,0 +1,49 @@
+{
+  "paired_contrasts": [
+    {
+      "block": "block_c_8x_truck_rare",
+      "contrast": "Matched - Nominal",
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "per_seed_pp": [
+        3.33,
+        10.0,
+        8.89
+      ],
+      "mean_pp": 7.41
+    },
+    {
+      "block": "block_c_8x_truck_rare",
+      "contrast": "PerClass - Nominal",
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "per_seed_pp": [
+        3.33,
+        10.0,
+        8.89
+      ],
+      "mean_pp": 7.41
+    },
+    {
+      "block": "block_c_8x_truck_rare",
+      "contrast": "PerClass - Matched",
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "per_seed_pp": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean_pp": 0.0
+    }
+  ]
+}

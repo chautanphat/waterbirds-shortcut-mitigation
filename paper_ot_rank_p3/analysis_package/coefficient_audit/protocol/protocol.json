@@ -1,0 +1,73 @@
+{
+  "timezone": "Asia/Ho_Chi_Minh",
+  "split": {
+    "train": 5400,
+    "reference_pool": 360,
+    "reference_conflicting": 300,
+    "selection": 358,
+    "test": 1792,
+    "groups": 36
+  },
+  "seeds": [
+    41001,
+    41002,
+    41003,
+    41004,
+    41005
+  ],
+  "train": {
+    "backbone": "ResNet50 IMAGENET1K_V1",
+    "pretrained_sha256": "0676ba61b6795bbe1773cffd859882e5e297624d384b6993f7c9e683e722fb8a",
+    "epochs": 100,
+    "batch_size": 128,
+    "lr": 1e-05,
+    "momentum": 0.9,
+    "weight_decay": 1,
+    "optim": "SGD",
+    "amp_fp16": true,
+    "augment_data": true,
+    "augmentation": "B2 archived RandomResizedCrop 224 area 0.7..1.0, HFlip 0.5",
+    "draws": 5400,
+    "replacement": true,
+    "ess_over_Emax": 0.43,
+    "ess": 1238.4,
+    "losses": {
+      "CE": 0,
+      "FastDRO": 0.5
+    },
+    "checkpoint_priority": [
+      "max val_wga",
+      "max val_avg",
+      "min zero-based epoch"
+    ]
+  },
+  "excluded": [
+    47,
+    369,
+    396,
+    905,
+    969,
+    1075,
+    1733,
+    1798,
+    12089,
+    12126
+  ],
+  "images_sha256": "1974c60214867fedb723ee9e2164e17710237e4074980a552d19b357a2413205",
+  "rng": "Per-epoch SeedSequence([seed,epoch,20261214]), sampler +1, loader +2. Nonpersistent workers for identical resume schedule.",
+  "weighting": "WGA from actual group counts. Overall = micro. Worst4 = mean four lowest group accuracies.",
+  "release": "No scores during training. Separate predictions after local lock. Joint merge verifies both locks and all validation rows before scoring.",
+  "id": "NICO-P3-B2-v1",
+  "date_local": "2026-12-15",
+  "phase": "P3",
+  "arms": [
+    "B",
+    "F"
+  ],
+  "new_fits": 20,
+  "scope": "Exploratory coefficient audit independent of Waterbirds. Historical outcomes known. No pooling with the original 100 or P1.",
+  "score": "Original POTER NICO_B2 within-group probabilities. B archived shuffle per seed, F archived reversal. Midrank quantiles (rank-0.5)/n, Q5 >=0.8.",
+  "checkpoint": "Validation WGA, then micro, then earliest. Report selected plus completed epochs 25,50,75,100. History epochs zero-based.",
+  "analysis": "Cumulative through each checkpoint. Include repeats. Exclude skipped updates and count separately. Per image D=count, C=sum(v), M=mean(b*v) when sampled. Report C/valid steps.",
+  "mechanism": "Exploratory at epoch 100. U = sum of (v - 1/b) for original Q5 / valid steps, in pp. Positive U_F and U_F - U_B under FastDRO indicate relative coefficient compensation. Check I_R=(B-F)_FastDRO - (B-F)_CE < 0 separately. Report all seeds, means and paired t intervals. No gradient norm or causal claim."
+}

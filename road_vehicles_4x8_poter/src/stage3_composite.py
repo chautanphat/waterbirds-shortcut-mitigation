@@ -163,6 +163,7 @@ def composite_single_image(
     canvas_size: Tuple[int, int] = (EXPECTED_OUTPUT_WIDTH, EXPECTED_OUTPUT_HEIGHT),
     jpeg_quality: int = EXPECTED_OUTPUT_QUALITY,
     jpeg_subsampling: int = EXPECTED_JPEG_SUBSAMPLING,
+    replay_placement_anchor: Optional[Tuple[int, int]] = None,
 ) -> Dict[str, Any]:
     """Composite one foreground matte onto one clean background using the unified pipeline.
 
@@ -209,6 +210,10 @@ def composite_single_image(
     jitter_y = int(rng.integers(-4, 5))
     target_cx = ax + jitter_x
     target_bottom_y = ay + jitter_y
+    if replay_placement_anchor is not None:
+        # The release records the final clamped anchor. Consume the original jitter
+        # draws above so that harmonization and shadow RNG stay in sequence.
+        target_cx, target_bottom_y = replay_placement_anchor
 
     # Clamp paste_x, paste_y so full vehicle remains strictly inside [margin, canvas - margin]
     paste_x = int(np.clip(target_cx - new_w // 2, margin, cw - margin - new_w))

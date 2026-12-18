@@ -1,0 +1,31 @@
+\begin{abstract}
+Does beating a reversed ranking establish that the original ranking helps? We audit a class-balanced optimal transport sampler by permuting its final probabilities within class--context groups. Each assignment preserves group mass and the joint law of draw counts and distinct-record counts under independent sampling with replacement. Comparing both endpoints with a random assignment separates reversal cost from ranking gain. On controlled NICO++, averaging five shuffles per training seed gives a reversal cost of 12.96 points of worst-group accuracy and a gain of $-2.19$ points (95\% paired seed interval $[-9.01,4.63]$). The asymmetry persists when we exclude the original shuffles. A retrospective analysis reveals opposing class responses. Accuracy averaged across contexts falls by 13.73 points for airways and rises by 7.19 for birds. On Waterbirds, reversal costs 10.05 points and the original order gains 10.65. These comparisons distinguish sensitivity to reversal from evidence that the particular ranking helps.
+\keywords{Group robustness \and Optimal transport \and Resampling}
+\end{abstract}
+
+
+\section{Introduction}
+Consider a sampler that gives repeated exposure to photographs resembling a small set of examples in which class and background disagree. On a six-class split of NICO++, training with its preferred images yields 47.60\% worst-group accuracy. Reversing the priorities within each class and background yields 36.83\%. The 10.77-point advantage looks like strong evidence for following the ranking. Yet assigning the same weights at random within groups yields 49.80\%. Which comparison should guide the use of the sampler?
+
+The answer depends on the decision. A researcher testing whether the model is sensitive to an image ranking might deliberately reverse it. A practitioner deciding whether to trust the specific order needs to know what it adds over an uninformed assignment. Even that comparison requires care. Sampling uniformly within groups changes the frequency of repeated images. Replacing the entire sampler with a class-balanced baseline also changes how often each background occurs. Both comparisons answer broader questions than the value of the ordering.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/contrasts.pdf}
+\caption{Two comparisons against the same within-group shuffle. Points show mean differences in test worst-group accuracy with paired 95\% intervals over five seeds. All rows use cross-entropy. The number in parentheses is the fraction of the class-constrained effective sample size ceiling. On NICO++ with ResNet-50 the two estimates fall on opposite sides of zero. On Waterbirds, the original order beats the shuffle and the shuffle beats reversal.}
+\label{fig:contrasts}
+\end{figure}
+
+We study a class-balanced variant of POTER~\cite{poter}. Suppose a researcher already has its final probability list for every group. Uniform sampling within groups would change how many distinct records are seen. Instead, we ask what the original assignment of these probabilities to records adds over a random assignment of the same list (Fig.~\ref{fig:contrasts}).
+
+We first characterize exactly what the endpoint scores identify when performance is bounded. We then construct a paired comparison that preserves group exposure and repeat counts in distribution. Finally, we show why two similar endpoint advantages lead to different conclusions on NICO++ and Waterbirds. Repeated shuffles test the dependence of the NICO++ finding on particular assignments. Retrospective class and lower-tail analyses locate changes hidden by summary accuracies.
+
+\section{Related Work}
+\paragraph{What a transport score buys.}
+POTER~\cite{poter} turns class-conditional transport potentials into weights using a reference constructed with limited validation group labels. It reports substantial variation of weights within groups and compares transport with a nearest-neighbor score. A score substitution, however, can change the weight values and the identities of their recipients together. We condition on the values. In our nearest-neighbor check, distances order the existing OT probabilities. LAVA~\cite{lava} uses transport to value data. Data Shapley and OpenDataVal~\cite{shapley,opendataval} evaluate rankings through interventions such as removing examples. A random removal order can match the retention budget while changing eligibility. Our outcome concerns the effect of repeating examples while keeping all training records eligible.
+
+\paragraph{Balancing groups and weighting losses.}
+Group DRO emphasizes groups with high loss~\cite{waterbirds}. Other approaches use mistakes of an initial model~\cite{jtt}, group balancing~\cite{idrissi2022}, or final-layer retraining~\cite{dfr}. Evaluation choices under group shift matter~\cite{subpopbench}. Write $p_i=m_g r_{i\mid g}$ for record $i$ in group $g$. We fix both the mass $m_g$ and the sorted list of conditional probabilities $r_{\cdot\mid g}$. This uses training group labels even if the scoring procedure needs only validation annotations. Because stochastic resampling and weighting the loss have different optimization dynamics~\cite{resampling}, we distinguish the offline draws from a secondary minibatch robust objective~\cite{fastdro}.
+
+\paragraph{Ordering, concentration and permutation controls.}
+Curriculum experiments compare original, random and reversed orders of presentation~\cite{hacohen}. Pruning changes which records remain~\cite{sorscher}. Our assignment governs repeated independent draws for the whole fit. Conditional permutation importance~\cite{strobl} similarly restricts permutations to preserve structure, but perturbs predictors for an already fitted model. We permute sampling probabilities before retraining. Importance sampling can adapt draws to reduce gradient variance~\cite{katha}. We fix an assignment across epochs. A single effective sample size (ESS) summarizes concentration~\cite{kish1965,martino2017,elvira}. Equal ESS alone does not fix the entire distribution of repeated exposure. Our design preserves that distribution at the level of record counts.

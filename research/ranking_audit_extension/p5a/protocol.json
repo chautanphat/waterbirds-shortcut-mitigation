@@ -1,0 +1,18 @@
+{
+  "id": "P5A-NICO-v1",
+  "seeds": [
+    41001,
+    41002,
+    41003,
+    41004,
+    41005
+  ],
+  "pretrained_sha256": "0676ba61b6795bbe1773cffd859882e5e297624d384b6993f7c9e683e722fb8a",
+  "design": "Nested. Each of five training seeds has four new independent fixed shuffles and its own historical shuffle. The 20 additional runs are ResNet50 CE only.",
+  "rng": "PCG64 SeedSequence([51501,seed,rep]) per new permutation, rep 1..4. Shuffle the final P4A probabilities independently inside each of 36 groups in ascending ID order. Keep P4 training streams.",
+  "train": "P4A ResNet50 V1 SGD CE lr 1e-5 wd 1 momentum .9 AMP batch 128, 100 epochs, ESS/Emax .43.",
+  "selection": "Per fit max validation WGA, then validation micro, then earliest. Lock 20 fits before scoring test. First through last epochs shown as 1..100 in summary.",
+  "primary": "Sensitivity of P4A. First average five B WGA values WITHIN seed. Compute R=B-F, G=A-B, D=2B-A-F. Report mean and two-sided paired Student 95% intervals over 5 seeds (df 4). Check lower bound R>0 then D>0 at selected primary. Report G either way.",
+  "checks": "Also report four new B only, historical B only, difference from historical B, epoch 100, 1788 unique and within-seed shuffle spread. No selection among permutations. P4 outcomes were previously known. No independent replication of A/F.",
+  "source_bundle": "41b92b39dfa1899781d003854d2f116ac52cf2720050756d8459dbba6c807a74"
+}

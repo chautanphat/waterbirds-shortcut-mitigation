@@ -1,0 +1,230 @@
+\section{Run inventory and provenance}
+\label{app:audit}
+
+\paragraph{Metric and sampler checks.}
+The original registry contains 194 archived runs and 31 verification runs. Recomputing average and worst-group accuracy from the prediction files of these 225 runs gives a maximum absolute discrepancy below $5\times10^{-5}$ percentage points relative to the stored metrics. The calibration and selection ledger adds 27 runs, for 243 test-evaluated and nine validation-only fits. The paired assignment experiments reported in Section~\ref{sec:abc} include 9 truck-rare fits (three reused from the ledger), 15 B2 Fast-DRO fits, 10 B2 mean cross-entropy fits and 20 Spawrious fits (five seeds for each of four conditions). CPU sweeps and permutations are recorded separately from model fits.
+
+\paragraph{RV truck-rare temperature search.}
+The search adds nine 300-epoch runs on the same truck-rare manifest (\texttt{f7ca4dd7}) and OT score cache (\texttt{cdae7c9a}) as the two global ESS controls. The selection record links the protocol and validation ledger by SHA-256. For the winning temperature, the stored epoch indices were 294, 299 and 280 for seeds 1--3. The per-image predictions cover the same 2,880 test IDs as the archived controls, with 90 images in each group.
+
+\paragraph{NICO++ B2 audit.}
+The nine B2 calibration runs are additional to the 225 runs above. The frozen training and evaluation manifest has SHA-256 prefix \texttt{45cf4b65}, and the shared OT score archive has prefix \texttt{0d1f11d8}. All nine runs completed 100 epochs. Recomputing the validation checkpoint from each epoch trace and joining all 1,800 test predictions per run to the manifest reproduced the selected epochs and the WGA, Worst-4 and overall accuracies in Table~\ref{tab:nico_b2} to rounding precision.
+
+\paragraph{NICO++ B2 temperature search.}
+Nine additional 100-epoch runs reused the B2 manifest and frozen scores. Starting with $T=1$, we considered $\log_2 T=-2,-1.75,\ldots,3$ and successively chose the temperatures closest in achieved $E/E_{\max}$ to 0.30 and 0.80, excluding candidates less than 0.20 log units from a prior choice and resolving ties toward smaller $T$. This yielded $1.1892$ and $3.3636$. The global selection maximized mean validation WGA, then mean overall accuracy, then preferred smaller $T$. We verified all nine selected epochs against their validation traces and all six test prediction files against the shared B2 manifest and the reported paired contrasts.
+
+\paragraph{RoadVehicles validation split.}
+The six disjointness criteria listed in Section~\ref{sec:setup} hold across train, validation and test. The 970 source-connected validation components yield 960 selection images and a separate pool of 960 images. This pool supplies 420 images from the 14 conflicting cells. Selection and reference share no foreground photograph, instance, background photograph or output hash.
+
+\paragraph{Seed-level confirmation.}
+Tables~\ref{tab:app_p1_seeds}--\ref{tab:app_car_seeds} list the 31 confirmation runs under the locked manifests, including negative and mixed seed outcomes.
+
+\begin{table}[tbp]\centering\small
+\caption{Moderate (first row) and disjoint Hard: seed-level confirmation results. Test metrics use the best-validation checkpoint.}\label{tab:app_p1_seeds}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Sampler & Seed & Epoch & Val WGA & Test Avg & WGA & Worst-4 \\\midrule
+Fixed $\alpha=0.30$ & 1 & 190 & 80.00 & 91.56 & 82.22 & 85.28 \\
+ERM & 1 & 289 & 53.33 & 86.67 & 65.56 & 70.83 \\
+ERM & 2 & 296 & 56.67 & 86.39 & 61.11 & 71.94 \\
+ERM & 3 & 289 & 46.67 & 86.28 & 63.33 & 70.56 \\
+Fixed $\alpha=0.10$ & 1 & 296 & 50.00 & 85.90 & 55.56 & 64.17 \\
+Fixed $\alpha=0.10$ & 2 & 295 & 56.67 & 86.04 & 55.56 & 66.39 \\
+Fixed $\alpha=0.10$ & 3 & 299 & 56.67 & 86.56 & 60.00 & 68.06 \\
+Global ESS & 1 & 294 & 76.67 & 90.52 & 80.00 & 81.67 \\
+Global ESS & 2 & 258 & 76.67 & 89.97 & 78.89 & 81.67 \\
+Global ESS & 3 & 295 & 76.67 & 90.49 & 80.00 & 81.39 \\
+Per-Class & 1 & 292 & 76.67 & 90.38 & 80.00 & 80.56 \\
+Per-Class & 2 & 271 & 76.67 & 90.17 & 80.00 & 81.67 \\
+Per-Class & 3 & 294 & 76.67 & 90.45 & 81.11 & 81.39 \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[tbp]\centering\small
+\caption{Disjoint truck-rare: seed-level confirmation results. Test metrics use the best-validation checkpoint.}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Sampler & Seed & Epoch & Val WGA & Test Avg & WGA & Worst-4 \\\midrule
+Nominal & 1 & 298 & 46.67 & 83.09 & 60.00 & 65.56 \\
+Nominal & 2 & 296 & 46.67 & 83.23 & 58.89 & 65.83 \\
+Nominal & 3 & 283 & 46.67 & 83.47 & 62.22 & 66.11 \\
+Matched & 1 & 293 & 53.33 & 85.00 & 63.33 & 70.56 \\
+Matched & 2 & 287 & 56.67 & 85.07 & 68.89 & 70.83 \\
+Matched & 3 & 298 & 56.67 & 85.83 & 71.11 & 73.33 \\
+Per-Class & 1 & 298 & 53.33 & 85.35 & 63.33 & 71.11 \\
+Per-Class & 2 & 299 & 56.67 & 85.03 & 68.89 & 71.67 \\
+Per-Class & 3 & 297 & 56.67 & 85.83 & 71.11 & 73.89 \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[tbp]\centering\small
+\caption{Disjoint car-rare: seed-level confirmation results. Test metrics use the best-validation checkpoint.}
+\label{tab:app_car_seeds}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Sampler & Seed & Epoch & Val WGA & Test Avg & WGA & Worst-4 \\\midrule
+Nominal & 1 & 299 & 40.00 & 83.26 & 53.33 & 63.06 \\
+Nominal & 2 & 297 & 46.67 & 83.02 & 53.33 & 62.78 \\
+Nominal & 3 & 299 & 50.00 & 84.03 & 58.89 & 65.28 \\
+Matched & 1 & 294 & 43.33 & 85.14 & 61.11 & 70.28 \\
+Matched & 2 & 99 & 50.00 & 73.72 & 51.11 & 56.39 \\
+Matched & 3 & 294 & 50.00 & 86.08 & 64.44 & 72.22 \\
+Per-Class & 1 & 299 & 43.33 & 84.93 & 58.89 & 69.17 \\
+Per-Class & 2 & 106 & 50.00 & 73.99 & 52.22 & 55.83 \\
+Per-Class & 3 & 293 & 53.33 & 85.83 & 64.44 & 71.39 \\
+\bottomrule\end{tabular}\end{table}
+
+\paragraph{Data access and audit files.}
+RoadVehicles uses vehicle instances from Open Images~\cite{openimages} and a Places365-derived background archive~\cite{places365}. The archived production configuration identifies the foreground export as Open Images V7 with COCO detection boxes; masks were estimated with BiRefNet rather than taken from COCO polygons. The reconstruction package records all 12,000 composite recipes, source paths, crop coordinates, seeds, placement anchors and expected JPEG hashes. We verified all 12,000 frozen JPEG hashes and all recorded random transform parameters. Rebuilding the source graph recovered 970 validation components and, using the released component allocation, exactly the 960 selection and 420 conflicting-reference images with zero recorded source overlap. This recovers the frozen split without re-solving a potentially nonunique allocation problem.
+
+The package includes a standalone renderer and commands for comparing reconstructed JPEGs with the frozen hashes. Synthetic renderer regression checks reproduce the original placement and random-draw sequence, but do not establish reconstruction of the historical images. The source replay preflight could not proceed because the original foreground/background archives and RGBA matte bank were unavailable locally. The production preflight records package versions and hardware, but historical records do not pin the BiRefNet checkpoint revision or weight hash; the mapping from the user background archive to public Places365 image identifiers is also unverified. Thus byte-level archive integrity and split recovery are verified, while reconstruction from independently acquired source photographs remains unverified. The package contains metadata and code, without redistributing source images or model weights. No anonymous public repository is claimed at this stage.
+
+
+\clearpage
+\section{Additional protocol and sampler comparisons}
+The historical sweep in Table~\ref{tab:imbalance_full} includes overlapping validation use. Figure~\ref{fig:paired_sweep} distinguishes those runs from the clean protocols. Figure~\ref{fig:mechanism} gives context for the fixed-coefficient controls.
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Fixed-Size ($N=2{,}000$) Class-Imbalance Sweep and Clean Source-Disjoint $8\times$ Confirmation (Test WGA \%, Mean $\pm$ Sample SD across 3 Paired Seeds).} The ESS-calibrated arms share potentials within each manifest, $q_y=1/4$, $c_{\max}=20$, and shift-invariant FP64 Fast-DRO ($\rho=0.50$). RV car-rare also notes last-epoch (ep\,300) means in parentheses due to seed-2 early validation selection (Section~\ref{sec:imbalance_results}).}
+\label{tab:imbalance_full}
+\scriptsize
+\setlength{\tabcolsep}{2.3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{4}{c}{\textbf{Legacy Val Split (Overlapping 840/1,920)}} & \multicolumn{2}{c}{\textbf{Clean Disjoint Split (960/420, confirmation)}} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-7}
+Method ($\rho=0.50$ where DRO) & $1\times$ & $2\times$ & $4\times$ & $8\times$ (\textit{car}) & RV car-rare $8\times$ (\textit{car}) & RV truck-rare $8\times$ (\textit{truck}) \\
+\midrule
+Plain ERM (CE) & 38.52 $\pm$ 5.48 & 38.89 $\pm$ 2.94 & 5.19 $\pm$ 2.80 & 0.00 $\pm$ 0.00 & -- & -- \\
+Class-Balanced + Fast-DRO (no OT) & 40.74 $\pm$ 2.31 & 43.70 $\pm$ 3.90 & 44.44 $\pm$ 3.33 & 32.22 $\pm$ 3.85 & -- & -- \\
+Fixed POTER ($\alpha=0.30$) + DRO & 68.15 $\pm$ 0.64 & 69.26 $\pm$ 2.57 & \textbf{62.59 $\pm$ 2.57} & 61.11 $\pm$ 2.94 & -- & -- \\
+\midrule
+Global Nominal ($\tau=0.43$) + DRO & 68.15 $\pm$ 0.64 & \textbf{70.37 $\pm$ 0.64} & 61.11 $\pm$ 3.33 & 58.15 $\pm$ 0.64 & 55.19 $\pm$ 3.21 {\tiny(56.30)} & 60.37 $\pm$ 1.70 \\
+Global Matched (HM-corr.) + DRO & \emph{(= nom.)} & 69.26 $\pm$ 1.28 & 62.22 $\pm$ 1.92 & 64.07 $\pm$ 2.57 & \textbf{58.89 $\pm$ 6.94} {\tiny(60.74)} & \textbf{67.78 $\pm$ 4.01} \\
+Per-Class ($\tau_y=0.43$) + DRO & \textbf{70.37 $\pm$ 1.70} & 68.89 $\pm$ 1.11 & 60.37 $\pm$ 1.28 & \textbf{64.44 $\pm$ 1.11} & 58.52 $\pm$ 6.12 {\tiny(62.59)} & \textbf{67.78 $\pm$ 4.01} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Same-Manifest Paired Contrasts Across Two $8\times$ Training Manifests and Three Protocols.} Within each block, only the Stage-1 ESS target or calibration granularity changes. Exploratory paired $t$-test $p$-values ($n=3, \text{df}=2$) are descriptive only; individual seed deltas are shown verbatim.}
+\label{tab:8x_contrasts}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllcccc@{}}
+\toprule
+$8\times$ Manifest (Protocol) & Contrast & Within-Cls ESS (\%) & Paired $\Delta\text{WGA}$ (s1, s2, s3) & Mean $\Delta\text{WGA}$ & Explor.\ $p$ & Mean $\Delta\text{Avg}$ \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{Legacy $8\times$ (\textit{car} rare)\\Overlap 840/1,920}}
+  & \textbf{Matched $-$ Nominal} & 38.8--50.4 vs.\ 71.7--77.1 & $[+3.33, +6.67, +7.78]$ & \textbf{+5.93 pp} & 0.0472 & $+1.68$\,pp \\
+  & Per-Class $-$ Nominal & 43.0 vs.\ 71.7--77.1 & $[+5.56, +5.56, +7.78]$ & \textbf{+6.30 pp} & 0.0136 & $+1.54$\,pp \\
+  & Per-Class $-$ Matched & 43.0 vs.\ 38.8--50.4 & $[+2.22, -1.11, \phantom{+}0.00]$ & $+0.37$\,pp & 0.7418 & $-0.14$\,pp \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{\textbf{RV truck-rare} (\textit{truck} rare)\\\textbf{Clean Disjoint 960/420}}}
+  & \textbf{Matched $-$ Nominal} & 40.4--49.4 vs.\ 70.5--75.6 & $[+3.33, +10.00, +8.89]$ & \textbf{+7.41 pp} & 0.0695 & $+2.04$\,pp \\
+  & Per-Class $-$ Nominal & 43.0 vs.\ 70.5--75.6 & $[+3.33, +10.00, +8.89]$ & \textbf{+7.41 pp} & 0.0695 & $+2.14$\,pp \\
+  & Per-Class $-$ Matched & 43.0 vs.\ 40.4--49.4 & $[0.00, \phantom{+}0.00, \phantom{+}0.00]$ & $+0.00$\,pp & -- & $+0.10$\,pp \\
+\midrule
+\multirow{4}{*}{\shortstack[l]{\textbf{RV car-rare} (\textit{car} rare)\\\textbf{Clean Disjoint 960/420}}}
+  & \textbf{Matched $-$ Nominal} (Best-Val) & 39.7--51.5 vs.\ 71.8--77.1 & $[+7.78, -2.22, +5.56]$ & \textbf{+3.70 pp} & 0.3463 & $-1.79$\,pp$^\dagger$ \\
+  & Per-Class $-$ Nominal (Best-Val) & 43.0 vs.\ 71.8--77.1 & $[+5.56, -1.11, +5.56]$ & \textbf{+3.33 pp} & 0.2724 & $-1.85$\,pp$^\dagger$ \\
+  & \emph{Matched $-$ Nominal (Last-Ep300)} & \emph{same} & $[+3.33, +3.33, +6.67]$ & \emph{+4.44 pp} & -- & \emph{$+1.83$\,pp} \\
+  & \emph{Per-Class $-$ Nominal (Last-Ep300)} & \emph{same} & $[+5.56, +6.67, +6.67]$ & \emph{+6.30 pp} & -- & \emph{$+1.77$\,pp} \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{1pt}
+{\footnotesize $^\dagger$For seed~2, validation selected epochs 99 and 106 for matched and per-class calibration ($73.7\text{--}74.0\%$ Avg), respectively; seeds~1 and~3 gain $+1.88/+2.05$\,pp Avg (Matched) and $+1.67/+1.81$\,pp (Per-Class).}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_paired_sweep_and_blocks.pdf}
+\caption{\textbf{Per-Manifest Paired Seed-Level WGA and Achieved Within-Class ESS Range.} \textbf{(a)}~Each column represents an evaluation setting with $N=2{,}000$. The two car-rare $8\times$ columns share training images. Grey segments connect seeds within each manifest. Bars show three-seed means and hollow diamonds show the RV car-rare last-epoch means. \textbf{(b)}~Achieved within-class ESS fraction $[\min_y e_y,\max_y e_y]$. At $8\times$, Global Nominal targets $E/N=43\%$ and reaches a within-class band of $70.5\text{--}77.1\%$ across the three protocols. Global Matched targets $E/E_{\max}=43\%$, equivalent to $E/N=25.17\%$. Its within-class fractions and those of Per-Class are near $43\%$.}
+\label{fig:paired_sweep}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Cross-Benchmark and Protocol-Audit Summary (Mean $\pm$ Sample SD over 3 Seeds, \%).} Legacy RoadVehicles rows use overlapping $840/1{,}920$ validation; RV-Hard disjoint and NICO++95 use strictly disjoint validation splits. Gains from fixed POTER ($\alpha=0.10$, CE) to Calibrated OT + Fast-DRO are \emph{bundled} (Stage-1 calibration + Stage-2 DRO), not isolated ESS effects.}
+\label{tab:cross_bench}
+\scriptsize
+\setlength{\tabcolsep}{2.1pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{.98\textwidth}{!}{%
+\begin{tabular}{@{}lllcccc@{}}
+\toprule
+Setting (Groups, Val Protocol) & Method & Annotation Budget & Val WGA & Test Avg & Test WGA & $\Delta$ vs.\ ref. \\
+\midrule
+\multirow{4}{*}{\shortstack[l]{\textbf{RV Hard --- RV-Hard disjoint}\\($4\times 8$, \textbf{Clean Disjoint}\\960 Sel / 420 Ref, confirmation)}}
+  & Plain ERM (CE) & No train / Sel & 52.22 & 86.45 $\pm$ 0.20 & 63.33 $\pm$ 2.22 & $+6.30$ \\
+  & Fixed POTER ($\alpha=0.10$, CE) & No train / Ref+Sel & 54.44 & 86.17 $\pm$ 0.35 & 57.04 $\pm$ 2.57 & -- \\
+  & Global Auto-ESS ($\tau=0.43$) + DRO & No train / Ref+Sel & 76.67 & 90.32 $\pm$ 0.31 & 79.63 $\pm$ 0.64 & $+22.59$ \\
+  & \textbf{Per-Class ($\tau=0.43$) + DRO} & No train / Ref+Sel & 76.67 & \textbf{90.34 $\pm$ 0.14} & \textbf{80.37 $\pm$ 0.64} & \textbf{$+23.33$} \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{\textbf{RV Moderate --- RV-Moderate}\\($4\times 8$, Pure FP16,\\Legacy 840/1,920)}}
+  & Plain ERM (FP16) & No train / Sel & 80.00 & 91.02 $\pm$ 0.68 & 83.33 $\pm$ 1.11 & $+9.63$ \\
+  & Fixed POTER ($\alpha=0.10$, FP16) & No train / Ref+Sel & 72.22 & 87.58 $\pm$ 0.11 & 73.70 $\pm$ 2.57 & -- \\
+  & Fixed POTER ($\alpha=0.30$, CE, FP16)$^\dagger$ & No train / Ref+Sel & 80.56 & 91.40 $\pm$ 0.25 & 81.85 $\pm$ 0.64 & $+8.15$ \\
+  & \textbf{Per-Class ($\tau=0.43$) + DRO (FP16)} & No train / Ref+Sel & 83.33 & \textbf{92.03 $\pm$ 0.14} & \textbf{84.07 $\pm$ 1.70} & \textbf{$+10.37$} \\
+  & GroupDRO Oracle (FP16) & \textbf{All train} / Sel & 81.67 & 91.09 $\pm$ 0.35 & 83.70 $\pm$ 0.64 & $+10.00$ \\
+\midrule
+\multirow{6}{*}{\shortstack[l]{\textbf{RV Hard (Legacy)}\\($4\times 8$, Factorial,\\Overlap 840/1,920)}}
+  & Plain ERM / Fast-DRO Only (no OT) & No train / Sel & 58.9/64.4 & 86.53 / 87.50 & 63.70 / 68.52 & $+1.5$/$+6.3$ \\
+  & Fixed POTER ($\alpha=0.10$, CE) & No train / Ref+Sel & 67.78 & 87.42 $\pm$ 0.30 & 62.22 $\pm$ 2.94 & -- \\
+  & Auto-ESS CE ($\tau=0.43$) / Fixed CE ($\alpha=0.30$) & No train / Ref+Sel & 79.4/80.6 & 89.83 / 89.83 & 77.78 / 78.52 & $+15.6$/$+16.3$ \\
+  & Fixed ($\alpha=0.30$) + DRO / Global + DRO & No train / Ref+Sel & 81.7/81.7 & 90.34 / 90.47 & \textbf{81.48} / 80.74 & $+19.3$/$+18.5$ \\
+  & Per-Class ($\tau=0.43$) + DRO & No train / Ref+Sel & 82.22 & 90.28 $\pm$ 0.23 & 80.37 $\pm$ 1.28 & $+18.15$ \\
+  & $\text{DFR}^{\text{Val}}$ (ERM-best) / GroupDRO Oracle & Bal.\ Val / \textbf{Train} & 75.6/81.7 & 90.29 / 89.34 & 82.96 / 82.22 & $+20.7$/$+20.0$ \\
+\midrule
+\multirow{8}{*}{\shortstack[l]{\textbf{NICO++95 (FACTS)}\\($6\times 6$, Real Photos,\\Disjoint 360/360/1,800)}}
+  & Plain ERM / CB-ERM (no OT) & No train / Sel & 30.0/40.0 & 75.33 / 75.52 & 32.67 / 40.00 & $0.0$/$+7.3$ \\
+  & Class-Balanced + Fast-DRO (no OT) & No train / Sel & 56.67 & 83.39 $\pm$ 0.31 & 46.67 $\pm$ 1.15 & $+14.00$ \\
+  & Fixed POTER ($\alpha=0.10$, CE) & No train / Ref+Sel & 16.67 & 76.22 $\pm$ 0.20 & 32.67 $\pm$ 1.15 & -- \\
+  & Per-Class Auto-ESS Only ($\tau_{\text{pred}}=0.43$, CE) & No train / Ref+Sel & 40.00 & 82.56 $\pm$ 1.13 & 51.33 $\pm$ 3.06 & $+18.67$ \\
+  & Global Matched (36.4\%) / Global Nom.\ + DRO & No train / Ref+Sel & 66.7/66.7 & 85.81 / 85.93 & 59.33 / 60.00 & $+26.7$/$+27.3$ \\
+  & \textbf{Per-Class ($\tau_{\text{pred}}=0.43$) + DRO} & No train / Ref+Sel & 66.67 & \textbf{86.35 $\pm$ 0.22} & \textbf{60.00 $\pm$ 0.00}$^\ddagger$ & \textbf{$+27.33$} \\
+  & $\text{DFR}^{\text{Val}}$ (ERM-last) / AFR (GLF) & Bal.\ Val & 53.3/50.0 & 84.54 / 85.41 & 62.00 / 67.33 & $+29.3$/$+34.7$ \\
+  & GroupDRO Oracle & \textbf{All train} / Sel & 70.00 & 86.37 $\pm$ 0.58 & 68.67 $\pm$ 1.15 & $+36.00$ \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{\textbf{Waterbirds ($2\times 2$)}\\Overlap 599/1,199}}
+  & POTER (published~\cite{poter}) & No train / Ref+Sel & -- & -- & 90.9 $\pm$ 0.3 & -- \\
+  & Per-Class ($\tau=0.12$ / $0.43$) + DRO & No train / Ref+Sel & 88.8/85.5 & 96.95 / 97.73$^\S$ & 90.50 / 86.71 & $-0.4$/$-4.2$ \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{1pt}
+{\footnotesize $^\dagger$The three FP16 seed WGA values are $82.22$, $81.11$, and $82.22\%$, with a mean of $81.85\%$. The legacy FP32 seed~1 result was $84.44\%$ and is reported separately. $^\ddagger$Quantized at $30/50$ ($2$\,pp step) across three seeds. $^\S$Adjusted average accuracy on Waterbirds.}
+\end{table}
+
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=\linewidth]{figures/b2_score_sweep.pdf}
+\caption{CPU-only sweep on frozen NICO++ B2 scores, $\tau=0.10,0.15,\ldots,0.70$. Red shading marks targets algebraically infeasible for Nominal. The band gives the minimum and maximum within-class relative ESS. Conflict enrichment is total conflicting draw mass divided by its training inventory share. These curves measure samplers, not accuracy after training.}\label{fig:b2_sweep}
+\end{figure}
+
+\section{Pre-Training CPU Audit of Reference-Relative Concentration ($C_{\mathrm{ref}}$)}
+\label{app:rcc_p0}
+
+Table~\ref{tab:app_rcc_p0} summarizes the frozen-score comparison between Global Matched ($E/E_{\max}=\tau$) and shared-temperature Reference-Relative Concentration Calibration ($C_{\mathrm{ref}}=\tau$, Eq.~\eqref{eq:c_ref}) at $\tau=0.43$ with identical class masses $q_y=1/K$ and clipping cap $c_{\max}=20$. On NICO++ B2 (direct \texttt{b2\_ot\_scores.npz}) and clean RoadVehicles $8\times$ truck-rare and car-rare (exact unclipped score recovery reproducing archived Nominal, Matched and Per-Class probabilities within $3.7\times 10^{-13}$ TV), RCC and Global Matched differ by only $0.22\text{--}1.19\%$ total variation (Pearson $r\ge 0.9995$). Under unequal class-wise uniform replication ($1\times, 2\times, 3\times, 4\times$), both RCC and Per-Class preserve their exact temperature ($|\Delta T|=0.00000$), whereas Global Matched drifts slightly ($|\Delta T|\le 0.0205$) and Global Nominal collapses ($|\Delta T|$ up to $97.32$). By contrast, on controlled $8\times\text{--}16\times$ heterogeneous score-dispersion sweeps where rare and majority classes have different score sharpness, TV between RCC and Global Matched rises to $10.6\text{--}18.0\%$.
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Pre-training CPU comparison of RCC ($C_{\mathrm{ref}}=0.43$) versus Global Matched ($E/E_{\max}=0.43$) on real frozen OT scores and $8\times$ controlled heterogeneous sweeps. TV is image-level total variation $\frac{1}{2}\sum_i |p_i - p'_i|$; $\Delta\text{Conf}$ (pp) and $\Delta\text{Occ}$ (images/epoch) are RCC minus Global Matched.}
+\label{tab:app_rcc_p0}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Setting & $T_{\text{Match}}$ & $T_{\text{RCC}}$ & Match $C_{\mathrm{ref}}$ & RCC $E/E_{\max}$ & TV (\%) & $\Delta\text{Conf}$ & $\Delta\text{Occ}$ \\
+\midrule
+NICO++ B2 ($N=5{,}400$) & 1.600 & 1.653 & 40.70\% & 45.39\% & 1.19 & $-0.29$ & $+29.2$ \\
+RV $8\times$ truck-rare ($N=2{,}000$) & 1.719 & 1.697 & 43.92\% & 42.03\% & 0.44 & $+0.13$ & $-4.0$ \\
+RV $8\times$ car-rare ($N=2{,}000$) & 1.583 & 1.573 & 43.40\% & 42.60\% & 0.22 & $+0.06$ & $-2.0$ \\
+\midrule
+Sweep $8\times$ homogeneous MAD & 0.284 & 0.299 & 41.59\% & 44.34\% & 1.42 & -- & $+13.0$ \\
+Sweep $8\times$ rare-sharp & 0.881 & 0.550 & 56.65\% & 30.71\% & 10.86 & -- & $-78.5$ \\
+Sweep $8\times$ rare-flat & 0.286 & 0.470 & 29.53\% & 57.81\% & 13.84 & -- & $+138.0$ \\
+Sweep $8\times$ bimodal-rare & 1.558 & 1.015 & 59.76\% & 27.42\% & 10.65 & -- & $-75.4$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

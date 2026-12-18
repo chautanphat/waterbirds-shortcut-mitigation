@@ -1,0 +1,97 @@
+{
+  "run_name": "M1_erm_s2",
+  "method": "erm",
+  "seed": 2,
+  "f_power": null,
+  "auto_ess_tau": null,
+  "global_auto_ess_tau": null,
+  "class_balanced": false,
+  "fast_dro_rho": null,
+  "epochs_completed": 300,
+  "best_epoch": 299,
+  "val_avg_percent": 80.4688,
+  "val_wga_percent": 25.0,
+  "val_worst_group": "g26 (bicycle/downtown)",
+  "test_avg_percent": 79.8958,
+  "test_wga_percent": 41.1111,
+  "test_worst_group": "g26 (bicycle/downtown)",
+  "last_epoch_test_avg_percent": 79.8958,
+  "last_epoch_test_wga_percent": 41.1111,
+  "role_means_percent": {
+    "aligned": 88.3838,
+    "neutral": 74.127,
+    "conflicting": 76.1111
+  },
+  "shortcut_gap_A_minus_C_pp": 12.2727,
+  "per_class_recall_percent": {
+    "car": 82.36,
+    "motorcycle": 85.28,
+    "truck": 79.17,
+    "bicycle": 72.78
+  },
+  "confusion_matrix": [
+    [
+      593,
+      43,
+      64,
+      20
+    ],
+    [
+      11,
+      614,
+      7,
+      88
+    ],
+    [
+      111,
+      19,
+      570,
+      20
+    ],
+    [
+      9,
+      166,
+      21,
+      524
+    ]
+  ],
+  "per_group_test_acc_percent": [
+    93.3333,
+    88.8889,
+    75.5556,
+    75.5556,
+    70.0,
+    91.1111,
+    81.1111,
+    83.3333,
+    87.7778,
+    94.4444,
+    100.0,
+    96.6667,
+    98.8889,
+    92.2222,
+    60.0,
+    52.2222,
+    76.6667,
+    80.0,
+    76.6667,
+    77.7778,
+    87.7778,
+    82.2222,
+    71.1111,
+    81.1111,
+    82.2222,
+    67.7778,
+    41.1111,
+    51.1111,
+    67.7778,
+    84.4444,
+    91.1111,
+    96.6667
+  ],
+  "adv_probs_at_best_val": null,
+  "ot_summary": null,
+  "metadata_sha256": "9ac12516dc0f4562288330139109b9d8c7821b7f02e61004b1396df22af41903",
+  "runtime_minutes": 57.85,
+  "mean_epoch_seconds": 11.48
+}

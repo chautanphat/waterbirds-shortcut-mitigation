@@ -18,6 +18,7 @@ sys.path.insert(0, str(REPO / "baselines" / "poter"))
 sys.path.insert(0, str(REPO / "baselines" / "poter" / "scripts"))
 import ot_reweight
 from fast_matrix_c_hard_worker import chi2_fast_dro_loss
+from fast_waterbirds_worker import chi2_fast_dro_loss as wb_chi2_fast_dro_loss
 
 
 def solve_primal_scipy(losses_np: np.ndarray, rho: float):
@@ -140,6 +141,16 @@ def test_p04_fast_dro():
         tag = "PASS" if ok else "FAIL"
         print(f"  [{tag:4s}] {name:26s}: ref={ref_val:10.5f} | got={float(loss_t.item()):10.5f} | obj_err={obj_err:.2e} | grad_sum={q_grad.sum():.4f} | q_L1={q_l1_err:.2e} | ess/B={ess_r:.3f}")
         results.append({"case": name, "status": tag, "ref": round(ref_val, 6), "got": round(float(loss_t.item()), 6), "obj_err": obj_err, "grad_sum": round(float(q_grad.sum()), 6), "q_l1_err": q_l1_err, "ess_over_B": round(ess_r, 4)})
+
+    # Verify single source of truth for Waterbirds worker and non-finite (NaN/Inf) safety
+    assert wb_chi2_fast_dro_loss is chi2_fast_dro_loss, "Waterbirds worker must use patched FP64 Fast-DRO!"
+    for tag, arr in [("nonfinite_nan", [1.0, float("nan"), 2.0, 3.0]), ("nonfinite_inf", [1.0, float("inf"), 2.0, 3.0])]:
+        lt = torch.tensor(arr, dtype=torch.float32, requires_grad=True)
+        vt, af, er = chi2_fast_dro_loss(lt, rho=0.5)
+        vt.backward()
+        assert af == 0.0 and er == 0.0, f"Unexpected fallback flags for {tag}"
+        print(f"  [PASS] {tag:26s}: no ZeroDivisionError crash (loss={float(vt.item())}, af={af}, ess/B={er})")
+        results.append({"case": tag, "status": "PASS", "ref": None, "got": None, "obj_err": None, "grad_sum": None, "q_l1_err": None, "ess_over_B": er})
 
     # GPU Wall-clock timing with proper warmup & synchronize
     if torch.cuda.is_available():

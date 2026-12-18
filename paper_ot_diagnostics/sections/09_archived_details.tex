@@ -1,0 +1,146 @@
+\section{Additional experimental protocol}
+\label{app:protocol}
+
+\paragraph{Datasets, Splits, and Disjoint Validation Audit.}
+We evaluate four benchmark settings spanning $M\in\{2,6,8\}$:
+\begin{itemize}
+    \item \textbf{RoadVehicles ($4\times 8 = 32$ groups):} Four vehicle classes (\textit{car}, \textit{motorcycle}, \textit{truck}, \textit{bicycle}) composited onto eight Places365 scene categories with full source-ID provenance ($7{,}200$ train pool, $1{,}920$ balanced val, $2{,}880$ balanced test at $90$/group; $1$ test image $=1.11$\,pp in a cell). Programmatic audit confirms \textbf{zero cross-split overlap} across all six keys (\texttt{img\_id}, \texttt{candidate\_id}, \texttt{output\_sha256}, foreground source photograph, foreground instance, and background source). \textbf{Moderate} uses all $7{,}200$ train images ($A_b^*=53.50\%$); \textbf{Hard} subsamples $4{,}000$ ($1{,}000$/class, $A_b^*=80.00\%$); fixed-size \textbf{imbalance sweeps} subsample $N=2{,}000$ at $1\times$ ($500/500/500/500$), $2\times$ ($333/444/556/667$), $4\times$ ($220/360/540/880$), and $8\times$ ($125/375/500/1{,}000$ for \textit{car}-rare, $A_b^*=88.40\%$, and an independent \textbf{RV truck-rare} $8\times$ \textit{truck}-rare manifest $[500,375,125,1{,}000]$, $A_b^*=85.20\%$, preselected strictly by maximum cell slack $=62$ and closest $A_b^*$ without peeking at WGA).
+    \item \textbf{Validation protocols.} Legacy RoadVehicles runs reused 840 OT reference images within the 1,920-image checkpoint-selection set. The primary disjoint comparisons use 960 selection images (30 per group) and 420 conflicting reference images from a separate pool, with no shared recorded foreground/background sources, instances or hashes. Legacy results are retained as context in the appendix.
+    \item \textbf{External Real Photos --- NICO++95 ($6\times 6 = 36$ groups):} A FACTS-derived split~\cite{facts2023,nicopp2023} of natural photographs ($9{,}717$ train, $A_b^*=95.16\%$, $3.87\times$ natural class imbalance from $3{,}232$ \textit{mammals} to $836$ \textit{plants}) with strictly disjoint balanced splits ($360$ Val-Ref, $360$ Val-Select, $1{,}800$ Test at $50$/group; $300$ conflicting Val-Ref images used for OT). Note that NICO++95 is a derived subpopulation split, not the official NICO++ leaderboard.
+    \item \textbf{NICO++ B2, a $12\times$ subset of the preceding split.} B2 retains all training photographs from conflicting class--context cells and deterministically subsamples aligned cells by a fixed hash ranking of image paths. Its six training class counts are $(2400,1200,200,400,400,800)$ in the order mammals, birds, plants, airways, waterways and landways. Each of the 36 cells contains at least eight training images. B2 reuses the parent's reference, selection and test sets. The subset construction uses training group labels. The three samplers then use identical OT scores, class masses $q_y=1/6$, clipping and Fast-DRO loss.
+    \item \textbf{Binary Reference --- Waterbirds ($2\times 2 = 4$ groups):} Standard $4{,}795$ train / $1{,}199$ val / $5{,}794$ test split~\cite{waterbirds} ($A_b^*=95.0\%$; $599$ conflicting val images used as OT reference, overlapping Val-Select as in~\cite{poter}).
+\end{itemize}
+
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Supervision and Annotation Budget Accounting Across Evaluated Methods.} No method using validation reference or selection labels is described as group-label-free.}
+\label{tab:supervision}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xllll@{}}
+\toprule
+Method & Train groups & OT reference & Selection & Head fitting \\
+\midrule
+Plain ERM / CB-ERM / CB+DRO / JTT & None & None & Group labels & None \\
+Fixed-$\alpha$ POTER & None & Conflicting grp & Group labels & None \\
+ESS-calibrated / tuned $T$ (+DRO) & None & Conflicting grp & Group labels & None \\
+$\text{DFR}^{\text{Val}}$ / AFR~\cite{dfr,afr} & None & None & Method-specific & Balanced Val \\
+GroupDRO (Oracle~\cite{waterbirds}) & \textbf{All train groups} & None & Group labels & None \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+
+\paragraph{Calibration procedure.}
+With the scores frozen, construct candidate probabilities with Eq.~\eqref{eq:within_class_weights}. Compute $E_{\max}$ from Eq.~\eqref{eq:e_max}. For Nominal, solve for the shared temperature at $E=\tau N$. For Matched, solve at $E=\tau E_{\max}$. For Per-Class, solve each class separately at $E_y=\tau n_y$. The solver evaluates both endpoints of $[10^{-3},10^2]$ and applies Brent's method to bracketed interior targets. The audit records fallbacks, checks class masses, and recomputes ESS from the final probabilities.
+
+\FloatBarrier
+\section{Supplementary concentration and source audits}
+
+\paragraph{What remains sensitive to class counts and reference-relative calibration.}
+Take two equally weighted classes with counts $(4,4)$ and within-class ESS fractions $(1,1/2)$. The ceiling-normalized ESS is $2/3$. Duplicating every image in the second class and splitting each weight across its two copies halves $\sum_i r_i^2$ and doubles its image count. The fractions $e_y$ and $C_{\mathrm{ref}}$ stay fixed, but $E/E_{\max}$ rises to $3/4$ through the class weights.
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_too_sharp_too_flat.pdf}
+\caption{\textbf{Two-Sided Failure Modes of OT Reweighting (Audited Results).} \textbf{(a)~Too Sharp:} Published POTER performs well on binary Waterbirds ($M=2$) while our transferred baseline falls below ERM on $4\times 8$ RoadVehicles Hard ($62.2\%$ legacy; $57.0\%$ clean disjoint RV-Hard disjoint) and stalls at ERM on real-photo $6\times 6$ NICO++95 ($32.7\%$). Calibrated OT + Fast-DRO ($\rho=0.50$) recovers $+23.3$\,pp on clean Hard and $+27.3$\,pp on NICO++95 (bundled intervention). \textbf{(b)~Too Flat:} On clean $8\times$ RV truck-rare ($n=[500,375,125,1{,}000]$, $q_y=1/4$), the feasible global ceiling is $E_{\max}/N = \mathrm{HM}/\mathrm{AM} = 58.5\%$. Targeting $43.0\%$ globally pushes all four classes into $70.5\text{--}75.6\%$ within-class ESS, whereas the harmonic-matched target ($25.17\%$) and Per-Class calibration preserve $\sim 43\%$ within-class ESS.}
+\label{fig:mechanism}
+\end{figure}
+
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/attainable_ess.pdf}
+\caption{Changing the ESS denominator. Left, each point is a temperature solution on the same NICO++ B2 scores. Right, each circle is the paired test WGA difference at the 43\% target for one training seed. Diamonds mark the three-seed means. The two RoadVehicles allocations share a test set, as do the two NICO++ allocations.}
+\label{fig:denominator}
+\end{figure}
+
+
+To examine how weight concentration alters the training material a sampler is expected to expose during SGD, we compute expected distinct composites and sources per $N$-draw replacement epoch using numerically stable \texttt{log1p}/\texttt{expm1} evaluation:
+\begin{equation}
+    \begin{aligned} U_g &= \sum_{i\in g} \left[1 - (1 - p_i)^N\right],
+    \qquad
+    P_{g,s} = \sum_{i\in g:\, s(i)=s} p_i,
+    \\
+    U_{g,\text{src}} &= \sum_{s} \left[1 - (1 - P_{g,s})^N\right],
+    \end{aligned}\label{eq:occupancy}
+\end{equation}
+computed separately for foreground photographs ($U_{g,\text{fg}}$), foreground cutouts, and background scenes ($U_{g,\text{bg}}$). These are expected within-epoch occupancy statistics conditional on fixed probabilities $p_i$, distinct from realized SGD draw traces or across-epoch reuse.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_32group_source_audit.pdf}
+\caption{\textbf{All 32 Groups Audit on Hard (CE-Only Comparator) and Non-Monotonic Coverage on Clean RV truck-rare.} \textbf{(a)}~Expected distinct foreground-source coverage gain (pp of available FG sources per cell) moving from fixed POTER ($\alpha=0.10$, CE) to Per-Class Auto-ESS ($\tau=0.43$, CE) over $N=4{,}000$ draws: all $32/32$ groups gain coverage (global FG sources $755\to 1{,}748$). \textbf{(b)}~Paired 3-seed test accuracy change on the same comparator: WGA jumps $+15.56$\,pp ($62.22\%\to 77.78\%$), yet $17$ groups improve while $15$ decline (\textit{car}/\textit{downtown} $+20.4$\,pp; \textit{bike}/\textit{downtown} $-18.1$\,pp). \textbf{(c)}~On clean $8\times$ RV truck-rare, Global Nominal visits \emph{more} expected unique images ($1{,}027$ vs.\ $918/910$) yet suffers $-7.41$\,pp lower WGA in the same comparison.}
+\label{fig:source_audit}
+\end{figure}
+
+\paragraph{Too-Sharp Audit on RoadVehicles Hard (All 32 Groups, CE-Only Comparator).}
+Auditing all $44{,}800$ per-image probabilities across RoadVehicles Hard and Moderate shows that fixed $\alpha=0.10$ exposes roughly one fifth of training inventory per epoch: on Hard ($N=4{,}000$), expected distinct images drop to $809$ (distinct foreground sources $755$, backgrounds $777$), with $9/32$ groups receiving under half their uniform sampling mass (exposure ratio $R_g = N q_g / n_g \in [0.043, 16.14]$). The common \textit{car}/\textit{downtown} cell (\texttt{g2}, $n_g=190$) receives only $2.35\%$ of \textit{car} mass and $U_{\texttt{g2}} = 14.0$ expected distinct images/epoch. Replacing fixed-$\alpha$ weighting with Per-Class Auto-ESS ($\tau=0.43$) at fixed cross-entropy loss restores total distinct images to $1{,}995$ (FG sources to $1{,}748$), raises \texttt{g2} occupancy to $85.3$, increases expected coverage in all $32/32$ cells (Figure~\ref{fig:source_audit}a), and raises WGA by $+15.56$\,pp ($62.22\%\to 77.78\%$; Worst-4 from $69.17\%$ to $80.56\%$). Crucially, however, \textbf{17 groups improve while 15 groups decline} (Figure~\ref{fig:source_audit}b): \textit{car}/\textit{downtown} gains $+20.37$\,pp while \textit{bicycle}/\textit{downtown} loses $-18.15$\,pp.
+
+\paragraph{Coverage and scarce groups.}
+Two observations delimit what source-exposure statistics can explain:
+\begin{enumerate}
+    \item \textbf{Over-flattening counterexample (Clean RV truck-rare \& Legacy $8\times$):} On clean source-disjoint RV truck-rare ($N=2{,}000$), Global Nominal ($\tau=0.43$) achieves \emph{higher} expected unique image coverage ($1{,}026.6$ images/epoch) than Global Matched ($918.0$) and Per-Class ($910.3$), yet loses \textbf{$-7.41$\,pp WGA} and $-2.04$\,pp Avg (Figure~\ref{fig:source_audit}c). Likewise, on legacy $8\times$ at the worst group \texttt{g4} (\textit{car}/\textit{construction}, $n_g=2$), Global Nominal attains higher expected occupancy ($1.941$ vs.\ $1.851$) and higher \textit{car} ESS ($91.8$ vs.\ $53.8$) while losing $-6.30$\,pp WGA. These policies change group probabilities as well as occupancy. The observed accuracy contrast cannot be attributed to either statistic alone.
+    \item \textbf{Structural scarcity ceiling ($n_g=2$):} At $4\times$ and $8\times$, the rarest \textit{car} cells contain only two available composites, bounding attainable occupancy strictly at $2$ regardless of reweighting ($1.72\text{--}1.94$ across all calibrated samplers). Sampling diagnostics thus distinguish \emph{sampler-induced underexposure} (190 \textit{car}/\textit{downtown} images starved to $14.0$) from \emph{structural data scarcity} ($n_g=2$).
+\end{enumerate}
+
+\paragraph{Which groups receive the redistributed mass?}
+We joined the saved draw probabilities for all 18 clean $8\times$ runs to the 14 class--scene cells designated bias-conflicting before evaluation. For class $y$, enrichment is the conditional probability of its conflicting cells divided by their within-class frequency. On truck-rare, the total probability of drawing a conflicting image rises from 6.94\% under nominal calibration to 10.18\% under matched calibration. On car-rare it rises from 7.11\% to 10.60\%. Thus on truck-rare the matched sampler exposes fewer distinct images in expectation while assigning more draws to the specified conflicts. These are changes in training exposure. B2 shows the same pattern: conflicting-group mass rises from 20.44\% to 24.46\% while expected coverage falls from 2,682 to 2,289 distinct images per 5,400 draws. Mean accuracy over all B2 conflicting test photos rises by only 0.31 points, despite the larger lower-tail gains in Table~\ref{tab:unified}. The samplers also change accuracy on neutral and aligned groups.
+
+\begin{figure}[tbp]
+\centering\includegraphics[width=.95\linewidth]{figures/conflict_enrichment.pdf}
+\caption{Each point corresponds to one class under one sampler, averaged over the three logged seeds for that training manifest. The horizontal line marks allocation proportional to the class's inventory of conflicting images. Changing the target moves probability toward the designated conflicts in each of the four classes. The vertical spread at fixed 43\% per-class ESS illustrates the information about group allocation lost in a concentration summary.}\label{fig:conflict}
+\end{figure}
+
+\FloatBarrier
+\section{Seed-level selection and historical context}
+
+
+\begin{table}[htbp]
+\centering
+\caption{RoadVehicles truck-rare. Achieved ESS is expressed relative to the attainable maximum. WGA is test accuracy on the least accurate of 32 groups. Overall accuracy and mean WGA are averaged over the three paired seeds.}
+\label{tab:road_tuning}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& $E/E_{\max}$ & \multicolumn{3}{c}{Test WGA by seed (\%)} & \multicolumn{2}{c}{Test mean (\%)} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+Sampler & (\%) & 1 & 2 & 3 & WGA & Overall \\
+\midrule
+Global Nominal & 73.46 & 60.00 & 58.89 & 62.22 & 60.37 & 83.26 \\
+Global Matched & 43.00 & 63.33 & 68.89 & 71.11 & 67.78 & 85.30 \\
+Tuned $T=1$    & 16.08 & 70.00 & 70.00 & 73.33 & 71.11 & 85.66 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\centering
+\caption{NICO++ B2 test accuracy (\%). WGA is the minimum across 36 class--context groups of 50 photographs each. Worst-4 averages the four lowest group accuracies within a run. The last three columns average over training seeds.}
+\label{tab:nico_b2}
+\small
+\begin{tabular}{@{}lrrr@{\hspace{1em}}rrr@{}}
+\toprule
+& \multicolumn{3}{c}{WGA by seed} & \multicolumn{3}{c}{Mean accuracy} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Sampler & 1 & 2 & 3 & WGA & Worst-4 & Overall \\
+\midrule
+Global Nominal & 60 & 54 & 56 & 56.67 & 63.33 & 84.65 \\
+Global Matched & 62 & 60 & 62 & 61.33 & 66.67 & 84.72 \\
+Per-Class      & 60 & 58 & 60 & 59.33 & 64.67 & 84.81 \\
+\midrule
+Transferred $T=1$ & 60 & 60 & 50 & 56.67 & 61.67 & 81.74 \\
+B2-selected $T=3.36$ & 58 & 56 & 58 & 57.33 & 63.33 & 84.48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[tbp]\centering\small
+\caption{NICO++ parent context. All entries use validation labels for selection; Ref denotes the conflicting OT reference, Head denotes validation-based head fitting, and Train denotes training-group supervision.}\label{tab:compact_context}
+\begin{tabular}{@{}llr@{}}\toprule
+Method & Extra group supervision & Test WGA (\%) \\\midrule
+ERM & None & 32.67 \\
+Fixed-$\alpha$ OT (CE) & Ref & 32.67 \\
+Matched OT + Fast-DRO & Ref & 59.33 \\
+DFR / AFR & Head & 62.00 / 67.33 \\
+GroupDRO & Train & 68.67 \\\bottomrule
+\end{tabular}\end{table}

@@ -1,0 +1,14 @@
+{
+  "overleaf_zip": {
+    "path": "paper_ot_diagnostics_coreb_overleaf.zip",
+    "file_count": 21,
+    "size_bytes": 204846,
+    "anonymization_issues": []
+  },
+  "anonymous_artifact_zip": {
+    "path": "revision_ot_diagnostics/anonymous_artifact_package.zip",
+    "file_count": 274,
+    "size_bytes": 2932648,
+    "anonymization_issues": []
+  }
+}

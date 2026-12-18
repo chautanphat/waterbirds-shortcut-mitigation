@@ -1,0 +1,20 @@
+{
+  "id": "SpawFastDRO_log64_v1",
+  "seeds": [
+    41001,
+    41002,
+    41003,
+    41004,
+    41005
+  ],
+  "pretrained_sha256": "0676ba61b6795bbe1773cffd859882e5e297624d384b6993f7c9e683e722fb8a",
+  "features_sha256": "23ed969a176af173d38fd467aa46bb649395812d99cea9398265c71e1a5a14c8",
+  "features": "Native RGB 224, ImageNet normalize, ResNet50 V1 eval avgpool CPU float32. Manifest order train + ot_reference filtered without reordering.",
+  "training": "P4A FastDRO with chi-square radius 0.5 on per-example cross entropy. All layers SGD 1e-5, wd 1, momentum .9, AMP, batch 128, 100 epochs. Resize 256, random resized crop 224 scale .7-1 + flip .5. Eval center crop.",
+  "rng": "B uses default_rng(seed), group ID ascending. F ties by zero-based manifest index. Epoch e=0..99 via SeedSequence([seed,e,20261214]), +1 sampler +2 loader.",
+  "primary": "Selected test WGA. R=B-F, G=A-B, D=R-G in pp, paired t intervals over seeds. Prior R6 results known. Audit and epoch 100 separate.",
+  "loss": "FastDRO",
+  "chi2_radius": 0.5,
+  "ess_over_ceiling": 0.43,
+  "paired_ce_bundle": "d26a44df682cb398eaa1ba4ac2c48d83a2cdd10a67e51af4a5b49d4503171843"
+}

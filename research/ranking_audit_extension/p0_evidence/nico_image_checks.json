@@ -1,0 +1,26 @@
+{
+  "encoded": {
+    "unique": 7861,
+    "cross_split_keys": 12,
+    "cross_split_rows": 25,
+    "split_counts": {
+      "train": 13,
+      "test": 8,
+      "val_ref": 2,
+      "val_select": 2
+    },
+    "ordered_hash": "1974c60214867fedb723ee9e2164e17710237e4074980a552d19b357a2413205"
+  },
+  "pixels": {
+    "unique": 7861,
+    "cross_split_keys": 12,
+    "cross_split_rows": 25,
+    "split_counts": {
+      "train": 13,
+      "test": 8,
+      "val_ref": 2,
+      "val_select": 2
+    },
+    "ordered_hash": "ffdf00deac486dbc15d616a8aadc4998cb8af3d975bc7df05e51be3596a9347c"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "bundle": "3bf923c6ab61ad4d6e03b7fc0049f2dc270b64bdf9a3e6617e572c5fbb283f9b",
+  "notebooks": {
+    "Waterbirds_P2_Part1_2xT4.ipynb": {
+      "bytes": 286110,
+      "sha256": "fba943692b98b3c0568e8b92b5c8b09c7eb06c30db4f38e9fb734850f999b9ff"
+    },
+    "Waterbirds_P2_Part2_2xT4.ipynb": {
+      "bytes": 286110,
+      "sha256": "8dc65fae5c78a8e109f7ee2245055cd821deb878dd2109701ac4fbeb903a2ed7"
+    }
+  },
+  "lock": "run_lock.json is created on each host after runtime checks"
+}

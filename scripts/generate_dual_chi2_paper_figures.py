@@ -26,11 +26,15 @@ SEC_DIR = PAPER_DIR / "sections"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 SEC_DIR.mkdir(parents=True, exist_ok=True)
 
-# Copy LNCS template assets + curated 4x4 grid
+# Copy LNCS template assets + curated 4x4 grid (only if source directory exists)
 for fname in ("llncs.cls", "splncs04.bst"):
-    shutil.copy2(REPO / "paper_roadvehicles" / fname, PAPER_DIR / fname)
+    src = REPO / "paper_roadvehicles" / fname
+    if src.is_file():
+        shutil.copy2(src, PAPER_DIR / fname)
 for ext in ("pdf", "png"):
-    shutil.copy2(REPO / "paper_roadvehicles" / "figures" / f"fig_dataset_grid_4x4.{ext}", FIG_DIR / f"fig_dataset_grid_4x4.{ext}")
+    src = REPO / "paper_roadvehicles" / "figures" / f"fig_dataset_grid_4x4.{ext}"
+    if src.is_file():
+        shutil.copy2(src, FIG_DIR / f"fig_dataset_grid_4x4.{ext}")
 
 # Load verified results JSONs
 hard_agg = json.loads((REPO / "results/matrix_c_hard/exact_matrix_c_300ep/summary_matrix_c_hard_aggregate.json").read_text())
@@ -97,7 +101,7 @@ def make_fig_architecture():
     s1_bg = patches.FancyBboxPatch((0.12, 0.18), 5.38, 3.74, boxstyle="round,pad=0.04,rounding_size=0.18",
                                    facecolor="#F0F4F8", edgecolor="#829AB1", linewidth=1.1, linestyle="--")
     ax.add_patch(s1_bg)
-    ax.text(2.81, 3.82, "STAGE 1: Offline Input Calibration (Zero Train Grp Labels, < 3 ms)",
+    ax.text(2.81, 3.82, "STAGE 1: Offline Input Calibration (Zero Train Grp Labels, ~1-6 ms root)",
             ha="center", va="top", fontsize=7.9, fontweight="bold", color="#243B53")
 
     # Stage 2 shaded container
@@ -128,7 +132,7 @@ def make_fig_architecture():
         "#FEEBC8", "#C05621", title_color="#7B341E", lw=2.0)
 
     box(5.92, 0.36, 2.18, 1.18, "Complementary Gains",
-        "Hard WGA: 62.2% $\\to$ 80.4%\nHard Avg: 90.3% (GroupDRO 89.3%)\nWB WGA: 90.5% (Adj 97.0%)",
+        "NICO++95: 32.7$\\to$60.0% (+27.3)\nRV Hard: 62.2$\\to$80.4% (+18.2)\nRV Mod: 84.1% | WB: 90.5%",
         "#F0FFF4", "#2F855A", title_color="#22543D", lw=1.6, title_dy=0.10)
 
     arrow(2.46, 2.74, 2.78, 2.74, "$f^*_y$", ldy=0.12)
@@ -144,42 +148,60 @@ def make_fig_architecture():
 def make_fig_ess_law():
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 3.45), constrained_layout=True)
 
-    # Panel (a): Effective samples per group (ESS_y / M) vs Test WGA on RoadVehicles
-    # Moderate (Seed 1 ablation + 3s default/ERM) and Hard (3s)
-    mod_x = [115.4 / 32, 490.4 / 32, 3277.9 / 32, 7200 / 32]   # ESS / 32 groups (mean per group)
+    # Panel (a): Min per-class effective-budget proxy min_y(ESS_y / M) vs Test WGA across M in {2, 6, 8}
+    # RoadVehicles Moderate (M=8): alpha=0.05 (1s, min_y truck=1.2), alpha=0.10 (3s), alpha=0.30 (1s FP32 ref), ERM (3s)
+    mod_x = [1.2, 11.2, 89.0, 225.0]
     mod_wga = [6.67, 72.59, 84.44, 83.70]
     mod_lbl = ["$\\alpha=0.05$", "$\\alpha=0.10$", "$\\alpha=0.30$", "ERM"]
 
-    hard_x = [249.4 / 32, 1400.0 / 32, 1720.0 / 32, 4000 / 32]
+    # RoadVehicles Hard (M=8, M1 only)
+    hard_x = [6.6, 43.8, 53.8, 125.0]
     hard_wga = [62.22, 79.26, 77.78, 63.70]
     hard_lbl = ["$\\alpha=0.10$", "$\\tau=0.35$", "$\\tau=0.43$", "ERM"]
 
-    ax1.axvspan(1.5, 18.0, color="#FED7D7", alpha=0.55, label="Multi-class collapse zone ($\\mathrm{ESS}/G < 18$)")
-    ax1.plot(mod_x, mod_wga, "-o", color="#2B6CB0", lw=2.0, ms=6.5, label="RoadVehicles Moderate (53.5%)")
-    ax1.plot(hard_x, hard_wga, "-s", color="#C05621", lw=2.0, ms=6.5, label="RoadVehicles Hard (80.0%, M1 only)")
-    # Highlight Dual-chi^2 POTER on Hard
-    ax1.scatter([1720.0 / 32], [80.37], marker="*", s=210, color="#2F855A", zorder=6, label="Dual-$\\chi^2$ POTER (Hard: 80.37%)")
-    ax1.scatter([410.2 / 4], [90.50], marker="D", s=65, color="#805AD5", zorder=6, label="Dual-$\\chi^2$ Waterbirds ($\\tau=0.12$: 90.5%)")
+    # NICO++95 FACTS (M=6, real photos, M1 only + Dual-chi^2)
+    nico_x = [11.74, 60.00, 139.3]
+    nico_wga = [32.67, 51.33, 32.67]
+    nico_lbl = ["$\\alpha=0.10$", "$\\tau_{\\mathrm{pred}}$", "ERM"]
+
+    ax1.axvspan(0.9, 18.0, color="#FED7D7", alpha=0.55, label="Observed collapse ($<18$)")
+    ax1.plot(mod_x, mod_wga, "-o", color="#2B6CB0", lw=1.9, ms=5.8, label="RV Mod ($4\\times 8$)")
+    ax1.plot(hard_x, hard_wga, "-s", color="#C05621", lw=1.9, ms=5.8, label="RV Hard ($4\\times 8$)")
+    ax1.plot(nico_x, nico_wga, "-^", color="#B83280", lw=1.9, ms=6.0, label="NICO++95 ($6\\times 6$)")
+
+    # Highlight Dual-chi^2 POTER operating points across ALL FOUR benchmarks
+    ax1.scatter([53.8, 96.8], [80.37, 84.07], marker="*", s=185, color="#2F855A", zorder=7, label="Dual-$\\chi^2$ RV (80.4 / 84.1%)")
+    ax1.scatter([60.00], [60.00], marker="*", s=195, color="#97266D", zorder=7, label="Dual-$\\chi^2$ NICO++95 (60.0%)")
+    ax1.scatter([66.8], [90.50], marker="D", s=60, color="#805AD5", zorder=7, label="Dual-$\\chi^2$ WB (90.5%)")
 
     for x, y, t in zip(mod_x, mod_wga, mod_lbl):
-        dy = 5.0 if y < 80 else -12.0
-        ax1.annotate(t, (x, y), xytext=(0, dy), textcoords="offset points", ha="center", fontsize=7.5, color="#1A365D")
+        dy = 5.5 if y < 78 else -12.0
+        ax1.annotate(t, (x, y), xytext=(0, dy), textcoords="offset points", ha="center", fontsize=7.0, color="#1A365D")
     for x, y, t in zip(hard_x, hard_wga, hard_lbl):
-        dy = -12.0 if t != "$\\tau=0.35$" else 7.0
-        ax1.annotate(t, (x, y), xytext=(0, dy), textcoords="offset points", ha="center", fontsize=7.5, color="#7B341E")
-    ax1.annotate("Dual-$\\chi^2$ Hard\n(80.4%)", (1720.0 / 32, 80.37), xytext=(-54, 16), textcoords="offset points",
-                 arrowprops=dict(arrowstyle="-|>", color="#22543D", lw=1.0), fontsize=7.4, fontweight="bold", color="#22543D")
-    ax1.annotate("Dual-$\\chi^2$ WB\n(90.5%)", (410.2 / 4, 90.50), xytext=(14, -2), textcoords="offset points",
-                 fontsize=7.4, fontweight="bold", color="#553C9A")
+        dy = -11.5 if t != "$\\tau=0.35$" else 7.0
+        dx = -7.0 if t == "$\\tau=0.35$" else 0.0
+        ax1.annotate(t, (x, y), xytext=(dx, dy), textcoords="offset points", ha="center", fontsize=7.0, color="#7B341E")
+    for x, y, t in zip(nico_x, nico_wga, nico_lbl):
+        dy = -11.5 if t != "ERM" else 6.0
+        ax1.annotate(t, (x, y), xytext=(0, dy), textcoords="offset points", ha="center", fontsize=7.0, color="#702459")
+
+    ax1.annotate("Dual-$\\chi^2$ Hard (80.4%)", (53.8, 80.37), xytext=(-92, 12), textcoords="offset points",
+                 arrowprops=dict(arrowstyle="-|>", color="#22543D", lw=0.95), fontsize=6.9, fontweight="bold", color="#22543D")
+    ax1.annotate("Dual-$\\chi^2$ Mod (84.1%)", (96.8, 84.07), xytext=(15, 11), textcoords="offset points",
+                 arrowprops=dict(arrowstyle="-|>", color="#22543D", lw=0.95), fontsize=6.9, fontweight="bold", color="#22543D")
+    ax1.annotate("Dual-$\\chi^2$ NICO++95\n(60.0%, +27.3 pp)", (60.0, 60.0), xytext=(-98, -10), textcoords="offset points",
+                 arrowprops=dict(arrowstyle="-|>", color="#702459", lw=0.95), fontsize=6.9, fontweight="bold", color="#702459")
+    ax1.annotate("Dual-$\\chi^2$ WB (90.5%)", (66.8, 90.50), xytext=(-85, 8), textcoords="offset points",
+                 arrowprops=dict(arrowstyle="-|>", color="#553C9A", lw=0.95), fontsize=6.9, fontweight="bold", color="#553C9A")
 
     ax1.set_xscale("log")
-    ax1.set_xlim(2.5, 340)
-    ax1.set_ylim(0, 98)
-    ax1.set_xlabel("Effective-Budget Proxy ($\\mathrm{ESS} / G$, log scale)")
+    ax1.set_xlim(0.9, 320)
+    ax1.set_ylim(0, 102)
+    ax1.set_xlabel("Min Per-Class Effective-Budget Proxy ($\\min_y\\,\\mathrm{ESS}_y / M$, log scale)")
     ax1.set_ylabel("Test Worst-Group Accuracy (%)")
-    ax1.set_title("(a) Effective-Budget Proxy ($\\mathrm{ESS}/G$) Across $M=2$ vs. $M=8$", fontweight="bold")
+    ax1.set_title("(a) Effective-Budget Proxy Across $M \\in \\{2, 6, 8\\}$", fontweight="bold")
     ax1.grid(True, which="both", linestyle=":", alpha=0.4)
-    ax1.legend(loc="lower right", frameon=True, framealpha=0.92, fontsize=7.3)
+    ax1.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=5.8, ncol=2, columnspacing=0.6, handletextpad=0.35, borderpad=0.28, labelspacing=0.22)
 
     # Panel (b): Waterbirds tau sensitivity & Fast-DRO boost
     taus = [0.12, 0.18, 0.43]
@@ -207,10 +229,10 @@ def make_fig_ess_law():
                  arrowprops=dict(arrowstyle="-|>", color="#C05621", lw=1.6))
     ax2.text(0.415, 0.5 * (a_only + wb_wga[2]), "+2.40 pp\n(Fast-DRO)", ha="right", va="center", fontsize=7.6, fontweight="bold", color="#9C4221")
 
-    ax2.axhline(90.9, color="#22543D", ls="--", lw=1.1, alpha=0.7, label="Vanilla POTER WGA (90.9%)")
-    ax2.axhline(92.57, color="#2B6CB0", ls=":", lw=1.1, alpha=0.7, label="Vanilla POTER Adj. Avg (92.6%)")
+    ax2.axhline(90.9, color="#22543D", ls="--", lw=1.1, alpha=0.7, label="Published POTER WGA (90.9%)")
     for x, y in zip(taus, wb_wga):
-        ax2.text(x, y + 0.65, f"{y:.2f}%", ha="center", va="bottom", fontsize=8, fontweight="bold", color="#22543D")
+        tag = f"{y:.2f}% (1s)" if abs(x - 0.18) < 1e-6 else f"{y:.2f}%"
+        ax2.text(x, y + 0.65, tag, ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#22543D")
     for x, y in zip(taus, wb_adj):
         ax2.text(x, y + 0.45, f"{y:.1f}%", ha="center", va="bottom", fontsize=7.5, color="#1A365D")
 

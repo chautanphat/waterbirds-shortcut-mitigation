@@ -1,0 +1,53 @@
+\section{Experimental Design}
+\label{sec:design}
+\paragraph{NICO++ B2.}
+We use six classes from the NICO++95 allocation in FACTS~\cite{nicopp2023,facts2023}. Mammals, birds, plants, airways, waterways and landways align respectively with rock, grass, dim, outdoor, water and autumn. From 9,717 training records we keep all 470 conflicting ones and subsample aligned records by path hash to class totals $(2400,1200,200,400,400,800)$. We take 50 conflicting reference images per class. Comparing file and decoded pixel hashes to training removes two selection and eight test entries. This leaves 358 selection records (9--10 per group) and 1,792 test records (48--50 per group), with no exact overlap across active splits. Training contains 5,357 distinct photos. We also evaluate on 1,788 distinct test photos.
+
+\paragraph{Waterbirds.}
+We use the official training and test sets~\cite{waterbirds}, including 184 landbirds on water and 56 waterbirds on land in training. In each conflicting validation group we take the first 50 images by ascending SHA-256 of the filename prefixed with \texttt{P2-WB-v1\textbar} as reference. The remaining 1,099 images select checkpoints.
+
+\paragraph{Spawrious.}
+We use a custom split of \texttt{spawrious224/0} from the synthetic M2M archive~\cite{spawrious}. Bulldogs and dachshunds align with dirt and jungle, labradors and corgis with snow and beach. We prefix paths with \texttt{spawrious-\allowbreak m2m-\allowbreak hard-\allowbreak 8x-\allowbreak v1\textbar} and sort by ascending SHA-256 per breed and scene. We take 100 images for testing, 50 for a separate audit and 10 for selection per group, then 30 for reference per conflicting group. Training uses the next records, with breed totals $(125,375,500,1000)$ respectively and 12\% conflicting. We split each subtotal evenly across its two scenes, rounding up for the first. Neither file hashes nor decoded RGB hashes repeat among the 4,800 images.
+
+\begin{table}[tb]
+\centering\small
+\caption{Sampling distributions used in the main comparisons. Distinct counts are expected training records per epoch. TV compares A with F. Within each row every assignment has the same ESS and coverage law.}
+\label{tab:design}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Allocation & Groups & Train & Test & $\rho$ & ESS & Distinct & TV\\
+\midrule
+\nico{} &36&5,400&1,792&.43&1,238.40&2,280.06&.640\\
+Spawrious &16&2,000&1,600&.43&503.41&988.57&.399\\
+Waterbirds &4&4,795&5,794&.43&1,470.00&2,194.32&.647\\
+Waterbirds &4&4,795&5,794&.70&2,393.03&2,539.88&.321\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Relation to POTER.}
+POTER~\cite{poter} tunes weight sharpness and clipping by validation WGA and reports 300 epochs of weighted ERM on Waterbirds. We retain class-conditional transport and weighted resampling, standardize potentials within class, restore equal class mass after clipping and calibrate temperature by ESS. Here we use 100 epochs and treat \dro{} as a separate intervention. All effects concern this variant.
+
+\paragraph{Features and classifiers.}
+We use group labels to build references, shuffle probabilities and evaluate models. Neither training loss uses group identity. A frozen ImageNet-1K V1 \rn{}~\cite{resnet} supplies unnormalized penultimate features from ImageNet-normalized inputs. OT uses native $224\times224$ Spawrious images and $224$-pixel center crops after resizing to $256\times256$ elsewhere. Both marginal $\ell_1$ errors must fall below $10^{-10}$ in double precision. At $\rho=.43$, $T$ is 1.58641 on NICO++, 2.40788 on Spawrious and 1.45064 on Waterbirds. We fine-tune separate ImageNet-1K V1 classifiers with new heads for 100 epochs, batch size 128, resizing to $256\times256$, random resized crops (scale $.7$--$1$) and horizontal flips with probability $.5$. \rn{} uses SGD, learning rate $10^{-5}$, momentum 0.9 and weight decay 1.0. Evaluation uses $224$-pixel center crops. Our baseline averages cross-entropy (CE). Under \dro{}~\cite{fastdro}, a batch of $b$ losses $\ell_j$ contributes
+
+\begin{equation}
+ \max_{v\in\Delta_b}\sum_{j=1}^b v_j\ell_j
+ \quad\text{subject to}\quad
+ \frac{1}{2b}\sum_{j=1}^b (bv_j-1)^2\leq0.5,
+ \label{eq:dro}
+\end{equation}
+with $\Delta_b$ the probability simplex. On NICO++, ConvNeXt-Tiny~\cite{convnext} uses CE and AdamW~\cite{adamw} (learning rate $2\times10^{-5}$, weight decay $.05$). This changes classifier and optimizer while retaining OT features, probabilities and sampled indices.
+
+\paragraph{Pairing and model selection.}
+We use seeds 41001--41005 and share each initial shuffle across recipes and concentrations within a dataset. We fix all three assignments before training (Table~\ref{tab:design}). We select the epoch maximizing validation WGA, breaking ties by overall validation accuracy and then earliest epoch. We also evaluate epoch 100. Table~\ref{tab:main} uses 45 fits each on NICO++ and Waterbirds and 30 on Spawrious. Another 20 NICO++ CE fits vary the shuffle. We verified identical sampled indices for each paired CE and \dro{} fit on Spawrious.
+
+\paragraph{Realized distances.}
+Mean TV distances from B to (A, F) at .43 are $(.476,.475)$ on NICO++, $(.281,.279)$ on Spawrious and $(.482,.476)$ on Waterbirds.
+
+\paragraph{Order of analysis.}
+We specified Waterbirds CE $R$ at .43 before fitting. For revised NICO++ ResNet CE we test $R$ first, then $D$ if the paired 95\% interval for $R$ is above zero, using the same rule for $D$. We always report $G$. We fixed this order before training and again before adding shuffles, knowing earlier results. We evaluated the locked NICO++ fits before the final Waterbirds block, earlier than planned. Spawrious uses a previously explored allocation with recomputed OT weights and 30 fresh fits. We treat the Spawrious comparisons and remaining contrasts as exploratory. We lock checkpoints for all 15 fits per Spawrious objective before evaluating either test endpoint for that objective. We never use the 800-image audit split for selection. There was no external preregistration.
+
+\paragraph{Uncertainty.}
+For five paired differences we report $\bar d\pm t_{.975,4}s_d/\sqrt{5}$ using the sample SD and assuming approximate normality conditional on data, references and recipe. More shuffles leave four degrees of freedom. Separately, we bootstrap test images within groups 10,000 times using 1,788 distinct NICO++ photos, 1,600 Spawrious images or 5,794 Waterbirds images. We recompute minima with shared indices (Spawrious PCG64 seed 12345). Percentile ranges condition on fitted models. No interval accounts for adaptive study design.

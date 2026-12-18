@@ -1,0 +1,22 @@
+{
+  "dataset": "RoadVehicles_MatrixCHard",
+  "method": "erm",
+  "seed": 2,
+  "epochs": 300,
+  "batch_size": 128,
+  "lr": 1e-05,
+  "weight_decay": 1.0,
+  "f_power": null,
+  "auto_ess_tau": null,
+  "global_auto_ess_tau": null,
+  "class_balanced": false,
+  "clip_cap": null,
+  "reg_scale": null,
+  "robust_step_size": null,
+  "fast_dro_rho": null,
+  "amp_fp16": true,
+  "augment_data": true,
+  "metadata_sha256": "c99b7233ab5ee7c383a07a4d1c6fa2799cc9af24a3eb3bdc39c67c3ad28d4746",
+  "cache_sha256": null,
+  "ot_summary": null
+}

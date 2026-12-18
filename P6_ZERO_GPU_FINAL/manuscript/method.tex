@@ -1,0 +1,119 @@
+\section{A Conditional Audit of Ranking Utility}
+\label{sec:method}
+Let $i$ index the $N$ training records. Image $i$ belongs to class $y_i$ and group $g_i=(y_i,c_i)$, where $c_i$ is a context such as background. We write $n_y$ and $n_g$ for class and group sizes. A sampler draws independently with replacement from $p=(p_1,\ldots,p_N)$, with group mass $m_g=\sum_{i\in g}p_i$. An epoch has $N$ draws.
+
+\subsection{From transport to sampling probabilities}
+We compute a transport plan separately for each class. The source is uniform over its training images and the target is uniform over same-class reference images with conflicting contexts. For the matrix $C$ of squared Euclidean distances between frozen features, we minimize
+\begin{equation}
+ \langle C,\Gamma\rangle+\epsilon\sum_{ij}\Gamma_{ij}(\log\Gamma_{ij}-1),
+ \qquad \epsilon=0.03\,\mathrm{mean}(C),
+\end{equation}
+over nonnegative couplings with those marginals. We obtain source potentials from log-domain Sinkhorn scaling~\cite{cuturi2013}, center them at their class median and divide by the class median absolute deviation. Let $f_i$ denote the standardized potential. With $K$ classes, class mass $q_y=1/K$ and temperature $T$, we use
+\begin{equation}
+ u_i=\frac{n_{y_i}\exp(-f_i/T)}{\sum_{j:y_j=y_i}\exp(-f_j/T)},
+ \qquad
+ p_i=q_{y_i}\frac{\min(u_i,20)}{\sum_{j:y_j=y_i}\min(u_j,20)} .
+ \label{eq:prob}
+\end{equation}
+All interventions operate on these final probabilities after clipping and renormalization. This matters whenever clipping creates ties.
+
+To set concentration, define
+\begin{equation}
+ \ess(p)=\left(\sum_i p_i^2\right)^{-1},\qquad
+ E_{\max}=\left(\sum_y q_y^2/n_y\right)^{-1},\qquad
+ \rho=\ess(p)/E_{\max}.
+\end{equation}
+The bound $\ess(p)\leq E_{\max}$ follows by applying Cauchy--Schwarz separately to each class. Equality holds for uniform sampling within each class. We solve for one shared $T$ per dataset at $\rho=0.43$, inherited from the exploratory study. This ratio measures concentration relative to the attainable ceiling under class balance. We make no optimality claim for it.
+
+\subsection{Three assignments of one list of probabilities}
+For any permutation $\pi$ mapping each group onto itself, write $p^\pi_i=p_{\pi(i)}$. Assignment A uses the original probabilities. Each B fit uses one uniform within-group shuffle held fixed for all epochs. F sorts the records in each group by their original probabilities and assigns the sorted values in reverse order. We use a fixed image order to resolve ties. Although $\mathbb{E}_\pi p^\pi_i=m_g/n_g$, repeatedly sampling from one random assignment differs from sampling uniformly within the group.
+
+\paragraph{Proposition 1 (preserved exposure).}
+\emph{Every admissible assignment preserves the group masses, the within-group probability multisets, and both global and conditional ESS. For any fixed number of independent draws with replacement, the joint law of the draw count and the distinct-record count in every group is unchanged.}
+
+\begin{proof}
+Reindexing a finite list preserves its sum and its sum of squares, including after normalization by the group mass. For an entire sequence $I_1,\ldots,I_M$ drawn from $p$, set $J_t=\pi^{-1}(I_t)$. The $J_t$ are independent draws from $p^\pi$. At each position the group is the same, and two positions contain the same record in the first sequence exactly when they do in the second. Hence both count vectors agree under this coupling. \qed
+\end{proof}
+
+In particular, the expected number of distinct records is $\sum_i[1-(1-p_i)^M]$. Individual inclusion probabilities can change substantially. The proof concerns counts of records, including separate entries for duplicate photographs. It makes no claim that ordinary training runs see identical batches or equal visual diversity.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/exposure.pdf}
+\caption{Who receives the same 23.35 expected draws? Bar heights give expected draws per epoch for the eight training records in the NICO++ airways/dim group. Columns refer to the same records across panels. B uses seed 41001. The vertical scale is shared.}
+\label{fig:example}
+\end{figure}
+
+\paragraph{Eight photographs, one exposure budget.}
+Figure~\ref{fig:example} uses a group from our main experiment. Under A the last record receives 8.29 expected draws and the first receives 0.08. Over an epoch of 5,400 draws, the chance that the last record appears at least once is 99.98\% under A, 56.67\% under this B, and 7.48\% under F. Each assignment exposes the learner to an expected 4.91 distinct records from the group. Giving each of the eight records the group mean probability would raise this number to 7.57, even with exactly the same group mass. A uniform baseline would therefore change how much of this small group the model sees.
+
+\paragraph{Why reversal is informative.}
+F maximizes squared probability displacement among these permutations. Expanding $\|p-p^\pi\|_2^2$ reduces the problem to minimizing $\sum_i p_i p_{\pi(i)}$. If $p_i\leq p_j$ are assigned $a\leq b$, exchanging $a,b$ decreases the inner product by $(p_j-p_i)(b-a)$. Repeated exchanges give reverse order within each group. This extremum concerns the sampling vector alone. It gives no bound on the trained classifier's risk.
+
+\paragraph{Is the shuffle closer to one endpoint?}
+A shuffle could be uninformative if it systematically moved probabilities closer to one endpoint. In fact, for any fixed admissible assignment $p^\sigma$, the random distance $\|p^B-p^\sigma\|_r$ has the same distribution for every $\sigma$ and every $\ell_r$ norm. Reindex both vectors by the inverse permutation of $\sigma$. The first is still uniformly shuffled and the second equals $p$. In particular, writing $z_i=m_{g_i}/n_{g_i}$ for the group mean gives
+\begin{equation}
+ \mathbb{E}_B\|p^B-p^\sigma\|_2^2
+ =2\|p\|_2^2-2\langle z,p^\sigma\rangle
+ =2\sum_g\sum_{i\in g}(p_i-z_i)^2 .
+ \label{eq:geometry}
+\end{equation}
+Thus the shuffle has the same distance distribution to either endpoint. This symmetry imposes no midpoint condition on performance. Reverse order need not minimize WGA. If each group has constant weights, every assignment coincides regardless of global ESS.
+
+\subsection{Which comparison answers which question?}
+For a fitted model under assignment $a$, let $W_a=\min_g h_{a,g}$, with $h_{a,g}$ the test accuracy in group $g$ expressed as a percentage. We compute minima separately for every fit. Within each seed we form
+\begin{equation}
+ R=W_B-W_F,\qquad G=W_A-W_B,\qquad D=R-G=2W_B-W_A-W_F .
+ \label{eq:contrasts}
+\end{equation}
+$R$ measures the cost of reversal relative to a shuffle. $G$ measures the gain from following the OT order relative to that same shuffle. Their sum is $W_A-W_F$. A positive $D$ means the reversal cost exceeds the gain. It permits both quantities to be positive. Because $W_B$ enters twice, we estimate $D$ directly within seed, keeping the dependence between $R$ and $G$.
+
+\paragraph{The reference population.}
+Let $\mathcal O(p)$ be the set of distinct vectors obtainable by within-group permutations. Independent uniform permutations induce a uniform draw $B$ on this set. Ties give every vector the same number of generating permutations. Let $H(q,u)$ be the selected model's WGA under sampler $q$ and training randomness $u$, fixing the data and recipe. Define
+\begin{equation}
+ \mu(q)=\mathbb E_u H(q,u),\qquad
+ \mu_B=|\mathcal O(p)|^{-1}\sum_{q\in\mathcal O(p)}\mu(q).
+\end{equation}
+The ideal reference draws the permutation independently of training randomness. Population $G$ is $\mu(A)-\mu_B$ and $R$ is $\mu_B-\mu(F)$. Hence $\Delta=\mu(A)-\mu(F)=R+G$ and $D=2\mu_B-\mu(A)-\mu(F)$. Our initial design uses the same seed identifier for different permutation and training streams. It estimates a joint average. With $k$ shuffles for seed $s$, replace $W_B$ in Eq.~\eqref{eq:contrasts} by $\bar W_{B,s}=k^{-1}\sum_j\min_g h_{B_{sj},g}$. Average the resulting contrasts over the five seeds. This preserves changes in the limiting group across fits.
+
+\paragraph{Proposition 2 (sharp endpoint bounds).}
+Suppose that among the $m=|\mathcal O(p)|\ge2$ assignments we know only $a=\mu(A)$ and $f=\mu(F)$ for distinct A and F. Allow all functions $\mu$ taking values in $[L,U]$. Then the identified set for $G$ is
+\begin{equation}
+ \left[a-\frac{a+f+(m-2)U}{m},\quad a-\frac{a+f+(m-2)L}{m}\right].
+\end{equation}
+\begin{proof}
+The orbit mean averages $a,f$ and $m-2$ unknown values. Assigning a common value from $L$ to $U$ to those remaining entries spans every feasible mean. Subtract from $a$ to obtain the interval. \qed
+\end{proof}
+For WGA use $[0,100]$. When the interval straddles zero, even exact endpoints leave the sign of $G$ open. With two assignments $R=G$ and $D=0$. With one, all contrasts vanish. These bounds concern an unrestricted response, independent of the sampling uncertainty or the functions attainable by any network. Any bounded score can replace WGA. The exposure law is unchanged.
+
+\begin{figure}[tb]
+\small
+\hrule\medskip
+\noindent\textbf{Algorithm 1 \quad Paired audit of a fixed sampling distribution}
+\par\smallskip\hrule\medskip
+\noindent\textbf{Inputs}\quad Training records and group IDs, final probabilities $p$, seeds $S$, a training recipe, a fixed validation rule and a held-out test set.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}\setlength{\topsep}{3pt}
+\item Set $p^A=p$. Within each group sort record IDs by $(p_i,i)$, then assign the sorted values in reverse order to obtain $p^F$.
+\item For each $s\in S$, independently permute the original list within every group to obtain $p^{B_s}$. Save this assignment for all epochs.
+\item Check equality of the sorted probability lists group by group. Reuse the same $B_s$ for paired changes of loss or classifier.
+\item For each assignment and seed, fit a fresh model using independent draws with replacement. Select its checkpoint by the fixed validation rule.
+\item Lock the choices. Score each checkpoint once per endpoint, recording the full vector of group accuracies and its minimum.
+\item Compute $R_s,G_s,D_s$ from the three minima using Eq.~\eqref{eq:contrasts}. Retain the identity of each minimizing group.
+\end{enumerate}
+\noindent\textbf{Outputs}\quad Per-seed effects, paired intervals and group accuracies.
+\par\medskip\hrule
+
+\end{figure}
+
+\paragraph{Cost of the comparison.}
+With one shuffle per seed Algorithm~1 uses $3|S|$ fits. Adding $k-1$ shuffles costs $(k-1)|S|$ fits. Sorting takes $O(\sum_g n_g\log n_g)$ time and each shuffle $O(N)$ with no new transport solve. Every new assignment requires retraining.
+
+\paragraph{Changing concentration without changing the order.}
+To vary the strength of the intervention on Waterbirds, set $z_i=m_{g_i}/n_{g_i}$ and form $p(s)=z+s(p-z)$ for $0<s\leq1$. This commutes with every allowed permutation. Since $\sum_{i\in g}(p_i-z_i)=0$, we have
+\begin{equation}
+ \|p(s)\|_2^2=\|z\|_2^2+s^2\|p-z\|_2^2,\qquad
+ \tv(p(s),p^\pi(s))=s\,\tv(p,p^\pi),
+ \label{eq:shrink}
+\end{equation}
+where $\tv(a,b)=\|a-b\|_1/2$. We solve the first identity for $s$ at $\rho=0.70$. Group masses and orders stay fixed. Coverage and the distances between assignments both change, so the experiment measures the effect of this contraction as a whole.

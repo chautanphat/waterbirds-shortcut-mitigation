@@ -1,0 +1,16 @@
+{
+  "nico.csv": "45cf4b65d45e7b2d02c8b0102f9c0d3704d89ee6d9101c843ee8058766efb4eb",
+  "nico.json": "bb63f8dec7d62b9aa57eee22fc4621520c9c75253ab56323983ffeb329c32813",
+  "active.csv": "30fa4ac38a5d3a6945d0259969325bcf6d757f4f4295613838cce262b6a4a0c4",
+  "nico_input.py": "149c93ac0e10af0c729a7fcfa582de595267070f912c275f1355bd106ab51068",
+  "kaggle_inputs.py": "97e6d5ed73a7ddae95bbf17ba652fea7de7d1c573a0e647a77ffd8952aea3b71",
+  "nico.npz": "c8536cae61ec026e8263011b20f2a4d108a70c3b1e5920aa6aa3d48a5bfdfc33",
+  "group_diagnostics.csv": "48b292826a41a5061631b72b7b6a3df670e75379194f0ea69056d648da4b0afc",
+  "score_info.json": "21d10f14ea4dc6ff1aa4dfed85da9a1f17f3b0363ad35af53cba3825410dc539",
+  "score.py": "2d138c67a2b7ad8e4f5699084b7e4d52f2e677477ab7bdaa1f1cbc988d7d2cb9",
+  "analyze.py": "fca7c3c77ac316a2b674e530f7c4cadb39c6b56af5dca1692322ccf364e1c9d4",
+  "historical.py": "248deb1daa72a7983c5cab9c094750a70968c728a7c694983c389727d40d602b",
+  "protocol.json": "ee1fe792c57938c2d5498b09a67995ffadd59fdec02c028f1a6cabea2371f0ae",
+  "matrix.csv": "652110367d12072a62d70694e75b370ac6738c01e42d4dee75b5e0c7eb874877",
+  "worker.py": "0a55a1d5d17143ec722eca9ce11effdbf79a04fe81975fb31417536a27fb14e8"
+}

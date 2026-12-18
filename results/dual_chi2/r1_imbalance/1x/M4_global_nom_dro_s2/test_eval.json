@@ -1,0 +1,160 @@
+{
+  "run_name": "M4_global_nom_dro_s2",
+  "method": "poter",
+  "seed": 2,
+  "f_power": null,
+  "auto_ess_tau": null,
+  "global_auto_ess_tau": 0.43,
+  "class_balanced": null,
+  "fast_dro_rho": 0.5,
+  "epochs_completed": 300,
+  "best_epoch": 289,
+  "val_avg_percent": 86.9271,
+  "val_wga_percent": 66.6667,
+  "val_worst_group": "g4 (car/construction_site)",
+  "test_avg_percent": 85.7639,
+  "test_wga_percent": 68.8889,
+  "test_worst_group": "g4 (car/construction_site)",
+  "last_epoch_test_avg_percent": 86.3542,
+  "last_epoch_test_wga_percent": 68.8889,
+  "role_means_percent": {
+    "aligned": 89.2929,
+    "neutral": 80.1587,
+    "conflicting": 85.7937
+  },
+  "shortcut_gap_A_minus_C_pp": 3.4992,
+  "per_class_recall_percent": {
+    "car": 81.94,
+    "motorcycle": 89.31,
+    "truck": 82.64,
+    "bicycle": 89.17
+  },
+  "confusion_matrix": [
+    [
+      590,
+      24,
+      97,
+      9
+    ],
+    [
+      21,
+      643,
+      10,
+      46
+    ],
+    [
+      104,
+      9,
+      595,
+      12
+    ],
+    [
+      7,
+      64,
+      7,
+      642
+    ]
+  ],
+  "per_group_test_acc_percent": [
+    87.7778,
+    90.0,
+    81.1111,
+    74.4444,
+    68.8889,
+    86.6667,
+    84.4444,
+    82.2222,
+    91.1111,
+    90.0,
+    95.5556,
+    92.2222,
+    94.4444,
+    91.1111,
+    76.6667,
+    83.3333,
+    80.0,
+    81.1111,
+    76.6667,
+    84.4444,
+    87.7778,
+    83.3333,
+    78.8889,
+    88.8889,
+    91.1111,
+    92.2222,
+    72.2222,
+    85.5556,
+    85.5556,
+    94.4444,
+    94.4444,
+    97.7778
+  ],
+  "adv_probs_at_best_val": null,
+  "ot_summary": {
+    "mode": "global_auto_ess",
+    "f_power": null,
+    "auto_ess_tau": null,
+    "global_auto_ess_tau": 0.43,
+    "clip_cap": 20.0,
+    "reg_scale": 0.03,
+    "mean_A": 0.9179,
+    "mean_N": 1.562,
+    "mean_C": 2.6191,
+    "ratio_C_over_A": 2.853,
+    "max_w": 20.574,
+    "ess": 860.0,
+    "ess_pct": 43.0,
+    "auto_ess_details": {
+      "mode": "global_auto_ess",
+      "target_ess_ratio": 0.43,
+      "target_chi2": 1.3256,
+      "clip_cap": 20.0,
+      "shared_temp_mad": 1.56539,
+      "global_ess": 860.0,
+      "global_ess_pct": 43.0,
+      "target_reached": true,
+      "fallback_reason": null,
+      "per_class": {
+        "0": {
+          "n": 500,
+          "temp_mad": 1.56539,
+          "alpha_equiv": 0.36991,
+          "ess": 227.49,
+          "ess_pct": 45.5,
+          "chi2": 1.1979,
+          "max_w": 10.026
+        },
+        "1": {
+          "n": 500,
+          "temp_mad": 1.56539,
+          "alpha_equiv": 0.41206,
+          "ess": 238.08,
+          "ess_pct": 47.62,
+          "chi2": 1.1001,
+          "max_w": 7.514
+        },
+        "2": {
+          "n": 500,
+          "temp_mad": 1.56539,
+          "alpha_equiv": 0.43259,
+          "ess": 243.64,
+          "ess_pct": 48.73,
+          "chi2": 1.0522,
+          "max_w": 7.035
+        },
+        "3": {
+          "n": 500,
+          "temp_mad": 1.56539,
+          "alpha_equiv": 0.25423,
+          "ess": 169.37,
+          "ess_pct": 33.87,
+          "chi2": 1.9521,
+          "max_w": 20.574
+        }
+      }
+    }
+  },
+  "metadata_sha256": "9ac12516dc0f4562288330139109b9d8c7821b7f02e61004b1396df22af41903",
+  "runtime_minutes": 53.18,
+  "mean_epoch_seconds": 10.54
+}

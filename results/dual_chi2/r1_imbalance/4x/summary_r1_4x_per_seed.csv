@@ -1,0 +1,19 @@
+imbalance,run_name,prefix,seed,best_epoch,val_wga,test_avg,test_wga,min_class_recall,rec_car,rec_moto,rec_truck,rec_bike,worst_group,runtime_min
+4x,M1_erm_s1,M1_erm,1,299,1.6667,62.0139,2.2222,7.78,7.78,65.56,90.0,84.72,g4 (car/construction_site),58.49
+4x,M1_erm_s2,M1_erm,2,299,8.3333,65.0694,7.7778,18.06,18.06,66.53,89.31,86.39,g4 (car/construction_site),58.3
+4x,M1_erm_s3,M1_erm,3,296,5.0,63.6458,5.5556,15.28,15.28,64.86,90.14,84.31,g2 (car/downtown),58.14
+4x,M2_clsbal_dro_s1,M2_clsbal_dro,1,292,31.6667,80.1389,47.7778,75.97,77.5,85.28,81.81,75.97,g26 (bicycle/downtown),56.7
+4x,M2_clsbal_dro_s2,M2_clsbal_dro,2,290,30.0,79.6528,41.1111,75.56,76.53,85.42,81.11,75.56,g26 (bicycle/downtown),56.21
+4x,M2_clsbal_dro_s3,M2_clsbal_dro,3,296,31.6667,80.4861,44.4444,76.81,79.58,85.56,80.0,76.81,g26 (bicycle/downtown),56.7
+4x,M3_tuned_a030_dro_s1,M3_tuned_a030_dro,1,293,55.0,86.1806,61.1111,78.33,78.33,89.86,84.44,92.08,g4 (car/construction_site),58.18
+4x,M3_tuned_a030_dro_s2,M3_tuned_a030_dro,2,284,61.6667,85.5903,61.1111,77.64,77.64,90.97,82.5,91.25,g4 (car/construction_site),58.17
+4x,M3_tuned_a030_dro_s3,M3_tuned_a030_dro,3,299,60.0,86.2847,65.5556,81.25,81.25,88.89,82.64,92.36,g4 (car/construction_site),58.27
+4x,M4_global_nom_dro_s1,M4_global_nom_dro,1,292,55.0,85.7639,57.7778,78.06,78.06,89.58,84.86,90.56,g4 (car/construction_site),56.51
+4x,M4_global_nom_dro_s2,M4_global_nom_dro,2,289,60.0,85.3472,61.1111,79.17,79.17,90.14,83.75,88.33,g4 (car/construction_site),56.15
+4x,M4_global_nom_dro_s3,M4_global_nom_dro,3,299,58.3333,86.0069,64.4444,81.67,81.67,90.56,81.81,90.0,g4 (car/construction_site),56.57
+4x,M5_global_match_dro_s1,M5_global_match_dro,1,293,55.0,86.1458,61.1111,78.47,78.47,90.28,84.03,91.81,g4 (car/construction_site),61.81
+4x,M5_global_match_dro_s2,M5_global_match_dro,2,284,61.6667,85.6944,61.1111,77.78,77.78,91.39,83.19,90.42,g4 (car/construction_site),58.38
+4x,M5_global_match_dro_s3,M5_global_match_dro,3,299,58.3333,86.0764,64.4444,80.83,80.83,89.17,82.36,91.94,g4 (car/construction_site),58.27
+4x,M6_perclass_dual_s1,M6_perclass_dual,1,291,53.3333,85.8333,61.1111,78.06,78.06,90.0,84.44,90.83,g4 (car/construction_site),60.99
+4x,M6_perclass_dual_s2,M6_perclass_dual,2,284,60.0,85.4514,61.1111,77.64,77.64,91.11,83.06,90.0,g4 (car/construction_site),56.52
+4x,M6_perclass_dual_s3,M6_perclass_dual,3,296,56.6667,85.8333,58.8889,77.5,77.5,91.25,83.47,91.11,g4 (car/construction_site),56.6

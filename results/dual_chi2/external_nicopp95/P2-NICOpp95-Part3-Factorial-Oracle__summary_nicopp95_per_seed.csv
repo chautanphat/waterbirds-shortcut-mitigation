@@ -1,0 +1,10 @@
+Method,Seed,Best Ep,Val WGA,Test Avg,Test WGA,[A],[C],Gap A-C,Worst,Min
+A4_tuned_a0p30_dro,1,69,60.0,84.67,58.0,96.33,82.33,14.0,"g22 (airways/water, [C])",63.26
+A4_tuned_a0p30_dro,2,80,70.0,85.78,58.0,97.33,83.47,13.87,"g34 (landways/water, [C])",63.19
+A4_tuned_a0p30_dro,3,95,70.0,86.39,60.0,98.33,84.0,14.33,"g22 (airways/water, [C])",63.18
+A6_global_ess_dro,1,69,60.0,85.0,60.0,95.67,82.87,12.8,"g22 (airways/water, [C])",63.14
+A6_global_ess_dro,2,99,70.0,86.39,60.0,97.67,84.13,13.53,"g34 (landways/water, [C])",63.39
+A6_global_ess_dro,3,95,70.0,86.39,60.0,98.33,84.0,14.33,"g34 (landways/water, [C])",63.3
+groupdro_oracle,1,89,70.0,86.56,68.0,89.67,85.93,3.73,"g22 (airways/water, [C])",63.06
+groupdro_oracle,2,99,70.0,86.83,70.0,91.0,86.0,5.0,"g22 (airways/water, [C])",63.04
+groupdro_oracle,3,79,70.0,85.72,68.0,89.0,85.07,3.93,"g22 (airways/water, [C])",62.67

@@ -1,0 +1,86 @@
+{
+  "dataset": "RoadVehicles_MatrixCHard",
+  "method": "poter",
+  "seed": 3,
+  "epochs": 300,
+  "batch_size": 128,
+  "lr": 1e-05,
+  "weight_decay": 1.0,
+  "f_power": null,
+  "auto_ess_tau": null,
+  "global_auto_ess_tau": null,
+  "class_balanced": null,
+  "clip_cap": 20.0,
+  "reg_scale": 0.03,
+  "robust_step_size": null,
+  "fast_dro_rho": 0.5,
+  "amp_fp16": true,
+  "augment_data": true,
+  "metadata_sha256": "f7ca4dd7bd5efe1f3ef33402ce4804f65ba77fb49d11aa3c3a166fbd812ddef7",
+  "cache_sha256": "cdae7c9a798d7b7f6445d5baf4d78980c146af0da538280f38a5d2f3f10635de",
+  "ot_summary": {
+    "mode": "fixed_global_temperature",
+    "f_power": null,
+    "auto_ess_tau": null,
+    "global_auto_ess_tau": null,
+    "clip_cap": 20.0,
+    "reg_scale": 0.03,
+    "mean_A": 0.9293,
+    "mean_N": 1.659,
+    "mean_C": 2.1237,
+    "ratio_C_over_A": 2.285,
+    "max_w": 32.957,
+    "ess": 635.0,
+    "ess_pct": 31.75,
+    "auto_ess_details": {
+      "mode": "fixed_global_temperature",
+      "target_ess_ratio": null,
+      "target_chi2": null,
+      "clip_cap": 20.0,
+      "shared_temp_mad": 2.0,
+      "global_ess": 634.96,
+      "global_ess_pct": 31.75,
+      "target_reached": null,
+      "fallback_reason": null,
+      "per_class": {
+        "0": {
+          "n": 500,
+          "temp_mad": 2.0,
+          "alpha_equiv": 0.38047,
+          "ess": 272.24,
+          "ess_pct": 54.45,
+          "chi2": 0.8366,
+          "max_w": 10.365
+        },
+        "1": {
+          "n": 375,
+          "temp_mad": 2.0,
+          "alpha_equiv": 0.41923,
+          "ess": 191.17,
+          "ess_pct": 50.98,
+          "chi2": 0.9616,
+          "max_w": 10.599
+        },
+        "2": {
+          "n": 125,
+          "temp_mad": 2.0,
+          "alpha_equiv": 0.43689,
+          "ess": 68.49,
+          "ess_pct": 54.79,
+          "chi2": 0.825,
+          "max_w": 32.957
+        },
+        "3": {
+          "n": 1000,
+          "temp_mad": 2.0,
+          "alpha_equiv": 0.44158,
+          "ess": 590.2,
+          "ess_pct": 59.02,
+          "chi2": 0.6943,
+          "max_w": 3.806
+        }
+      }
+    }
+  },
+  "fixed_temperature": 2.0
+}

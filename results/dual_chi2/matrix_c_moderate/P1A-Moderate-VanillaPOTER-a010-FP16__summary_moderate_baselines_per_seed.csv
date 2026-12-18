@@ -1,0 +1,4 @@
+Method,Seed,Best Ep,Val WGA,Test Avg,Test WGA,Car/Moto/Truck/Bike,[A]/[N]/[C],Worst,Min
+poter_f0p10,1,204,71.67,87.53,72.22,79.6/93.8/84.4/92.4,85.1/86.2/90.2,g2 (car/downtown),170.51
+poter_f0p10,2,218,71.67,87.5,76.67,82.2/91.7/83.2/92.9,84.8/85.9/90.4,g2 (car/downtown),167.34
+poter_f0p10,3,213,73.33,87.71,72.22,80.3/91.8/86.7/92.1,85.8/85.9/90.2,g2 (car/downtown),173.16

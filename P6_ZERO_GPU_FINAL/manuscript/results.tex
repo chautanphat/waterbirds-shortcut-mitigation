@@ -1,0 +1,137 @@
+\section{What Does a Reversal Reveal?}
+\label{sec:results}
+\begin{table}[tb]
+\centering\small
+\caption{Single-shuffle design. Selected-checkpoint test WGA (\%) averaged over five seeds. Contrasts use the unrounded WGA of paired fits. Brackets give 95\% seed intervals in percentage points. The two planned tests in the new NICO++ experiment are marked with a dagger. The earlier Waterbirds experiment specified CE $R$ in advance.}
+\label{tab:main}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Classifier and loss & $\rho$ & A & B & F & $R$ & $G$\\
+\midrule
+\readtable tables/settings.tex 
+\bottomrule
+\end{tabular*}
+
+\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Condition & $R$ interval & $G$ interval & $D$ and interval\\
+\midrule
+\readtable tables/intervals.tex 
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{NICO++ separates reversal cost from ranking gain}
+Under \rn{} CE, A exceeds F by \ci{10.77}{3.86}{17.67} points. Relative to B, reversal costs 12.97 points but the gain from A is $-2.20$ with an interval spanning zero (Table~\ref{tab:main}). Both $R$ and $D$ are positive in all five pairs and pass the ordered interval rule. At epoch 100, $R=14.80$, $G=-3.23$ and $D=18.03$. Removing four repeated test entries leaves selected contrasts unchanged. The separate image intervals are $[5.40,19.42]$, $[-13.59,5.54]$ and $[3.24,28.78]$, respectively.
+
+\subsection{Does the result depend on the particular shuffle?}
+\begin{figure}[tb]
+\centering
+\includegraphics[width=.97\linewidth]{figures/matched.pdf}
+\caption{NICO++ ResNet CE. Each row reuses A and F for that training seed. The tick marks their midpoint. Vertical offsets distinguish the new shuffles. All 20 new fits score above F, and 19 exceed the midpoint. The observations share five endpoint pairs.}
+\label{fig:multi}
+\end{figure}
+\begin{table}[tb]
+\centering\footnotesize
+\caption{Sensitivity to the shuffle on NICO++. Average WGA over B fits within each seed before computing paired effects (points, 95\% intervals).}
+\label{tab:multi}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+B per seed & $R$ & $G$ & $D$\\
+\midrule
+\readtable tables/comparison.tex 
+\bottomrule
+\end{tabular*}
+\end{table}
+We trained four new B assignments for each original seed (Fig.~\ref{fig:multi}). The follow-up designated the average over all five B fits as its principal check. The four new fits alone assess dependence on the earlier shuffles. Both summaries pass the ordered $R$ then $D$ rule (Table~\ref{tab:multi}). With all five shuffles the pooled within-seed SD is 2.97 points. All five seed contrasts for $D$ are positive. Under independent fair signs, five agreeing signs give a two-sided probability of 0.0625. The interval result depends on its distributional assumptions.
+
+The three positive gains (1.23 to 1.84 points) are outweighed by losses of 4.60 and 10.80. The interval for $G$ widens slightly. Additional random assignments clarify sensitivity to B while reusing the original endpoints, images and reference set. They provide no independent replication of A and F.
+
+\subsection{Waterbirds rewards the original assignment}
+At $\rho=.43$, Waterbirds gives $R=10.05$ and $G=10.65$ under CE. Both conflicting groups improve by more than ten points from B to A. The aligned groups change by less than half a point. The difference $D=-0.60$ is imprecise. Distinct tasks and group sizes preclude attributing the contrast between datasets to a single cause.
+
+\subsection{Which classes change when the ranking is followed?}
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/class_context.pdf}
+\caption{Retrospective NICO++ contrasts for ResNet CE. Each point compares A with the four new B fits averaged within seed. Left, equal weights across contexts. Right, individual airways contexts. Bars show descriptive 95\% intervals across five seeds. Each panel uses the same models.}
+\label{fig:class}
+\end{figure}
+The initial NICO++ results showed lower accuracy under A in every airways context (Supplement S9). We therefore inspected all six classes retrospectively. For each class we average its six context accuracies equally within fit. We then average B scores within seed. No group or class serves as an independent training replicate.
+
+For airways, the gain is $-14.13$ points with the original shuffle. It is $-13.73$ with all five (descriptive 95\% interval $[-17.90,-9.55]$) and $-13.62$ with only the four new shuffles ($[-17.85,-9.40]$). Each seed has a negative class contrast. All six context means decrease even with the new assignments alone (Fig.~\ref{fig:class}). In contrast, birds gain 7.19 points and mammals gain 5.18 with all five. Across all classes these opposing changes leave only $-0.31$ points of macro gain.
+
+Among the 297 airways test records, the share predicted as landways rises by 6.02 points and as waterways by 5.33 with A versus all five B fits. These shifts use all true airways records as denominator. They describe which errors increase. They do not identify the visual cues responsible. The analysis uses shared endpoints and was motivated by the observed outcomes (Supplement S13--S15).
+
+\subsection{How much does taking the minimum change the answer?}
+\label{sec:aggregation}
+We return to the original single-shuffle comparisons in Table~\ref{tab:main}. On NICO++, the limiting group switches in all five A versus B pairs (Supplement S6). To avoid choosing an anchor group based on its observed accuracy, we also compare each fit with its equally weighted mean across all groups. Let $M_a=|\mathcal G|^{-1}\sum_g h_{a,g}$ and $L_a=M_a-W_a$. Substitution of $W_a=M_a-L_a$ into Eq.~\eqref{eq:contrasts} gives two exact identities within each seed,
+\begin{align}
+ G_W &= G_M+(L_B-L_A),\label{eq:gain-gap}\\
+ D_W &= D_M+(L_A+L_F-2L_B).\label{eq:d-gap}
+\end{align}
+Subscripts specify which accuracy summary enters the contrast. We form intervals directly on each paired term. This exploratory accounting separates two aspects of the same predictions and does not identify a causal pathway.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/decomposition.pdf}
+\caption{Where the comparison changes under ResNet-50 CE at $\rho=.43$. Within each triplet the first two estimates sum to the third. The gap term differs for $G$ and $D$ as in Eqs.~\eqref{eq:gain-gap} and~\eqref{eq:d-gap}. Bars give separate paired 95\% seed intervals. Their endpoints need not add.}
+\label{fig:gap}
+\end{figure}
+
+\paragraph{NICO++.}
+For the macro mean we find $D_M=$\ci{3.86}{1.66}{6.05}. The gap term contributes a further \ci{11.32}{3.08}{19.56} points (Fig.~\ref{fig:gap}). The mean-to-minimum gap is 32.48 points for A, 30.72 for B and 40.29 for F. Reversal concentrates much of its disadvantage in the lower tail. The result persists when averaging the four lowest accuracies, with $D=$\ci{15.81}{9.01}{22.62}. Meanwhile $G_M=$\ci{-0.45}{-2.31}{1.41}. Neither summary resolves the direction of the original order's benefit.
+
+\paragraph{Waterbirds.}
+The gain of 10.65 points splits into \ci{5.16}{3.93}{6.40} points of macro improvement and \ci{5.48}{2.93}{8.03} points from narrowing the gap to the minimum. The small asymmetry reflects small estimates for both $D_M$ (0.07) and its gap term ($-0.67$). Taking the minimum amplifies the estimated gain here.
+
+
+\section{Sensitivity and Scope}
+\subsection{Changing the concentration on Waterbirds}
+\begin{figure}[tb]
+\centering
+\includegraphics[width=.96\linewidth]{figures/shrinkage.pdf}
+\caption{Contracting the Waterbirds probabilities toward their group means under CE. Thin lines connect the same seed across concentrations. Heavy lines connect means. Left, the original assignment loses accuracy as reversal improves. Right, the reversal cost $R$ and the ranking gain $G$ both shrink in every pair.}
+\label{fig:shrink}
+\end{figure}
+
+
+The contraction in Eq.~\eqref{eq:shrink} uses $s=0.496675$. At $\rho=.70$, A still exceeds B and B exceeds F in every pair. Relative to .43, A loses 4.27 points, B gains 2.26 and F gains 6.07 (Fig.~\ref{fig:shrink}). Consequently, the original-versus-reverse gap decreases from 20.69 to 10.35 points. The paired changes are \ci{-3.81}{-7.35}{-0.27} for $R$ and \ci{-6.53}{-9.82}{-3.24} for $G$. The two settings share the same ranking. Their separation shows why the effect of an ordering must be reported together with the actual weights. Two settings cannot establish a scaling law or locate an optimal temperature.
+
+
+\subsection{Changing the training recipe}
+\paragraph{A second classifier.}
+With ConvNeXt-Tiny, NICO++ CE gives $R=5.04$ and $G=1.06$. The paired change in $R$ from \rn{} is \ci{-7.93}{-19.09}{3.24}. Although the seed interval for $D$ starts just above zero, the image interval is $[-4.79,9.80]$. At epoch 100 the gain changes sign to $-4.38$. The evidence for a stable asymmetry is thus weaker for the second training recipe. The frozen representation used to compute OT remains a ResNet representation in both cases.
+
+\paragraph{A second objective.}
+On NICO++, switching from CE to \dro{} changes $R$ by \ci{-4.60}{-13.15}{3.96} and $G$ by \ci{6.46}{-0.97}{13.89} points. Neither paired interval resolves the sign. On Waterbirds at .43, $R$ decreases by 4.30 points (paired interval $[-7.16,-1.44]$). Both $R$ and $G$ remain positive under \dro{}. Higher WGA with a robust loss, by itself, does not establish that the loss specifically compensates for a reversed order.
+
+\subsection{Do robust loss coefficients restore exposure?}
+The loss can only reweight images that reach a batch. We therefore ask two separate questions about the training records that A favors most. What share of a batch do they occupy under each assignment? How much does the robust objective change their share of the loss?
+
+Let $Q$ contain the top fifth of records in each group according to the original probability, with midrank quantiles defined in the supplement. We keep these 1,081 NICO++ records fixed under A, B and F. For each successful optimizer update $t$ we compute the fraction of the batch in $Q$ and the sum of the loss derivatives $v_{tj}$ on those same draws. We average each quantity across updates and express the difference $U$ in percentage points. This compares coefficients on exactly the same sampled batches along the \dro{} trajectory.
+
+\begin{table}[tb]
+\centering\small
+\caption{Share of loss assigned to $Q$ through epoch 100 on NICO++ with ResNet-50 and \dro{}. Uniform uses $1/b_t$ on the same draws. Intervals for the change $U$ use five seeds. Short batches receive the same weight as full batches.}
+\label{tab:coeff}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Assignment & Uniform (\%) & \dro{} (\%) & $U$ and 95\% interval\\
+\midrule
+A \quad Original &52.270&45.681&\ci{-6.590}{-7.347}{-5.832}\\
+B \quad Shuffled &19.942&19.319&\ci{-0.623}{-2.080}{0.835}\\
+F \quad Reversed &3.745&4.493&\ci{0.748}{0.571}{0.924}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Under F the increase exceeds that under B by \ci{1.370}{0.013}{2.728} points. Yet the final coefficient shares are 4.49\% and 19.32\%, respectively (Table~\ref{tab:coeff}).
+
+Each coefficient multiplies a gradient with its own magnitude and direction. The observed redistribution cannot establish an effect on WGA.
+
+\paragraph{Other rankings.}
+A 5-NN ranking gives positive reversal cost and unresolved CE gain on filtered NICO++. It correlates with OT (mean within-group Spearman 0.711) and uses archived weights. Earlier intermediate orders also predate overlap filtering. We report both as historical evidence in Supplement S7--S8 and S16, separate from the main comparisons.

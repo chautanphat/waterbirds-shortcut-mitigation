@@ -1,0 +1,67 @@
+\section{Problem Formulation, Datasets, and Experimental Protocol}
+\label{sec:setup}
+
+\subsection{Notation, Sampling Distribution, and Evaluation Metrics}
+Consider $K$ foreground classes $y\in\{1,\dots,K\}$ and $M$ environments $b\in\{1,\dots,M\}$, defining $G=K\cdot M$ groups $g=(y,b)$ with training counts $n_g$, class counts $n_y=\sum_b n_{(y,b)}$, and $N=\sum_y n_y$. Categorical background shortcut strength is summarized by the background-only Bayes ceiling $A_b^*=\sum_b \max_y n_{(y,b)}/N$. A static replacement sampler assigns normalized probabilities $p_i \ge 0$ ($\sum_i p_i=1$), inducing class masses $q_y=\sum_{i:y_i=y} p_i$ ($q_y=1/K$ under class balancing) and conditional distributions $r_i=p_i/q_y$. On balanced test sets, we compute per-seed worst-group accuracy $\mathrm{WGA}_s=\min_g \mathrm{Acc}_s(g)$, Worst-4 (mean of the four lowest group accuracies in seed $s$), and average accuracy $\mathrm{Avg}_s$, reporting mean $\pm$ sample SD ($\text{ddof}=1$) across three paired seeds ($s\in\{1,2,3\}$).
+
+\subsection{Benchmarks, Splits, and Supervision Accounting}
+We evaluate four settings spanning $M\in\{2,6,8\}$ and $1\times$--$12\times$ class imbalance:
+\begin{enumerate}
+    \item \textbf{RoadVehicles ($4\times 8 = 32$ groups):} Four vehicle classes (\textit{car}, \textit{motorcycle}, \textit{truck}, \textit{bicycle}) composited onto eight Places365 scenes ($7{,}200$ train pool, $1{,}920$ val at $60$/group, $2{,}880$ test at $90$/group; $1$ test image $=1.11$\,pp), with zero cross-split overlap verified across all six identifiers (\texttt{img\_id}, \texttt{candidate\_id}, \texttt{output\_sha256}, foreground photo, cutout, and background). Regimes include \emph{Moderate} ($N=7{,}200$, $A_b^*=53.50\%$), \emph{Hard} ($N=4{,}000$, $A_b^*=80.00\%$, $14$ conflicting cells at $10$/cell), and fixed-size $N=2{,}000$ sweeps at $1\times$ $(500,500,500,500)$, $2\times$ $(333,444,556,667)$, $4\times$ $(220,360,540,880)$, $8\times$ \textit{car}-rare $(125,375,500,1{,}000)$ ($A_b^*=88.40\%$), and an independent $8\times$ \textbf{truck-rare} manifest $(500,375,125,1{,}000)$ ($A_b^*=85.20\%$, preselected by maximum cell slack $=62$ and closest $A_b^*$ without test peeking). Legacy RoadVehicles runs overlapped $840$ OT reference images inside the $1{,}920$-image selection pool; all primary confirmation blocks (Hard disjoint, truck-rare, car-rare, temperature search) use a strictly source-disjoint partition of the $970$ validation components into \textbf{960 selection images} ($30$/group; $3.33$\,pp step) and \textbf{420 conflicting reference images}.
+    \item \textbf{NICO++95 and NICO++ B2 ($6\times 6 = 36$ groups, real photographs):} A leakage-hardened FACTS-derived split~\cite{facts2023,nicopp2023} ($9{,}717$ train, $A_b^*=95.16\%$, $3.87\times$ natural imbalance from $3{,}232$ \textit{mammals} to $836$ \textit{plants}) with strictly disjoint $360$ Val-Ref ($300$ conflicting for OT), $360$ Val-Select ($10$/group; $10$\,pp step), and $1{,}800$ Test ($50$/group; $2$\,pp step). \textbf{NICO++ B2} ($N=5{,}400$, $12\times$, counts $[2400,1200,200,400,400,800]$, $A_b^*=91.30\%$, $\min_g n_g=8$) retains all conflicting training photos and subsamples aligned cells deterministically by SHA-256 path hash while reusing the parent's disjoint reference, selection, and test splits.
+    \item \textbf{Waterbirds ($2\times 2 = 4$ groups):} Standard $4{,}795/1{,}199/5{,}794$ split~\cite{waterbirds} ($A_b^*=95.0\%$; $599$ conflicting val images as OT reference, overlapping selection as in~\cite{poter}).
+    \item \textbf{Spawrious M2M-Hard $8\times$ ($4\times 4 = 16$ groups, CPU screening):} Derived from the official Spawrious archive~\cite{spawrious} ($50{,}688$ images) with $12\%$ conflicting images/class ($\min_g n_g=7$): $2{,}000$ train $(125,375,500,1{,}000)$, $240$ OT reference ($30$/conflicting cell), $160$ checkpoint val ($10$/cell), $800$ audit val ($50$/cell), and $1{,}600$ test ($100$/cell), with $4{,}800$ unique encoded and decoded RGB SHA-256 hashes.
+\end{enumerate}
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Supervision and Annotation Budget Accounting Across Evaluated Methods.} No method using validation reference or selection group labels is described as group-label-free.}
+\label{tab:supervision}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xllll@{}}
+\toprule
+Method Family & Train groups & OT reference & Val selection & Head fitting \\
+\midrule
+Plain ERM / CB-ERM / CB+DRO / JTT & None & None & Group labels & None \\
+Fixed-$\alpha$ POTER~\cite{poter} & None & Conflicting Val & Group labels & None \\
+ESS-calibrated / Tuned-$T$ OT (+DRO) & None & Conflicting Val & Group labels & None \\
+$\text{DFR}^{\text{Val}}$ / AFR~\cite{dfr,afr} & None & None & Method-specific & Balanced Val \\
+GroupDRO (Oracle~\cite{waterbirds}) & \textbf{All train groups} & None & Group labels & None \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Two-Stage Pipeline and Calibration Solver}
+All trained models fine-tune ImageNet ResNet-50 (\texttt{IMAGENET1K\_V1}~\cite{resnet}) with SGD ($\text{lr}=10^{-5}$, momentum $0.9$, weight decay $1.0$, batch size $128$, FP16), random resized crops and flips, for $300$ epochs (RoadVehicles) or $100$ epochs (NICO++). Within each manifest, we compute class-conditioned Sinkhorn OT potentials ($\varepsilon_y=0.03\,\overline{C}_y$~\cite{cuturi2013,poter}) on frozen ResNet-50 features, standardize per class by median and MAD, and shift the class minimum to zero to yield $f_{0,i}^{(y)}\ge 0$. For temperature $T>0$ and cap $c_{\max}=20$, clipped within-class weights are
+\begin{equation}
+    u_i(T) = \frac{\exp(-f_{0,i}^{(y)}/T)}{\frac{1}{n_y}\sum_{j\in\mathcal{D}_y}\exp(-f_{0,j}^{(y)}/T)},
+    \qquad
+    \tilde{w}_i(T) = \frac{\min(u_i(T),\, c_{\max})}{\frac{1}{n_y}\sum_{j\in\mathcal{D}_y}\min(u_j(T),\, c_{\max})},
+    \label{eq:within_class_weights}
+\end{equation}
+giving exact class-balanced draw probabilities $p_i = q_y \tilde{w}_i(T_y)/n_y$ ($q_y=1/K$). (Historical fixed-$\alpha$ POTER clips \emph{after} class balancing, which can perturb class masses under imbalance.)
+
+Stage-1 fixes $p_i$ statically before training; Stage-2 Fast-DRO~\cite{fastdro} reweights per-sample losses \emph{within} each drawn mini-batch in shift-invariant \texttt{float64} at radius $\rho=0.50$ ($<1\%$ epoch overhead on T4; verified to $<10^{-6}$ against a convex primal solver). Primary severe-imbalance contrasts hold frozen OT scores, $q_y$, $c_{\max}$, and Fast-DRO identical, isolating Stage-1 calibration conditional on robust loss. Checkpoints are chosen by max Val WGA, then max Val Avg, then earliest epoch. Algorithm~\ref{alg:ot_diag} specifies the shared 1D Brent solver~\cite{brent1973}.
+
+\begin{algorithm}[tbp]
+\caption{Pre-Training Temperature Solver for Static Class-Balanced Calibration}
+\label{alg:ot_diag}
+\small
+\begin{algorithmic}[1]
+\Require Frozen nonnegative scores $f_{0,i}^{(y)}$, class counts $n_y$, target $\tau\in(0,1)$, cap $c_{\max}=20$, prescribed class masses $q_y$ ($1/K$).
+\State Compute $N=\sum_{y=1}^K n_y$ and attainable global ceiling $E_{\max} = \left(\sum_{y=1}^K q_y^2/n_y\right)^{-1}$.
+\State Construct $p_i(T) = q_y \tilde{w}_i(T) / n_y$ via Eq.~\eqref{eq:within_class_weights}.
+\If{Global Nominal}
+    \State Solve single $T \in [10^{-3}, 10^2]$ targeting $E(T) = \tau N$ (flag infeasible if $\tau N > E_{\max}$).
+\ElsIf{Global Matched}
+    \State Solve single $T \in [10^{-3}, 10^2]$ targeting $E(T) = \tau E_{\max}$.
+\ElsIf{Reference-Relative Concentration (RCC)}
+    \State Solve single $T \in [10^{-3}, 10^2]$ targeting $C_{\mathrm{ref}}(T) = \left(\sum_{y=1}^K q_y / e_y(T)\right)^{-1} = \tau$.
+\ElsIf{Per-Class Auto-ESS}
+    \State For each class $y$, solve $T_y \in [10^{-3}, 10^2]$ targeting $E_y(T_y) = \tau n_y$.
+\EndIf
+\State Evaluate endpoints $T\in\{10^{-3}, 10^2\}$; run Brent's method~\cite{brent1973} if bracketed, else log endpoint fallback with residual.
+\State Recompute achieved $E/E_{\max}$, $C_{\mathrm{ref}}$, $e_y$, and $q_y$ directly from final probabilities $p_i$.
+\end{algorithmic}
+\end{algorithm}

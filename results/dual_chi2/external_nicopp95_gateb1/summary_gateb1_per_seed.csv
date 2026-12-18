@@ -1,0 +1,13 @@
+run_name,prefix,seed,val_wga,test_avg,test_wga,worst_group,runtime_min
+B1_1_clsbal_ce_s1,B1_1_clsbal_ce,1,40.0,76.4444,40.0,"g8 (birds/dim, [C])",65.69
+B1_1_clsbal_ce_s2,B1_1_clsbal_ce,2,40.0,75.6111,40.0,"g8 (birds/dim, [C])",65.43
+B1_1_clsbal_ce_s3,B1_1_clsbal_ce,3,40.0,74.5,40.0,"g2 (mammals/dim, [C])",65.58
+B1_2_clsbal_dro_s1,B1_2_clsbal_dro,1,60.0,83.6667,48.0,"g34 (landways/water, [C])",67.65
+B1_2_clsbal_dro_s2,B1_2_clsbal_dro,2,60.0,83.4444,46.0,"g34 (landways/water, [C])",65.51
+B1_2_clsbal_dro_s3,B1_2_clsbal_dro,3,50.0,83.0556,46.0,"g34 (landways/water, [C])",65.88
+B1_3_erm_dro_s1,B1_3_erm_dro,1,50.0,82.2778,46.0,"g34 (landways/water, [C])",67.56
+B1_3_erm_dro_s2,B1_3_erm_dro,2,30.0,78.8333,46.0,"g12 (plants/rock, [C])",67.57
+B1_3_erm_dro_s3,B1_3_erm_dro,3,30.0,80.8333,48.0,"g34 (landways/water, [C])",67.75
+B1_4_global_matched_dro_s1,B1_4_global_matched_dro,1,60.0,85.0,58.0,"g22 (airways/water, [C])",65.36
+B1_4_global_matched_dro_s2,B1_4_global_matched_dro,2,70.0,86.1667,60.0,"g34 (landways/water, [C])",67.61
+B1_4_global_matched_dro_s3,B1_4_global_matched_dro,3,70.0,86.2778,60.0,"g34 (landways/water, [C])",67.95

@@ -1,0 +1,11 @@
+\section{Practical Implications and Limitations}
+To decide whether to retain a ranking, specify a worthwhile gain $\delta$, a metric and a checkpoint rule before evaluating independent validation data. A lower bound for $G$ above $\delta$ supports retention. An upper bound below $-\delta$ indicates material harm. Otherwise leave the decision open. For illustration, at $\delta=2$ points the ResNet CE lower bounds at $\rho=.43$ exceed the margin on Waterbirds (7.57) and narrowly on Spawrious (2.05). The NICO++ five-shuffle interval spans both $-2$ and $+2$. It cannot establish equivalence.
+
+\paragraph{Interpreting $G$.}
+When $R$ is large and $G$ is imprecise, inspect class and group changes. On NICO++ a macro gain near zero hides a loss for airways and a gain for birds. Acting on these retrospective findings requires fresh validation. The audit leaves open whether different group masses or uniform sampling within groups would improve performance.
+
+\paragraph{Scope.}
+Our results concern fixed probabilities, independent draws with replacement, one POTER variant and one reference allocation per dataset. NICO++ and Spawrious use controlled splits with small selection groups. Only NICO++ ResNet CE varies shuffles within seed. Five seeds limit precision. The exploratory intervals lack simultaneous coverage.
+
+\paragraph{Conclusion.}
+Reversing the ranking hurts relative to shuffling on all three datasets under ResNet CE. Following the ranking improves worst-group accuracy over shuffling on Waterbirds and Spawrious. On NICO++, this benefit remains uncertain even after repeated shuffles. The matched shuffle measures the value of following a ranking at fixed group mass and coverage.

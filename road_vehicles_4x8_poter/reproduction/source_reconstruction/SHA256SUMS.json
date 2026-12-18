@@ -1,0 +1,19 @@
+{
+  "background_inventory.csv": "eb7876cd7d827fca57c502289c09122c686ddb1dade66d2878de839bc4888188",
+  "composite_recipe.csv": "180b4ecb3f8f0fc337c9eb0139c02fc3abb591822483372f4ee2580eadd85446",
+  "expected_validation_split.csv": "de2486bfa2bf509fbd8e20d8812d4e86837e649bb109be0fc41587d4bb79c551",
+  "foreground_inventory.csv": "218cf0ec3a241f45ddb618211cacbe99d3513a67bf89af1cda9377610595ba52",
+  "historical_environment.json": "7874094f0e336a6c3b9819b39b51ee8cfa55f45d506a6e7d24b6dce8125ffcf3",
+  "production_pipeline.yaml": "435c90703b8fb947be866755edc33be52a650025ff44b331ef3bdaff9efa554d",
+  "README.md": "e4aecc24beaeb1a7739927a9287423a5ceaaa804f88097784ddcb39f53ee9a42",
+  "reconstruct_roadvehicles.py": "78894f4fc34ed11ce7045819db6a79b19dc3e927778a4d4bcb83c676c0542f11",
+  "render_core.py": "87ab30d19f9426b3c084de01660377ccc290ebeece632458398046f731688248",
+  "renderer_provenance.json": "72dd6d6b23e3c927fad141e92fd9b01ca982c8e51de14802ef6acc85a55fa79a",
+  "requirements-tested.txt": "7389476b1dbcca74de28e9ba1b0bc4128f515f2d3ed0935b30ed997ad9c8238d",
+  "source_archives.json": "c476c98026b17e7c7463243dff4a91ce8b043ac499ef13d9cad35ec4b0a0a3fc",
+  "source_smoke_preflight.json": "a08c4bcf4ae89311d96c00a53517fa1c234b09e646e39a4250674e2a36ca1cc1",
+  "test_reconstruction.py": "88209eabf73497b462efe83c63ebaf53f4624bff618317cb1af29aadafd1e6a1",
+  "validation_components.csv": "d6c10d05ab2383b9463a10a429ee1bb62d7c7a1106a4fa1cb1331b4313c4915c",
+  "validation_split_rebuilt.csv": "a32b150ec7e649b2c8e88b3653eae62e5b9bc3d7f83d9f0b981619cf2c311401",
+  "verification_report.json": "7d59c1cc9c32db0a943799369ad2eb3728db610320d6a8ef582d7a9585746edd"
+}

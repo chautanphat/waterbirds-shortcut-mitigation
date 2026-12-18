@@ -1,0 +1,10 @@
+block,run_name,method,seed,epochs_completed,best_epoch,val_wga,test_avg,test_wga,worst_group,runtime_min
+block_c_8x_truck_rare,C1_global_nom_dro_s1,poter,1,300,298,46.6667,83.0903,60.0,g26 (bicycle/downtown),57.5
+block_c_8x_truck_rare,C1_global_nom_dro_s2,poter,2,300,296,46.6667,83.2292,58.8889,g26 (bicycle/downtown),56.71
+block_c_8x_truck_rare,C1_global_nom_dro_s3,poter,3,300,283,46.6667,83.4722,62.2222,g26 (bicycle/downtown),49.85
+block_c_8x_truck_rare,C2_global_match_dro_s1,poter,1,300,293,53.3333,85.0,63.3333,g4 (car/construction_site),50.62
+block_c_8x_truck_rare,C2_global_match_dro_s2,poter,2,300,287,56.6667,85.0694,68.8889,g4 (car/construction_site),49.91
+block_c_8x_truck_rare,C2_global_match_dro_s3,poter,3,300,298,56.6667,85.8333,71.1111,g22 (truck/park),56.54
+block_c_8x_truck_rare,C3_perclass_dual_s1,poter,1,300,298,53.3333,85.3472,63.3333,g4 (car/construction_site),49.89
+block_c_8x_truck_rare,C3_perclass_dual_s2,poter,2,300,299,56.6667,85.0347,68.8889,g22 (truck/park),56.65
+block_c_8x_truck_rare,C3_perclass_dual_s3,poter,3,300,297,56.6667,85.8333,71.1111,g4 (car/construction_site),49.52

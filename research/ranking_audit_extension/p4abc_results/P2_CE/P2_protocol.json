@@ -1,0 +1,77 @@
+{
+  "id": "waterbirds-r6-ot-v1",
+  "date_local": "2026-12-15",
+  "design": "Prospective within-group assignment audit. P1 and earlier Waterbirds experiments already observed.",
+  "dataset": "waterbird_complete95_forest2water2",
+  "metadata_sha256": "2f023b9dc371f6fbb82c7cb810ff0f03e19c54c8055a2e37517ae7bb56644362",
+  "group": "2*y+place",
+  "split": {
+    "train": [
+      3498,
+      184,
+      56,
+      1057
+    ],
+    "reference": [
+      0,
+      50,
+      50,
+      0
+    ],
+    "selection": [
+      467,
+      416,
+      83,
+      133
+    ],
+    "test": [
+      2255,
+      2255,
+      642,
+      642
+    ],
+    "rule": "Keep official train and test. For each conflicting validation group take first 50 by ascending SHA256 of UTF8 'P2-WB-v1|'+img_filename for reference. Use remaining validation images for selection. Disclose group supervision."
+  },
+  "seeds": [
+    41001,
+    41002,
+    41003,
+    41004,
+    41005
+  ],
+  "fits": 30,
+  "score": "ResNet50 IMAGENET1K_V1 frozen, RGB resize 256 square bilinear, center crop 224, unnormalized penultimate features FP32. Squared distance, per-class uniform Sinkhorn, eps=.03 mean cost. FP64 log-domain, both marginal L1 < 1e-10 within 10000 updates. Center source potential at median and scale by MAD.",
+  "sampling": "Target ESS/Emax 0.43, equal class mass, mean-normalized exponential per class clipped at 20 then renormalized. T in [0.001,100]. Stop before training on infeasibility. Preserve each group multiset. A original, B numpy default_rng(seed) permutes groups 0..3 in img_id order, F reverse sorted by (p,img_id). Shared across losses.",
+  "train": {
+    "pretrained_sha256": "0676ba61b6795bbe1773cffd859882e5e297624d384b6993f7c9e683e722fb8a",
+    "backbone": "ResNet-50 ImageNet1K V1",
+    "epochs": 100,
+    "batch": 128,
+    "optimizer": "SGD",
+    "momentum": 0.9,
+    "weight_decay": 1,
+    "lr": 1e-05,
+    "draws": 4795,
+    "replace": true,
+    "augment": "RandomResizedCrop 224 scale 0.7-1.0, horizontal flip 0.5",
+    "amp": "FP16",
+    "losses": {
+      "CE": 0,
+      "FastDRO": 0.5
+    },
+    "checkpoint": [
+      "max selection WGA",
+      "max selection micro",
+      "earliest epoch"
+    ]
+  },
+  "primary": "Selected test WGA B-F under CE. Five paired seed differences in percentage points, two-sided Student t 95% df=4. Support if lower bound >0. Opposite if upper <0. Otherwise inconclusive.",
+  "secondary": "Exploratory G=A-B, R under FastDRO, interactions FastDRO minus CE, A-F, weakest groups, micro accuracy on actual images, macro accuracy (Worst-4), epoch 99. No confirmatory multiplicity claims.",
+  "bootstrap": "Seed 20261215. Paired within-group image resampling, sorted img_id, fixed selected models, 10000 replicates. Recompute every minimum. Report central 95% separately.",
+  "release": "Only after validation and both locks for all 30 jobs. No tuning on test. Report deviations and missing runs.",
+  "images_sha256": "75f3c06b3e41e2561e2ec2a3f6515451d9e24f9ec216c4c7bb37bd1ef4273218",
+  "archive_sha256": "56c51b77f7d17283ac97003d973e9107e8af9ceebffcb0c8be14d024f846f951",
+  "url": "https://downloads.cs.stanford.edu/nlp/data/dro/waterbird_complete95_forest2water2.tar.gz",
+  "rng": "P1 worker schedule per epoch, entropy [seed, epoch, 20261215]. Same initialization by seed, same sampler across losses. One shared shuffle per seed.",
+  "solver_choice": "Converged log-domain variant chosen after P0 numerical audit. No historical WGA comparisons."
+}

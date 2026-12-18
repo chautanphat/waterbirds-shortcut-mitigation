@@ -1,0 +1,7 @@
+dataset,loss,lo,hi
+Spawrious,CE,5.8,11.6
+Spawrious,FastDRO,0.4,6.2
+Spawrious,interaction,-9.2,-1.8
+NICO_B2,CE,7.6,21.6
+NICO_B2,FastDRO,2.0,12.4
+NICO_B2,interaction,-15.2,0.4

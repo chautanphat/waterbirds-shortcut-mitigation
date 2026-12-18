@@ -1,0 +1,79 @@
+\section{Mitigating Concentration: Auto-ESS Calibration and Exact $\chi^2$-DRO}
+\label{sec:method}
+
+To test whether controlling concentration directly resolves default OT transfer collapse without manual $\alpha$-cliff tuning (RQ2--RQ3), we pair two complementary $\chi^2$ controls (Figure~\ref{fig:architecture}, Algorithm~\ref{alg:dual_chi2}): offline Auto-ESS calibration (global or per-class) and online exact mini-batch $\chi^2$-DRO for clean-label spurious-correlation shifts. Because the two controls act on distinct reference distributions (empirical uniform offline vs.\ sampled mini-batch uniform online), they serve as complementary objectives rather than a multiplicative combined ESS bound.
+
+\subsection{Stage~1: Unified Auto-ESS Calibration (Global vs.\ Per-Class)}
+\label{sec:module1}
+
+Given standardized potentials $\tilde{f}_i$, shift within each class to $f_{0,i}^{(y)} = \tilde{f}_i - \min_{j\in\mathcal{D}_y}\tilde{f}_j$. For any temperature $T > 0$, define clipped within-class weights
+\begin{equation}
+    u_i(T) = \frac{\exp(-f_{0,i}^{(y)} / T)}{\frac{1}{n_y}\sum_{j\in\mathcal{D}_y}\exp(-f_{0,j}^{(y)} / T)},
+    \qquad
+    \tilde{w}_i(T) = \frac{\min(u_i(T),\, c_{\max})}{\frac{1}{n_y}\sum_{j\in\mathcal{D}_y}\min(u_j(T),\, c_{\max})},
+    \label{eq:per_class_weights}
+\end{equation}
+followed by exact uniform class-mass scaling $w_i = \tilde{w}_i(T_y)\frac{N}{K n_y}$. Here $c_{\max}=20.0$ is a \emph{pre-renormalization within-class clipping threshold}; unlike vanilla POTER's global clip applied after class balancing, this ordering guarantees exact $1/K$ class mass while allowing final global weights $w_i$ to exceed $c_{\max}$ on minority classes or sharp targets (e.g., $\max_i \tilde{w}_i = 20.07$ on Hard $\tau=0.35$ and $20.05$ within-class on NICO++95 $\tau=0.4306$). Within this single parameterization, we compare two calibration granularities solved via Brent's method~\cite{brent1973} (\texttt{brentq} over $[10^{-3}, 10^2]$, tol $10^{-6}$):
+\begin{itemize}
+    \item \textbf{Global Auto-ESS (shared $T$):} Solves one scalar temperature $T^* > 0$ so overall normalized sampling ESS equals $\tau_{\text{glob}} \in (0, 1)$, i.e., $\big(\sum_i w_i(T^*)\big)^2 / \big(N \sum_i w_i(T^*)^2\big) = \tau_{\text{glob}}$.
+    \item \textbf{Per-Class Auto-ESS (per-class $T_y$):} Solves an independent $T_y^* > 0$ per class so every class satisfies $\hat{\tau}_y(T_y^*) = \big(\sum_{i\in\mathcal{D}_y}\tilde{w}_i\big)^2 / \big(n_y \sum_{i\in\mathcal{D}_y}\tilde{w}_i^2\big) = \tau$, locking identical within-class $D_{\chi^2}(\bar{w}_y\,\|\,u_y) = \tau^{-1} - 1$.
+\end{itemize}
+Under uniform $1/K$ class mass with conditional $\mathrm{ESS}_y$, overall sampling ESS obeys the exact harmonic identity
+\begin{equation}
+    \mathrm{ESS}_{\text{global}}
+    \;=\; \frac{K^2}{\sum_{y=1}^{K} \mathrm{ESS}_y^{-1}}
+    \;\overset{\hat{\tau}_y=\tau}{=}\; \frac{\tau K^2}{\sum_{y=1}^{K} n_y^{-1}}
+    \;\le\; \tau N,
+    \label{eq:global_harmonic_ess}
+\end{equation}
+with equality iff $n_y = N/K$. Equation~\eqref{eq:global_harmonic_ess} yields two critical consequences for RQ3: (i)~under class imbalance, matching nominal $\tau$ does \emph{not} match realized global ESS (e.g., on $3.87\times$-imbalanced NICO++95, $\tau=0.4306$ gives realized $\mathrm{ESS}_{\text{global}} = 36.39\%$ for Per-Class vs.\ $43.06\%$ for Global), so fair evaluation requires a \emph{matched-realized-ESS} Global control; and (ii)~equalizing relative $\hat{\tau}_y = \tau$ leaves minority classes with smaller \emph{absolute} ESS ($\mathrm{ESS}_{\min} = \tau n_{\min}$). Unclipped $\hat{\tau}_y(T)$ is strictly increasing for non-constant potentials~\cite{delmoral2012}; with clipping plus post-clip renormalization, monotonicity is verified empirically ($0/500$ violations across randomized stress tests and across all evaluated classes), backed by deterministic boundary fallback and achieved-$\tau$ logging. On CPU, the 4-class root solve takes $5.9$\,ms ($\approx 1.5$\,ms/class), separate from frozen ResNet-50 extraction ($47.1$\,s for $8{,}040$ RoadVehicles images on RTX~4050) and Sinkhorn OT ($279\text{--}661$\,ms).
+
+\paragraph{Empirical Budget Heuristic ($m_{\text{eff}}$) and Caveats.}
+Table~\ref{tab:stage1_diagnosis} places strong operating points near $\mathrm{ESS}_y/M \approx 54\text{--}67$ ($66.8$ Waterbirds; $53.8$ Hard), motivating the empirical rule $\tau_{\text{pred}} = \min(0.50,\, 60 M/\min_y n_y)$ (retrospectively giving $0.108$ vs.\ $0.12$ on Waterbirds and $0.48$ vs.\ $0.43$ on Hard). Freezing this rule before held-out runs, we evaluated it \emph{prospectively without additional $\tau$ tuning} on NICO++95 ($M=6, \min_y n_y=836 \Rightarrow \tau_{\text{pred}}=0.4306$). Three explicit caveats bound this heuristic: (i)~it requires knowing $M$; (ii)~when $\min_y n_y < 120M$, the $0.50$ cap activates ($\mathrm{ESS}_y/M < 60$); and (iii)~as $\min_y n_y \to \infty$, uncapped $\tau_{\text{pred}}\to 0$ holds smallest-class ESS fixed at $60M$, so large-$N$ and multi-benchmark transfer remain open.
+
+\subsection{Stage~2: Shift-Invariant FP64 Exact Mini-Batch $\chi^2$-DRO}
+\label{sec:module2}
+
+Stage~2 replaces uniform mini-batch cross-entropy with exact $\chi^2$-DRO~\cite{fastdro} of radius $\rho > 0$ (half-scaled Pearson ball):
+\begin{equation}
+    \mathcal{L}_{\chi^2}(\theta;\,\rho)
+    \;=\; \sup_{\substack{p \in \Delta_B \\ \frac{1}{2} D_{\chi^2}(p \,\|\, u_B) \le \rho}} \sum_{i=1}^{B} p_i\,\ell_i(\theta)
+    \;=\; \min_{\eta \in \mathbb{R}} \left\{ \eta + c_\rho \sqrt{\frac{1}{B} \sum_{i=1}^{B} \big[\ell_i(\theta) - \eta\big]_+^2} \right\},
+    \label{eq:fastdro}
+\end{equation}
+where $u_B=(1/B,\dots,1/B)$, $c_\rho = \sqrt{1 + 2\rho}$, and $[z]_+ = \max(z, 0)$. Sorting detached losses $\ell_{(1)} \ge \dots \ge \ell_{(B)}$ ($\ell_{(B+1)}=-\infty$) and zeroing the 1D dual derivative on each interval $[\ell_{(k+1)}, \ell_{(k)}]$ with $c_\rho^2 (k/B) > 1$ yields
+\begin{equation}
+    \eta_k = \mu_k - \sqrt{\frac{\sigma_k^2}{c_\rho^2 (k/B) - 1}},
+    \qquad
+    \mu_k = \frac{1}{k}\sum_{i=1}^{k}\ell_{(i)},
+    \qquad
+    \sigma_k^2 = \frac{1}{k}\sum_{i=1}^{k}\ell_{(i)}^2 - \mu_k^2.
+    \label{eq:exact_eta}
+\end{equation}
+We shift losses by $\ell_{(1)}$ and solve Eqs.~\eqref{eq:fastdro}--\eqref{eq:exact_eta} in \texttt{float64} (preventing \texttt{float32} variance cancellation on near-constant losses), fall back cleanly to ERM on $\rho=0$, $B=1$, constant losses, or non-finite inputs (letting FP16 \texttt{GradScaler} skip overflow steps safely), and average uniformly over $m_{\max}$ tied maxima whenever $B/m_{\max}-1 \le 2\rho$. Verified against an independent CPU convex primal solver across 15 edge cases (including \texttt{NaN}/\texttt{Inf} and finite-difference gradient error $2.4\times 10^{-10}$), objective error is $<10^{-6}$ with exact unit gradient sums. Differentiating at detached $\eta^*$ yields adversarial gradient weights
+\begin{equation}
+    q_i^* = \frac{c_\rho}{\sqrt{B}}\cdot \frac{[\ell_i - \eta^*]_+}{\sqrt{\sum_{j=1}^{B}[\ell_j - \eta^*]_+^2}},
+    \qquad \sum_{i=1}^{B} q_i^* = 1,
+    \qquad \frac{\mathrm{ESS}_{\text{batch}}(q^*)}{B} \ge \frac{1}{1 + 2\rho}.
+    \label{eq:fastdro_ess}
+\end{equation}
+Fixing $\rho=0.50$ guarantees \emph{batch-position} $\mathrm{ESS}_{\text{batch}}(q^*)/B \ge 50.0\%$ over sampled mini-batch slots (under replacement sampling, unique-example ESS inside a batch can be strictly smaller when heavily weighted samples repeat), adding $<1\%$ online solver epoch overhead on Kaggle Tesla~T4 ($18.8\text{--}19.2$\,s/ep on Hard, $31.3\text{--}32.8$\,s/ep on Moderate, $38.2\text{--}38.4$\,s/ep on NICO++95; $3.15$\,ms/batch GPU fwd+bwd on RTX~4050). Earlier Waterbirds runs and Hard pre-patch runs (Fast-DRO Only and Dual-$\chi^2$ $\tau=0.43$ seeds~2--3) used an unshifted \texttt{float32} kernel before the \texttt{float64} patch was ported across all workers; preflight checks across 1,200 CE batches showed $<5\times 10^{-7}$ drift, and re-running Hard seed~1 with the patched \texttt{float64} kernel reproduced the exact checkpoint epoch ($282$) and Test WGA ($81.11\%$).
+
+\begin{algorithm}[tbp]
+\caption{Calibrated OT Reweighting + Exact Mini-Batch Fast-DRO}
+\label{alg:dual_chi2}
+\scriptsize
+\begin{algorithmic}[1]
+\Require $\mathcal{D}_{\text{tr}}$, $\mathcal{D}_{\text{ref}}$, frozen $\phi_0$, target $\tau \in (0,1)$, mode $\in\{\text{Global}, \text{Per-Class}\}$, $\rho=0.50$, $c_{\max}=20$, epochs $E$, batch size $B$.
+\State Extract $\phi_0(\mathcal{D}_{\text{tr}}), \phi_0(\mathcal{D}_{\text{ref}})$ and solve per-class Sinkhorn OT for standardized potentials $\tilde{f}_i$.
+\State \textbf{Stage~1 (Auto-ESS Calibration, $<6$\,ms CPU):} Shift $f_{0,i}^{(y)} \leftarrow \tilde{f}_i - \min_{j\in\mathcal{D}_y}\tilde{f}_j$; solve shared $T^*$ (Global) or per-class $T_y^*$ (Per-Class) via \texttt{brentq} (Eq.~\eqref{eq:per_class_weights}, with achieved-$\tau$ logging); set $w_i \leftarrow \tilde{w}_i \frac{N}{K n_y}$.
+\State Initialize ResNet-50 $h_\theta$ and $\mathcal{S} \leftarrow \texttt{WeightedRandomSampler}(w)$.
+\For{$t = 1, \dots, E$} \Comment{\textbf{Stage~2: Exact FP64 Fast-DRO ($<1\%$ added epoch overhead)}}
+    \For{mini-batch $\{(x_i, y_i)\}_{i=1}^{B} \sim \mathcal{S}$}
+        \State Compute FP32 $\ell_i = \ell_{\text{CE}}(h_\theta(x_i), y_i)$; solve exact $\eta^*$ in shifted FP64 (Eq.~\eqref{eq:exact_eta}); update $\theta$ on $\nabla_\theta \mathcal{L}_{\chi^2}(\theta;\rho)$ (Eq.~\eqref{eq:fastdro}).
+    \EndFor
+    \State Save \texttt{best\_validation.pt} by validation WGA.
+\EndFor
+\State \Return $h_{\theta^*}$ at highest validation WGA.
+\end{algorithmic}
+\end{algorithm}

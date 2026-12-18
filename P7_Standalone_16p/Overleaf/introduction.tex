@@ -1,0 +1,34 @@
+\begin{abstract}
+Beating a reversed ranking does not establish that a sampler gives its highest probabilities to the right images. We measure the benefit of an optimal transport ranking by shuffling its final probabilities within each class and context and retraining. For independent draws with replacement, these permutations are exactly the fixed assignments preserving expected group coverage at every draw count. We give sharp bounds on the gain over shuffling given only the original and reversed scores. At the same relative effective sample size, the original ranking beats reversal by 10.77 points of worst-group accuracy on NICO++ and 12.40 on Spawrious. Yet its gain over shuffling is $-2.20$ points on NICO++ (95\% paired interval $[-8.39,3.99]$) and $5.40$ on Spawrious $[2.05,8.75]$. The gain on Waterbirds is 10.65 points $[7.57,13.72]$. Four more shuffles per seed leave the NICO++ estimate nearly unchanged. Reversal can be costly even when the benefit of following the ranking remains uncertain.
+
+\keywords{Group robustness \and Optimal transport \and Resampling}
+\end{abstract}
+
+\section{Introduction}
+Suppose a classifier gains twelve points of worst-group accuracy (WGA) when an image sampler switches from a reversed ranking to the original order. Should we keep the ranking? A practitioner who already knows how often to sample each group needs to know whether the ranking picks the right images \emph{within} that group.
+
+We study a class-balanced variant of POTER~\cite{poter}, which uses optimal transport (OT) to score training images against a reference set. We hold the sampling probabilities fixed as a list in each class and context. Reversing the order gives the largest probability to an image that received the smallest. A random permutation supplies a third reference, breaking the link to the scores while preserving the pattern of repetition.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/contrasts.pdf}
+\caption{Test worst-group accuracy differences in percentage points. Each row uses \rn{}, cross-entropy and one fixed shuffle per seed at 43\% of the class-balanced effective sample size ceiling. The left estimate is the sum of the other two. Bars show paired 95\% intervals over five seeds.}
+\label{fig:contrasts}
+\end{figure}
+
+On NICO++, the shuffled assignment scores 49.80\%, above both the original (47.60\%) and reversed (36.83\%) means. On Spawrious, the shuffle scores 66.60\%, between the original (72.00\%) and reversed (59.60\%) means. Similar gaps between the two endpoints thus lead to different evidence for retaining the ranking (Fig.~\ref{fig:contrasts}). We match relative concentration across these experiments. The images, group structure and probability lists still differ.
+
+Why shuffle instead of giving every record in a group equal probability? In one eight-record NICO++ group, equalization would raise expected coverage from 4.91 to 7.57 records per epoch. We prove that within-group permutations exactly characterize the assignments that preserve the full expected coverage curves (Proposition~1). We then bound the gain over random assignment given only the original and reversed scores (Proposition~2). We measure this gain across three datasets and assess its sensitivity to the shuffle. We also ask whether a robust training loss can give more weight to high-ranked images that reversal makes rare.
+
+\section{Related Work}
+\paragraph{What changes when a ranking is tested?}
+Random and reversed rankings are established controls. Curriculum experiments vary when examples become available~\cite{hacohen}. Data Shapley and OpenDataVal evaluate rankings by removing examples and comparing against random removal~\cite{shapley,opendataval}. Such a comparison fixes the number retained and tests which records to keep. We keep the training set fixed and test which records should recur more often. A single assignment governs every epoch.
+
+\paragraph{Separating scores from their allocation.}
+LAVA uses optimal transport for data valuation~\cite{lava}. POTER~\cite{poter} uses class-conditional transport potentials and a reference built with limited validation group labels. It reports within-group weight variation and compares transport with a nearest-neighbor score. Replacing the scoring rule can change both the probability values and their recipients. Our nearest-neighbor check uses distances to reassign the existing OT probabilities.
+
+\paragraph{Balancing groups and weighting losses.}
+Group DRO emphasizes groups with high loss~\cite{waterbirds}. Alternatives use model errors~\cite{jtt}, group balancing~\cite{idrissi2022} or final-layer retraining~\cite{dfr}. Evaluation choices matter under shift~\cite{subpopbench}. We fix both group mass and the list of probabilities within each group. This requires training group labels. Since resampling and loss weighting have different dynamics~\cite{resampling}, we also examine a robust minibatch objective~\cite{fastdro}.
+
+\paragraph{What must a control preserve?}
+Pruning changes eligibility~\cite{sorscher}, and adaptive importance sampling can vary probabilities to reduce gradient variance~\cite{katha}. Conditional permutation importance~\cite{strobl} restricts permutations to preserve structure while perturbing predictors of a fitted model. Here we reassign probabilities before training and evaluate the resulting models. Matching effective sample size (ESS)~\cite{kish1965,martino2017,elvira} fixes a second moment. Matching expected coverage at successive draw counts constrains higher moments as well.

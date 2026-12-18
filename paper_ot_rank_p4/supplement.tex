@@ -1,0 +1,97 @@
+% !TeX program = pdflatex
+\input{layout}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thesection}{S\arabic{section}}
+\begin{document}
+\title{\papername\\[5pt]\large Supplementary Material}
+\titlerunning{Who Gets the Weight? \enspace Supplementary Material}
+\authorinfo
+\maketitle
+\section{Study sequence}
+We use A for the original assignment, B for a fixed within-group shuffle and F for reverse order. For each fitted classifier $W$ is the minimum test accuracy over class--context groups. We report $R=W_B-W_F$, $G=W_A-W_B$ and $D=R-G$ in percentage points. We list the experiments in order in Table~\ref{tab:ledger}. No result is pooled across rows.
+
+\begin{table}[h]
+\centering\small
+\caption{Training executions. Each row uses the same five seed identifiers. Rows 3 and 5--7 provide the 90 fits summarized in the main comparison table.}
+\label{tab:ledger}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}cllrr@{}}
+\toprule
+ & Allocation & Assignment and classifier & Losses & Fits\\
+\midrule
+1 & Spawrious and NICO++ & Five OT orders, ResNet & 2 & 100\\
+2 & NICO++ filtered & Three 5-NN orders, ResNet & 2 & 30\\
+3 & Waterbirds .43 & Three OT orders, ResNet & 2 & 30\\
+4 & NICO++ filtered & Archived OT B and F, ResNet & 2 & 20\\
+5 & NICO++ filtered & Recomputed OT, ResNet & 2 & 30\\
+6 & NICO++ filtered & Recomputed OT, ConvNeXt & 1 & 15\\
+7 & Waterbirds .70 & Contracted OT, ResNet & 1 & 15\\
+\midrule
+ & Total & Including ten repeated controls & & 240\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Row 1 includes 40 initial A and B runs. Row 2 applies 5-NN to the archived weight lists on the filtered split with revised random streams. Its ten B controls and their repeats in row 4 give identical selected and final predictions. We count executions and retain the pairing throughout.
+
+We specified Waterbirds CE $R$ before fitting at .43. Earlier findings motivated the ordered NICO++ CE tests of $R$ and $D$ fixed before rows 5--7. We examined the locked NICO++ results before the final Waterbirds merge, earlier than planned. All NICO++ estimates remained unchanged.
+
+For five paired differences the interval is $\bar d\pm t_{.975,4}s_d/\sqrt{5}$ with sample standard deviation $s_d$. This relies on approximate normality. Under independent fair signs, five positive signs give a two-sided sign-test probability of $2/2^5=0.0625$.
+
+\clearpage
+\section{Data, assignments and optimization}
+\paragraph{NICO++ allocation.}
+We started with 9,717 training photographs in the six-class NICO++95 allocation. We kept all conflicting training cells and subsampled each aligned cell by deterministic path hash. Table~\ref{tab:counts} gives every cell count. The 360-record reference pool supplies 300 conflicting examples. The six aligned class--context pairs are the diagonal in the table. Group indices are zero-based in row-major order.
+
+\begin{table}[h]
+\centering\small
+\caption{NICO++ B2 training records. Bold entries are aligned.}
+\label{tab:counts}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Class & Rock & Grass & Dim & Outdoor & Water & Autumn & Total\\
+\midrule
+Mammals & \textbf{2338} & 16 & 8 & 11 & 13 & 14 & 2400\\
+Birds &32&\textbf{1122}&8&11&13&14&1200\\
+Plants &32&16&\textbf{114}&11&13&14&200\\
+Airways &32&16&8&\textbf{317}&13&14&400\\
+Waterways &32&16&8&11&\textbf{319}&14&400\\
+Landways &32&16&8&11&13&\textbf{720}&800\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Exact overlaps.}
+The original 7,920 paths correspond to 7,861 distinct images by both encoded-file hashes and decoded RGB hashes including dimensions. Twelve distinct images occur across splits. Eight test entries, two selection entries and two unused reference entries match training. We remove the test and selection matches for rows 2 and 4--6. There are no remaining exact matches across the active training, conflicting reference, selection and test sets. Training retains 43 repeated entries beyond the distinct photographs. The primary evaluation retains the four excess test entries to preserve the specified benchmark rows. The unique sensitivity set removes them. These checks cannot rule out near duplicates.
+
+\paragraph{Waterbirds allocation.}
+We index groups by bird type and background. For landbirds on land, landbirds on water, waterbirds on land and waterbirds on water, training sizes are $(3498,184,56,1057)$, selection sizes $(467,416,83,133)$ and test sizes $(2255,2255,642,642)$. Sort each conflicting validation group by ascending SHA-256 of the UTF-8 string formed by concatenating \texttt{P2-WB-v1|} and its filename. Take the first 50 of each for the reference. The remaining records select checkpoints. The sampler gives group masses $(.42395,.07605,.06127,.43873)$ at both concentrations.
+
+\paragraph{Supervision and comparison.}
+The training class and context are known for every permutation. The shuffle is sampled once per seed and group. For both A and F the training weights are fixed before the first update. We use the same reference images, assignments and test order wherever protocols are paired. We do not select a reference or concentration by searching the test scores.
+
+\clearpage
+\section{Numerical and training checks}
+\paragraph{Feature computation.}
+We resize RGB images to $256\times256$, take a central $224\times224$ crop, apply ImageNet channel normalization and extract the pooled features before the final fully connected layer of a frozen ImageNet-1K V1 ResNet-50. Squared distances use the feature vectors without unit-length normalization. For the revised NICO++ sampler we use the CPU float32 re-extraction and double-precision cost and scaling calculations.
+
+\paragraph{Sinkhorn updates.}
+For each class let $a$ and $b$ be the two uniform marginals. Starting from zero log scalings, alternate
+\begin{align}
+ L_i &\leftarrow \log a_i-\log\sum_j\exp(H_j-C_{ij}/\epsilon),\\
+ H_j &\leftarrow \log b_j-\log\sum_i\exp(L_i-C_{ij}/\epsilon).
+\end{align}
+Evaluate the sums with log-sum-exp. The source potential is $\epsilon L_i$ up to an additive constant. With $\Gamma_{ij}=\exp(L_i+H_j-C_{ij}/\epsilon)$, check the $\ell_1$ norm of both marginal residuals. The six NICO++ classes take 240, 270, 130, 230, 150 and 190 iterations, respectively. The maximum source residual is $9.14\times10^{-11}$ and the maximum target residual is below $2.0\times10^{-15}$. Waterbirds reaches the $10^{-10}$ tolerance after 80 and 90 iterations. The calibrated temperatures are 1.58641 and 1.45064 for NICO++ and Waterbirds at .43. The .70 probabilities derive directly from the .43 vector by contraction.
+
+\paragraph{Training streams.}
+Both classifiers use ImageNet-1K V1 initialization, a new classification layer and full fine-tuning. Random resized crops use scale $[0.7,1]$ and aspect ratio $[3/4,4/3]$, followed by a horizontal flip with probability 0.5. We retain the short final batch. ConvNeXt-Tiny uses AdamW with constant learning rate $2\times10^{-5}$ and weight decay 0.05. We weight each microbatch of at most 64 by its fraction of the effective batch. The sampler and loader use separate random streams reset each epoch. The archived protocol records their seed schedules. We verify identical sampled index sequences across the three NICO++ training recipes within each assignment and seed.
+
+\paragraph{Checkpoints and mixed precision.}
+The joint analysis verifies 6,000 validation records and all 60 checkpoint choices for the latest four archives. The 45 NICO++ fits have 43 attempted steps per epoch and the 15 Waterbirds fits have 38. Automatic mixed precision skipped 58 of 250,500 attempted updates, comprising 10 for ResNet CE, 18 for ResNet \dro{} and 30 for ConvNeXt CE on NICO++. The earlier Waterbirds experiment had one skip in a \dro{} F fit. All fits remain in the analysis. We omit skipped updates from the coefficient statistic.
+
+\clearpage
+\input{checks}
+\clearpage
+\input{history}
+\end{document}

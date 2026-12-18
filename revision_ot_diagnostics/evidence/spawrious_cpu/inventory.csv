@@ -1,0 +1,17 @@
+group,breed,scene,conflict,available,test,validation_audit,checkpoint,ot_reference,train
+0,bulldog,dirt,False,3168,100,50,10,0,55
+1,bulldog,jungle,False,3168,100,50,10,0,55
+2,bulldog,snow,True,3168,100,50,10,30,8
+3,bulldog,beach,True,3168,100,50,10,30,7
+4,dachshund,dirt,False,3168,100,50,10,0,165
+5,dachshund,jungle,False,3168,100,50,10,0,165
+6,dachshund,snow,True,3168,100,50,10,30,23
+7,dachshund,beach,True,3168,100,50,10,30,22
+8,labrador,dirt,True,3168,100,50,10,30,30
+9,labrador,jungle,True,3168,100,50,10,30,30
+10,labrador,snow,False,3168,100,50,10,0,220
+11,labrador,beach,False,3168,100,50,10,0,220
+12,corgi,dirt,True,3168,100,50,10,30,60
+13,corgi,jungle,True,3168,100,50,10,30,60
+14,corgi,snow,False,3168,100,50,10,0,440
+15,corgi,beach,False,3168,100,50,10,0,440

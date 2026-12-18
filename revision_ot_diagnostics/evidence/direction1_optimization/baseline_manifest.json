@@ -1,0 +1,41 @@
+{
+  "git_commit": "2690e68d58f7ddf758e7c6a93debfb101db9b3a8",
+  "python": "3.10.22",
+  "base_hashes": {
+    "paper_ot_diagnostics/main.tex": "eacf7f7273245d29a354ef211c025408a8b51a39eafda067aadcd6d815c7aa8f",
+    "paper_ot_diagnostics/main.pdf": "21bde48ac2c4d98b9dade1bf3edb8a1268918ff8528b24fa9ab4a46e9ebd4d91",
+    "paper_ot_diagnostics/extended.pdf": "4062bc6d44500142619d6019529b381a82d5c9df464969300f37b3c9fbaa4c1f",
+    "paper_ot_diagnostics_coreb_overleaf.zip": "2c64a5c6732dd3fbbe1998f88b5f261b942b8a3c847e80a339c421f470feea0e",
+    "revision_ot_diagnostics/anonymous_artifact_package.zip": "4398d7f68c8785e2f7374885441b0aabc383c07b41a93406026da5c9416ae4a8",
+    "revision_ot_diagnostics/evidence/unified_run_ledger.csv": "a4b39db5077450659bdc9463c3f6d01de694f761e40bb0b24b10ebb68317ae26",
+    "revision_ot_diagnostics/evidence/unified_claim_audit.json": "fe03f7672dda16bbb7aee4833658eb365fa776ce14373f0d2ba575498b123e6c",
+    "revision_ot_diagnostics/evidence/p1_manifest_lock.json": "23f306f7368c01789d4adcbf4bba668bf1dfea47005db242d2b94164e9640353"
+  },
+  "ledger_rows": 252,
+  "ledger_scope": {
+    "test_evaluated": 243,
+    "validation_only": 9
+  },
+  "unchanged_during_audit": true,
+  "scores": {
+    "data/roadvehicles/data/final_dataset/composite_manifest.parquet": "3123e1b5d38be7e1a54a3b4985a0b7086905cb570492417d2f7efed083331c7d",
+    "revision_ot_diagnostics/extracted/nico_b2_e2/b2_manifest.csv": "45cf4b65d45e7b2d02c8b0102f9c0d3704d89ee6d9101c843ee8058766efb4eb",
+    "revision_ot_diagnostics/extracted/nico_b2_e1/b2_ot_scores.npz": "0d1f11d8ae230ae16ea6b4715e1b5f811855a0918b4c39b5fcd09a395e03e80f",
+    "revision_ot_diagnostics/p1_runs/block_c_bundle/runs/block_c_8x_truck_rare/C1_global_nom_dro_s1/sampling_probabilities.csv": "e77e1cf32f80e5795eab2c250a8c90d0af2e8b1cd06bbbcf1910e1cda10dedfa",
+    "revision_ot_diagnostics/p1_runs/block_c_bundle/runs/block_c_8x_truck_rare/C1_global_nom_dro_s1/config.json": "a5876f5ac95307640af75cb72ec1f487c45db656e244729cf966b38c58b63803"
+  },
+  "truck_score_recovery_tv": {
+    "matched": {
+      "tv_dist": 2.6377801649207257e-13,
+      "max_abs_diff": 3.477079735247912e-14
+    },
+    "perclass": {
+      "tv_dist": 3.730841277124644e-13,
+      "max_abs_diff": 6.010643371912039e-14
+    },
+    "fixed_T1": {
+      "tv_dist": 4.5863046047503355e-07,
+      "max_abs_diff": 3.841387676700725e-08
+    }
+  }
+}

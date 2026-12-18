@@ -1,0 +1,22 @@
+{
+  "bundle": "2985de3ad26318558f75c08ea31e141454a90634a4e795b9e8fb7fe9a809f77e",
+  "notebooks": {
+    "NICO_P3x4_Part1_2xT4.ipynb": {
+      "bytes": 198538,
+      "sha256": "15b06db778446b38f98a79a89a40ecab47f343a5371792d462cd191c1a6c1991"
+    },
+    "NICO_P3x4_Part2_2xT4.ipynb": {
+      "bytes": 198543,
+      "sha256": "d85015d5c35e53fb197790cc69e66a179ef322d123da363ec4bb905bf247154f"
+    },
+    "NICO_P3x4_Part3_2xT4.ipynb": {
+      "bytes": 198538,
+      "sha256": "2ac4805e92462a1e5edea5855ac0bcd2336ec232a6fd26b41919537fccfad711"
+    },
+    "NICO_P3x4_Part4_2xT4.ipynb": {
+      "bytes": 198543,
+      "sha256": "b5b7ed714447c74970ed52adac6804dec5f3f950e78c1df62aacc700f9dd0ef9"
+    }
+  },
+  "lock": "run_lock.json is created on each host after runtime checks"
+}

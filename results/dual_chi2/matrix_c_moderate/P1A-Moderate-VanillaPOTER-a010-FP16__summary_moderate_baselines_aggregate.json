@@ -1,0 +1,14 @@
+{
+  "regime": "matrix_c_moderate_fp16_baselines",
+  "metadata_sha256": "e66cccdd0a0e3e94f227ace9368bbd9ba231de1acc6e3bd4d02b8774ec8cc9ef",
+  "methods": {
+    "poter_f0p10": {
+      "n_seeds": 3,
+      "val_wga_mean": 72.2222,
+      "test_avg_mean": 87.581,
+      "test_avg_sd": 0.1116,
+      "test_wga_mean": 73.7037,
+      "test_wga_sd": 2.566
+    }
+  }
+}

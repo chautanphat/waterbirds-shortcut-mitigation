@@ -1,0 +1,48 @@
+{
+  "block": "block_c_8x_truck_rare",
+  "cache_sha256": "cdae7c9a798d7b7f6445d5baf4d78980c146af0da538280f38a5d2f3f10635de",
+  "checkpoint": [
+    "val_wga_desc",
+    "val_avg_desc",
+    "epoch_asc"
+  ],
+  "class_mass": [
+    0.25,
+    0.25,
+    0.25,
+    0.25
+  ],
+  "clip": 20,
+  "epochs": 300,
+  "rho": 0.5,
+  "sampler_sha256": "0ef34dba8ae8eaf666d25ee66e9bca9ef96dbe193761b4761a1e4e3f3a61dd67",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "selection": [
+    "mean_val_wga_desc",
+    "mean_val_avg_desc",
+    "temperature_asc"
+  ],
+  "split": {
+    "class_counts": {
+      "0": 500,
+      "1": 375,
+      "2": 125,
+      "3": 1000
+    },
+    "disjoint": true,
+    "feature_metadata_sha256": "c3ef3c01e80623016d2c441774e563b9d072c2f08d0dfd0268feb53a99ee9856",
+    "n_train": 2000,
+    "subsample_seed": 202708,
+    "worker_metadata_sha256": "f7ca4dd7bd5efe1f3ef33402ce4804f65ba77fb49d11aa3c3a166fbd812ddef7"
+  },
+  "temperatures": [
+    1,
+    2,
+    4
+  ],
+  "worker_sha256": "036eeca6532cb15d936d1e70292239916d10cf977d9ed341669032fc503e33b8"
+}

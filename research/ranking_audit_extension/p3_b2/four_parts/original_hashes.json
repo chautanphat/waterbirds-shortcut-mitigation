@@ -1,0 +1,12 @@
+{
+  "historical.py": "8f6c6909dabbe87949a8940508e1d411241486fd1138c908db22f14fb65c04dd",
+  "worker.py": "d49bed58f8c60311fc20fbeaa57159c90e32371668996e8217ebe4404c99f359",
+  "merge.py": "0b22e48355d265bee2b780af8eccee70c0c855a183051c403b7cb4cfdb7c821a",
+  "check_input.py": "149c93ac0e10af0c729a7fcfa582de595267070f912c275f1355bd106ab51068",
+  "kaggle_inputs.py": "97e6d5ed73a7ddae95bbf17ba652fea7de7d1c573a0e647a77ffd8952aea3b71",
+  "matrix.csv": "81f1e0a8f9382f338ea2c1e376d7fe2593dbff842daf7e6586f219d92fb17cbc",
+  "protocol.json": "c12f3660e857ba98940aab9adfbae628494da3ea8d50a094cea765384d3ff911",
+  "b2_manifest.csv": "45cf4b65d45e7b2d02c8b0102f9c0d3704d89ee6d9101c843ee8058766efb4eb",
+  "assignments.npz": "bcd230509e0c5b05f6d9558ae771644f749b05564b470fb8e8810f09229801b7",
+  "notebook_template": "d2416d13620dcbabf5aa5019191460f197d86afdd4a60a841756bdeb5a60ffc2"
+}

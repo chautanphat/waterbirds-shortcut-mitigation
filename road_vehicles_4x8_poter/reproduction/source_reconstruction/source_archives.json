@@ -1,0 +1,10 @@
+{
+  "foreground": {
+    "sha256": "1938b9a81c5e10386986ce95d4ccc2724264eaeccb1c86425b20ccc6fd08442d",
+    "size_bytes": 8192848404
+  },
+  "background": {
+    "sha256": "6b993fa062022e0ca7df26ca1eebcb6e0b5bc246824c646f35198358c1d4c8fc",
+    "size_bytes": 551268640
+  }
+}

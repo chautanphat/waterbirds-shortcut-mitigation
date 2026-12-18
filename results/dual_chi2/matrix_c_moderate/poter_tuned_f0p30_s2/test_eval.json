@@ -1,0 +1,109 @@
+{
+  "run_name": "poter_tuned_f0p30_s2",
+  "method": "poter",
+  "seed": 2,
+  "f_power": 0.3,
+  "auto_ess_tau": null,
+  "fast_dro_rho": null,
+  "epochs_completed": 300,
+  "best_epoch": 191,
+  "val_avg_percent": 90.1562,
+  "val_wga_percent": 80.0,
+  "val_worst_group": "g3 (car/bridge)",
+  "test_avg_percent": 91.1111,
+  "test_wga_percent": 81.1111,
+  "test_worst_group": "g2 (car/downtown)",
+  "last_epoch_test_avg_percent": 85.0,
+  "last_epoch_test_wga_percent": 61.1111,
+  "role_means_percent": {
+    "aligned": 91.0101,
+    "neutral": 89.8413,
+    "conflicting": 91.8254
+  },
+  "shortcut_gap_A_minus_C_pp": -0.8153,
+  "per_class_recall_percent": {
+    "car": 86.94,
+    "motorcycle": 96.25,
+    "truck": 89.03,
+    "bicycle": 92.22
+  },
+  "confusion_matrix": [
+    [
+      626,
+      24,
+      63,
+      7
+    ],
+    [
+      9,
+      693,
+      5,
+      13
+    ],
+    [
+      69,
+      8,
+      641,
+      2
+    ],
+    [
+      3,
+      51,
+      2,
+      664
+    ]
+  ],
+  "per_group_test_acc_percent": [
+    90.0,
+    92.2222,
+    81.1111,
+    91.1111,
+    84.4444,
+    85.5556,
+    88.8889,
+    82.2222,
+    96.6667,
+    98.8889,
+    96.6667,
+    94.4444,
+    98.8889,
+    94.4444,
+    95.5556,
+    94.4444,
+    86.6667,
+    86.6667,
+    85.5556,
+    92.2222,
+    88.8889,
+    85.5556,
+    94.4444,
+    92.2222,
+    92.2222,
+    93.3333,
+    91.1111,
+    91.1111,
+    92.2222,
+    95.5556,
+    88.8889,
+    93.3333
+  ],
+  "adv_probs_at_best_val": null,
+  "ot_summary": {
+    "mode": "fixed_alpha",
+    "f_power": 0.3,
+    "auto_ess_tau": null,
+    "clip_cap": 20.0,
+    "reg_scale": 0.03,
+    "mean_A": 0.826,
+    "mean_N": 0.959,
+    "mean_C": 1.936,
+    "ratio_C_over_A": 2.344,
+    "max_w": 19.04,
+    "ess": 3277.9,
+    "ess_pct": 45.53,
+    "auto_ess_details": null
+  },
+  "metadata_sha256": "e66cccdd0a0e3e94f227ace9368bbd9ba231de1acc6e3bd4d02b8774ec8cc9ef",
+  "runtime_minutes": 190.13,
+  "mean_epoch_seconds": 36.83
+}

@@ -1,0 +1,13 @@
+{
+  "regime": "matrix_c_moderate",
+  "metadata_sha256": "e66cccdd0a0e3e94f227ace9368bbd9ba231de1acc6e3bd4d02b8774ec8cc9ef",
+  "methods": {
+    "poter_tuned_f0p30": {
+      "n_seeds": 2,
+      "test_avg_mean": 91.3194,
+      "test_avg_sd": 0.2947,
+      "test_wga_mean": 81.6667,
+      "test_wga_sd": 0.7857
+    }
+  }
+}

@@ -1,0 +1,7 @@
+Method,Seed,Best Ep,Val WGA,Test Avg,Test WGA,[A],[C],Gap A-C,Worst,Min
+auto_ess_prospective,1,98,40.0,82.94,54.0,94.0,80.73,13.27,"g22 (airways/water, [C])",67.54
+auto_ess_prospective,2,78,40.0,81.28,48.0,92.33,79.07,13.27,"g23 (airways/autumn, [C])",65.41
+auto_ess_prospective,3,96,40.0,83.44,52.0,94.67,81.2,13.47,"g22 (airways/water, [C])",65.71
+dual_chi2_prospective,1,90,60.0,86.61,60.0,96.33,84.67,11.67,"g34 (landways/water, [C])",65.79
+dual_chi2_prospective,2,84,70.0,86.22,60.0,96.67,84.13,12.53,"g34 (landways/water, [C])",68.01
+dual_chi2_prospective,3,85,70.0,86.22,60.0,97.67,83.93,13.73,"g22 (airways/water, [C])",67.84

@@ -1,0 +1,11 @@
+Method,Seed,Best Ep,Val WGA,Test Avg,Test WGA,Car/Moto/Truck/Bike,[A]/[N]/[C],Worst,Min
+A4_tuned_poter_a0p30_dro_r0p50,1,298,81.67,90.83,82.22,88.2/94.6/89.2/91.4,92.4/88.1/91.0,g4 (car/construction_site),93.1
+A4_tuned_poter_a0p30_dro_r0p50,2,247,80.0,89.69,81.11,85.6/93.3/88.1/91.8,90.7/86.5/90.5,g2 (car/downtown),97.5
+A4_tuned_poter_a0p30_dro_r0p50,3,298,83.33,90.49,81.11,87.2/94.7/88.9/91.1,91.8/87.3/91.0,g26 (bicycle/downtown),97.1
+A6_global_ess_t0p43_dro_r0p50,1,296,80.0,90.38,80.0,85.4/95.0/89.9/91.2,91.8/87.5/90.7,g4 (car/construction_site),91.6
+A6_global_ess_t0p43_dro_r0p50,2,295,81.67,90.56,81.11,87.6/94.9/88.9/90.8,91.7/87.6/91.1,g26 (bicycle/downtown),91.3
+A6_global_ess_t0p43_dro_r0p50,3,298,83.33,90.49,81.11,87.2/94.7/88.9/91.1,91.7/87.3/91.1,g2 (car/downtown),91.8
+A8b_dual_chi2_t0p35_r0p50,1,283,81.67,90.38,78.89,86.0/96.1/88.9/90.6,91.8/87.3/90.8,g26 (bicycle/downtown),97.3
+A8b_dual_chi2_t0p35_r0p50,2,290,83.33,90.56,81.11,86.0/94.4/90.0/91.8,91.7/87.1/91.3,g7 (car/forest_path),91.7
+A8b_dual_chi2_t0p35_r0p50,3,295,83.33,90.59,81.11,86.8/95.1/89.0/91.4,91.7/87.6/91.2,g26 (bicycle/downtown),99.7
+CTRL_dual_chi2_t0p43_r0p50_fp64,1,282,81.67,90.38,81.11,86.8/94.9/88.8/91.1,91.9/87.9/90.4,g4 (car/construction_site),99.8

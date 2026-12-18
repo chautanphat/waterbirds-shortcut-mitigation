@@ -1,0 +1,93 @@
+\section{All class and context responses}
+\begingroup
+\renewcommand{\arraystretch}{.91}
+\setlength{\intextsep}{6pt}
+\begin{table}[!ht]
+\centering\scriptsize
+\caption{NICO++ ResNet CE, selected. Context means per class with all five shuffles, descriptive seed intervals and counts of positive gains.}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Class & A & B & F & $G$ (points) & Positive\\
+\midrule
+\readtable tables/classresults.tex 
+\bottomrule
+\end{tabular*}
+\end{table}
+\begin{table}[!ht]
+\centering\scriptsize
+\caption{Accuracy (\%) and gain (points) by group. Old, All and New use one, five and four shuffles respectively. B averages all five. Final uses all five at epoch 100.}
+\setlength{\tabcolsep}{1pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Group & $n$ & A & B & F & Old $G$ & All $G$ & New $G$ & Final $G$\\
+\midrule
+\readtable tables/groups6.tex 
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
+\endgroup
+\section{Where do the additional errors go?}
+\begin{table}[!ht]
+\centering\footnotesize\renewcommand{\arraystretch}{.83}
+\caption{Class-conditional predictions for selected NICO++ ResNet CE fits. Rows give true classes, columns give predictions. Divide each cell count by the total for the true class, including correct predictions. The first three blocks are percentages, the last is in points.}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+True class & Mamm. & Birds & Plants & Air. & Water. & Land.\\
+\midrule
+\readtable tables/cmats.tex 
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Each B row averages the five assignments within seed and then averages the five seeds. Unequal context sizes give an airways diagonal change of $-13.74$ versus $-13.73$ with equal weighting. With only the four new shuffles, true airways records are predicted as landways and waterways 5.91 and 5.34 points more often under A. For plants/dim the gain is $-16.90$ points with four new shuffles. Errors there move mainly to birds ($+6.80$) and waterways ($+6.50$).
+
+At epoch 100 the airways class gain remains $-12.92$ points with all five shuffles and $-12.81$ with the four new ones. The observed pattern motivated this analysis. We report descriptive changes without tests across classes or claims that the improvement of another class caused the airways loss.
+
+\clearpage
+\section{Record identity, exposure and uncertainty}
+\paragraph{Repeated photographs.}
+Archived decoded RGB hashes give 5,357 distinct photographs in 5,400 training records. The 42 photographs with multiple entries account for 85 records. Every repeated photograph belongs to one group. The records occur in mammals/rock (41), birds/grass (26), plants/dim (2) and landways/autumn (16). None is in airways. For a photograph $h$ sum all its record probabilities to obtain $P_h$. The expected number of different photographs after $N$ independent draws is $\sum_h[1-(1-P_h)^N]$.
+
+\begin{table}[!ht]
+\centering\small
+\caption{NICO++ training exposure per epoch. B averages summaries of 25 fixed assignments. The mass column concerns photographs with multiple entries.}
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Assignment & Mass (\%) & Distinct records & Distinct photos\\
+\midrule
+A & 1.170 & 2280.06 & 2270.68\\
+B & 1.024 & 2280.06 & 2273.81\\
+F & 1.039 & 2280.06 & 2273.09\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Which records receive more draws?}
+Use the cached frozen CPU features for the revised sampler. Define $x_i$ as the mean squared distance to the five closest conflicting references of the same class, using the original feature scale. In group $g$, the exposure-weighted mean $T_g(q)=\sum_{i\in g}q_i x_i/m_g$ has expectation $\bar x_g$ under uniform permutations, since every record has expected weight $m_g/n_g$. We average $100(T_g(A)/\bar x_g-1)$ equally over contexts. In class order from S13 these changes are $-12.22$, $-11.64$, $-10.64$, $-15.15$, $-8.86$ and $-12.45$\%. Airways/dim reaches $-31.58$\%. Proximity increases for classes with both positive and negative accuracy changes. Average squared distance to the group centroid also decreases in each class. Neither diagnostic identifies a visual shortcut or a causal role for reference selection.
+
+\paragraph{Joint resampling sensitivity.}
+We drew 10,000 replicates using NumPy PCG64 seed 6162026. Each replicate resampled five intact seed blocks and, independently, the 1,788 distinct test photos within groups, sharing the same image indices across all fits. We recomputed the minimum for each model before averaging B within seed. All five B assignments travel with a selected block. Percentile ranges for $R,G,D$ were $[5.06,19.37]$, $[-13.60,6.69]$ and $[2.69,27.99]$ points. The range for $A-F$ was $[-3.40,20.61]$. Five seed blocks limit stability. These exploratory ranges do not replace the primary paired intervals.
+
+\clearpage
+\section{Coverage, changing minima and historical rankings}
+\paragraph{What the expected coverage curve determines.}
+Suppose group size $n$ is known and $C(k)$ is its expected distinct-record count after $k$ independent global draws with replacement. For $x_i=1-p_i$, the first $n$ power sums satisfy $s_k=\sum_i x_i^k=n-C(k)$. Newton's identities with $e_0=1$ give
+\[
+ j e_j=\sum_{k=1}^j(-1)^{k-1}e_{j-k}s_k,\qquad j=1,\ldots,n.
+\]
+These are the elementary symmetric coefficients of the monic polynomial $\prod_i(x-x_i)$. Its roots, with multiplicities, recover the list of probabilities up to permutation. This observation concerns exact expected counts at every specified horizon. A single ESS or coverage number generally leaves many lists feasible.
+
+\paragraph{Following the earlier minimum.}
+If $b$ minimizes accuracy under the original B, then $G=(h_{A,b}-h_{B,b})-(h_{A,b}-W_A)$. On NICO++ the two terms average 2.87 and 5.08 points. On Waterbirds at .43 they average 12.15 and 1.50. Selecting an extreme group under B can induce regression toward the mean. The macro decomposition avoids this choice.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.96\linewidth]{figures/intermediate.pdf}
+\caption{Earlier CE and Fast-DRO fits with intermediate assignments. Thin lines connect runs sharing a seed. Heavy lines give means. Scales differ. NICO++ here predates removal of train--evaluation overlaps. These results document the origins of the audit.}
+\end{figure}
+
+\paragraph{Historical checks.}
+Pos minus Neg under CE gives \ci{9.60}{2.33}{16.87} points on Spawrious and \ci{10.00}{5.35}{14.65} on NICO++. A minus Pos is less clear (S10). For the archived filtered 5-NN study, CE gives $R=$\ci{11.63}{4.72}{18.55}, $G=$\ci{1.20}{-3.51}{5.91} and retrospectively $D=$\ci{10.43}{1.92}{18.95}. Under Fast-DRO, $R$ and $G$ are 7.93 and 7.65 points. The score assigns larger archived probabilities to smaller mean squared distances to five conflicting same-class references. It shares the frozen representation with OT.

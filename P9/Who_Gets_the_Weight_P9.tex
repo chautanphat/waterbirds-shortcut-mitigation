@@ -1,0 +1,478 @@
+% Single-file manuscript. Compile with pdfLaTeX. No external assets.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx,amsmath,amssymb,graphicx,booktabs,tikz}
+\usepackage[letterpaper,textwidth=440bp,textheight=663bp,top=65bp]{geometry}
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\itshape Who Gets the Weight?}
+\fancyhead[R]{\small Anonymous Author(s) \quad / \quad \thepage}
+\definecolor{c0}{rgb}{.075,.11,.16}
+\definecolor{c1}{rgb}{.02,.40,.41}
+\definecolor{c2}{rgb}{.18,.32,.49}
+\definecolor{c3}{rgb}{.68,.73,.78}
+\definecolor{c4}{rgb}{.70,.28,.13}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\emergencystretch=3em
+\raggedbottom
+\newcommand{\topic}[1]{\par\medskip{\large\color{c2}\bfseries #1\par}\nobreak}
+\newcommand{\subtopic}[1]{\par\smallskip{\normalsize\bfseries #1\par}\nobreak}
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+{\LARGE\bfseries Who Gets the Weight?\par}
+{\large\bfseries Testing Within-Group Rankings in Optimal Transport Reweighting\par}
+\smallskip Anonymous Author(s)\par
+{\small\itshape Discussion draft $\cdot$ Four of five Waterbirds follow-up seeds complete}
+\end{center}
+
+% Manuscript block 1
+{\small \textbf{Abstract.} A sampler can beat its reversed ranking by ten points while leaving the benefit of the original order over random assignment uncertain. We test which images should receive the largest probabilities once each class and context has a fixed list of weights. We randomly permute the final probabilities within each group, hold that assignment fixed and retrain. For independent draws with replacement, these permutations exactly characterize the assignments that preserve each group's full expected coverage curve. We give sharp bounds on what the original and reversed scores alone imply about ranking gain. Under cross-entropy, the original order beats reversal by 10.77 points of worst-group accuracy on NICO++ and 12.40 on Spawrious. Yet gains over shuffling are $-$2.20 points on NICO++ (95\% paired interval [$-$8.39, 3.99]) and 5.40 on Spawrious [2.05, 8.75]. On Waterbirds the gain is 10.65 points [7.57, 13.72] and averages 6.30 in a four-seed follow-up using released POTER settings. The shuffle reveals how much of an endpoint gap comes from the cost of reversal.\par}
+\topic{1 Introduction}
+Suppose a sampler gives two landbird photographs taken on water very different chances of appearing in training. Both photographs belong to the same minority group. A larger budget for that group says little about which photograph merits repeated exposure. How can we test that choice without changing how often the learner revisits examples?\par
+We study this question for optimal transport (OT) reweighting [9]. Let A keep the original assignment of probabilities to images and F reverse the order within each class and context. A third assignment B shuffles the same probabilities once within each group. Training fresh models under all three assignments lets us separate the cost of reversing a ranking from the benefit of following it.\par
+\par\noindent\begin{tikzpicture}[x=1bp,y=-1bp]
+\path[use as bounding box] (0,0) rectangle (440,102);
+\node[anchor=base,inner sep=0pt,font=\fontsize{10}{11}\selectfont\bfseries] at (193,12) {Endpoint gap   A $-$ F};
+\node[anchor=base,inner sep=0pt,font=\fontsize{10}{11}\selectfont\bfseries] at (349,12) {Ranking gain   A $-$ B};
+\fill[c3] (323,19) rectangle ++(0.8,67);
+\node[anchor=base west,inner sep=0pt,font=\fontsize{10}{11}\selectfont] at (5,34) {NICO++};
+\fill[c2] (94,27) rectangle ++(57.081,8);
+\node[anchor=base west,inner sep=0pt,font=\fontsize{9}{11}\selectfont] at (156.081,34) {10.77};
+\fill[c1] (280.211,30.3) rectangle ++(63.138,1.4);
+\fill[c1] (280.211,28) rectangle ++(0.9,6);
+\fill[c1] (343.349,28) rectangle ++(0.9,6);
+\fill[c1] (308.78,28) rectangle ++(6,6);
+\node[anchor=base east,inner sep=0pt,font=\fontsize{10}{11}\selectfont\bfseries] at (436,34) {$-$2.20};
+\node[anchor=base west,inner sep=0pt,font=\fontsize{10}{11}\selectfont] at (5,56) {Spawrious};
+\fill[c2] (94,49) rectangle ++(65.72,8);
+\node[anchor=base west,inner sep=0pt,font=\fontsize{9}{11}\selectfont] at (164.72,56) {12.40};
+\fill[c1] (333.455,52.3) rectangle ++(34.17,1.4);
+\fill[c1] (333.455,50) rectangle ++(0.9,6);
+\fill[c1] (367.625,50) rectangle ++(0.9,6);
+\fill[c1] (347.54,50) rectangle ++(6,6);
+\node[anchor=base east,inner sep=0pt,font=\fontsize{10}{11}\selectfont\bfseries] at (436,56) {+5.40};
+\node[anchor=base west,inner sep=0pt,font=\fontsize{10}{11}\selectfont] at (5,78) {Waterbirds};
+\fill[c2] (94,71) rectangle ++(109.71,8);
+\node[anchor=base west,inner sep=0pt,font=\fontsize{9}{11}\selectfont] at (208.71,78) {20.70};
+\fill[c1] (361.607,74.3) rectangle ++(31.365,1.4);
+\fill[c1] (361.607,72) rectangle ++(0.9,6);
+\fill[c1] (392.972,72) rectangle ++(0.9,6);
+\fill[c1] (374.315,72) rectangle ++(6,6);
+\node[anchor=base east,inner sep=0pt,font=\fontsize{10}{11}\selectfont\bfseries] at (436,78) {+10.65};
+\node[anchor=base,inner sep=0pt,font=\fontsize{8}{11}\selectfont] at (272,98) {-10};
+\node[anchor=base,inner sep=0pt,font=\fontsize{8}{11}\selectfont] at (323,98) {0};
+\node[anchor=base,inner sep=0pt,font=\fontsize{8}{11}\selectfont] at (374,98) {10};
+\node[anchor=base,inner sep=0pt,font=\fontsize{8}{11}\selectfont] at (94,98) {0};
+\node[anchor=base,inner sep=0pt,font=\fontsize{8}{11}\selectfont] at (147,98) {10};
+\node[anchor=base,inner sep=0pt,font=\fontsize{8}{11}\selectfont] at (200,98) {20};
+\fill[c3] (94,86) rectangle ++(110,0.5);
+\fill[c3] (270,86) rectangle ++(126,0.5);
+\end{tikzpicture}\par
+{\small \textbf{Fig. 1.} Similar endpoint advantages lead to different decisions. The left panel shows A minus F, reconstructed from rounded contrasts. The right panel shows A minus B with paired 95\% intervals. Each row uses ResNet-50, cross-entropy and five seeds at relative effective sample size 0.43. Units are percentage points of worst-group accuracy.\par}
+
+% Manuscript block 2
+\clearpage
+\subtopic{1.1 What the comparison identifies}
+On NICO++, the shuffled model achieves 49.80\% mean worst-group accuracy (WGA), above both the original (47.60\%) and reversed (36.83\%) means. On Spawrious, the shuffle scores 66.60\%, between the original (72.00\%) and reversed (59.60\%) means. Reversal looks costly in both experiments. The evidence for retaining the original order differs (Fig. 1).\par
+\textbf{The control matters.} Giving all images in a group equal probability would remove the ranking. It would also expose the learner to more distinct images. In an eight-record NICO++ group, the expected number seen per epoch would rise from 4.91 to 7.57. A fixed shuffle preserves the full pattern of repetition in distribution while changing which images recur.\par
+\subtopic{Contributions}
+\textbf{1. A control with an exact guarantee.} We characterize all fixed assignments that preserve expected group coverage at successive draw counts (Proposition 1). A two-draw calculation shows exactly what changes if one instead redraws the permutation at every step.\par
+\textbf{2. A test of the value of assigning weights to images.} We define ranking gain against a random assignment of the same weights. Sharp bounds show why two endpoint scores can leave even its sign unidentified (Proposition 2). A paired training protocol estimates the missing comparison.\par
+\textbf{3. Evidence that changes a practical decision.} We find a stable reversal cost on NICO++ across repeated shuffles while the ranking gain remains uncertain. On Spawrious and Waterbirds the gain is positive under cross-entropy. A separate Waterbirds audit tests whether that result persists without our concentration calibration.\par
+\topic{2 Related work}
+\textbf{Choosing records and scheduling exposure.} Curriculum learning varies when examples become available [5]. Data valuation and pruning compare which records to retain [4, 8, 21]. Adaptive importance sampling can reduce gradient variance [11]. Here every training record stays in the dataset. We change which records receive repeated draws under a fixed sampling law.\par
+\textbf{Scoring and assignment.} LAVA uses transport for data valuation [10]. POTER compares transport with nearest-neighbor scores [9]. Replacing a scoring function can change both the weight values and their recipients. Our intervention acts after all transformations of the scores. Conditional permutation importance [22] similarly constrains what can move, but perturbs predictors of an already fitted model. Our outcome comes from retraining.\par
+\textbf{Group robustness.} Group DRO [20], error-based retraining [15], group balancing [7] and final-layer adjustment [12] address subgroup failures. Evaluation matters under shift [23]. We fix group mass and examine both sampling and loss weighting [1, 14]. The audit requires group labels for training records even when the loss itself does not.\par
+
+% Manuscript block 3
+\clearpage
+\topic{3 Which assignments preserve exposure?}
+A training record i belongs to a group g defined by its class and context. Write n\textsubscript{g} for its group size and m\textsubscript{g} for the sum of its group's probabilities. An epoch consists of N independent draws with replacement from a fixed probability vector p over N records. A record may appear repeatedly. Two records can depict the same photograph.\par
+\subtopic{3.1 Three assignments of one list}
+\textbf{Original (A).} Use the final probabilities p after clipping and normalization. This choice retains any ties introduced by the weight transformation.\par
+\textbf{Shuffled (B).} Independently draw one uniform permutation per group. Reassign its probabilities to the records and hold the permutation fixed for the entire training run.\par
+\textbf{Reversed (F).} Sort records in each group by probability, breaking ties by record ID. Assign the sorted values in the opposite order. This gives the largest probability to a record that previously received the smallest.\par
+\par\noindent\begin{tikzpicture}[x=1bp,y=-1bp]
+\path[use as bounding box] (0,0) rectangle (440,93);
+\node[anchor=base,inner sep=0pt,font=\fontsize{10}{11}\selectfont\bfseries] at (71,11) {A   Original};
+\fill[c3] (6,76) rectangle ++(130,0.6);
+\fill[c2] (17,32.8) rectangle ++(24,43.2);
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (29,28.8) {60\%};
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (29,88) {Img 1};
+\fill[c1] (59,54.4) rectangle ++(24,21.6);
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (71,50.4) {30\%};
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (71,88) {Img 2};
+\fill[c4] (101,68.8) rectangle ++(24,7.2);
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (113,64.8) {10\%};
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (113,88) {Img 3};
+\node[anchor=base,inner sep=0pt,font=\fontsize{10}{11}\selectfont\bfseries] at (219,11) {B   One shuffle};
+\fill[c3] (154,76) rectangle ++(130,0.6);
+\fill[c2] (165,54.4) rectangle ++(24,21.6);
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (177,50.4) {30\%};
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (177,88) {Img 1};
+\fill[c1] (207,68.8) rectangle ++(24,7.2);
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (219,64.8) {10\%};
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (219,88) {Img 2};
+\fill[c4] (249,32.8) rectangle ++(24,43.2);
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (261,28.8) {60\%};
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (261,88) {Img 3};
+\node[anchor=base,inner sep=0pt,font=\fontsize{10}{11}\selectfont\bfseries] at (367,11) {F   Reversed};
+\fill[c3] (302,76) rectangle ++(130,0.6);
+\fill[c2] (313,68.8) rectangle ++(24,7.2);
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (325,64.8) {10\%};
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (325,88) {Img 1};
+\fill[c1] (355,54.4) rectangle ++(24,21.6);
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (367,50.4) {30\%};
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (367,88) {Img 2};
+\fill[c4] (397,32.8) rectangle ++(24,43.2);
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (409,28.8) {60\%};
+\node[anchor=base,inner sep=0pt,font=\fontsize{8.5}{11}\selectfont] at (409,88) {Img 3};
+\end{tikzpicture}\par
+{\small \textbf{Fig. 2.} An illustrative group of three records. Heights are conditional sampling probabilities. Each panel has the same list of values. The image that receives 60\% of the group's draws changes. B shows one possible random assignment.\par}
+\subtopic{3.2 A characterization by coverage}
+Let C\textsubscript{g}(k) be the expected number of distinct records from group g in k global draws. Each record is absent with probability (1 $-$ p\textsubscript{i})\textsuperscript{k}, giving\par
+\begin{equation}
+C_g(k)=n_g-\sum_{i\in g}(1-p_i)^k.
+\end{equation}
+\textbf{Proposition 1 (coverage).} For fixed samplers on the same groups with positive group masses, equality of C\textsubscript{g}(k) for every group and k from 1 to n\textsubscript{g} holds if and only if the two probability vectors differ by within-group permutations. They then have the same group masses, global and conditional effective sample sizes (ESS), and joint law of group draw counts and distinct-record counts at all horizons.\par
+\textbf{Proof.} For a permutation $\pi$, write p$\prime$\textsubscript{i} = p\textsubscript{$\pi$(i)}. Couple each draw I from p with its inverse image under $\pi$. This preserves the group at every draw and all equalities between draws. Group sums and sums of squares are unchanged.\par
+Conversely, set x\textsubscript{i} = 1 $-$ p\textsubscript{i}. Equation (1) gives the first n\textsubscript{g} power sums of the x values in each group. Newton's identities recursively determine the elementary symmetric polynomials, starting from e\textsubscript{0} = 1. The resulting monic polynomial with roots x\textsubscript{i} determines the multiset including multiplicities. The two lists therefore agree up to permutation.\par
+
+% Manuscript block 4
+\clearpage
+\subtopic{3.3 Why a fixed shuffle differs from uniform sampling}
+Write z\textsubscript{i} = m\textsubscript{g}/n\textsubscript{g} within group g. Under a fixed random shuffle the expected probability of record i, averaged over permutations, is z\textsubscript{i}. If we independently redraw the permutation before every single draw, the records instead follow independent draws from z. These procedures already differ after two draws.\par
+\textbf{Corollary (two-draw coverage).} The increase in expected distinct records in group g from replacing a fixed shuffle with fresh independent permutations at every draw is\par
+\begin{equation}
+C_{g,z}(2)-C_{g,p}(2)=\sum_{i\in g}(p_i-z_i)^2.
+\end{equation}
+\textbf{Proof.} Equation (1) gives twice the group mass minus the sum of squared probabilities. The cross term vanishes because deviations from the group mean sum to zero. The difference is strictly positive whenever two probabilities in the group differ.\par
+For Fig. 2, conditional on two draws from that group, the fixed list gives 2 $-$ (0.36 + 0.09 + 0.01) = 1.54 distinct records in expectation. Equal probabilities give 1.67. Matching ESS [3, 13, 19] fixes a second moment. Longer coverage curves can distinguish lists even when their second moments agree. Proposition 1 concerns exact expectations and does not guarantee equality of realized counts in separate training runs.\par
+\topic{4 What does reversal tell us?}
+\subtopic{4.1 The missing comparison}
+Let W\textsubscript{a} denote the minimum test accuracy across groups for a model trained under assignment a. Take the minimum for each fitted model before averaging. The worst group can change when probabilities move. Within each paired seed we compute\par
+\begin{equation}
+G=W_A-W_B,\quad R=W_B-W_F,\quad D=R-G=2W_B-W_A-W_F.
+\end{equation}
+\textbf{Ranking gain G} answers how much the informed assignment adds over a shuffle. Reversal cost R measures how much the reversed assignment loses to the same shuffle. The endpoint difference equals R + G. Positive D puts B above the midpoint of A and F. This can occur even when both G and R are positive. We compute D within seed because the two contrasts share B.\par
+\textbf{What makes reversal useful?} Reversal maximizes squared displacement of the probability vector. Expanding the squared distance reduces the problem to minimizing its inner product with the permuted vector. For two ascending values and two ascending recipients, swapping the recipients reduces the product sum by the product of the two gaps. Repeated swaps yield the reverse order. This geometric fact places no ordering constraint on the WGA of trained models.\par
+A uniform shuffle is equally distant in distribution from either endpoint in any fixed permutation-invariant norm. Reindexing both vectors by the endpoint's inverse permutation leaves the shuffled vector uniform. Symmetry of distance gives no midpoint guarantee for accuracy.\par
+
+% Manuscript block 5
+\clearpage
+\subtopic{4.2 What the endpoint scores leave unknown}
+Let O(p) be the set of distinct within-group reassignments of the probability vector. Write $\mu$(q) for expected selected-model WGA under assignment q, averaging over training randomness at fixed data and recipe. Uniform permutations induce a uniform distribution on O(p), since each distinct assignment has the same number of preimages even with ties.\par
+Let m be the size of this set, $\mu$\textsubscript{B} the mean of $\mu$(q) over it, a = $\mu$(A) and f = $\mu$(F). The population ranking gain is a $-$ $\mu$\textsubscript{B} when assignment and training randomness are independent. A reversal study supplies a and f at best. The other assignments determine where the shuffle mean falls.\par
+\textbf{Proposition 2 (sharp endpoint bounds).} Suppose A and F are distinct and m is at least two. If the only restriction on the performance function is that it lies in [L, U], the identified set for the population ranking gain is\par
+\begin{equation}
+\left[a-\frac{a+f+(m-2)U}{m},\quad a-\frac{a+f+(m-2)L}{m}\right].
+\end{equation}
+\textbf{Proof.} The mean contains the two known scores and m $-$ 2 unknown scores. Giving all unknown scores a common value between L and U attains every feasible mean. Subtracting that mean from a reverses the endpoints. The bounds concern unrestricted scores. A particular learner could impose further structure.\par
+\textbf{One gap, two decisions.} Three distinct probabilities yield six assignments. Suppose A scores 72 and F scores 60. If each remaining assignment scores 60, the shuffle mean is 64 and the gain is +8. If each scores 81, the mean is 76 and the gain is $-$4. Both examples have the same 12-point endpoint gap. These values illustrate the bound. When m = 2 the gain equals the reversal cost. For a single assignment all contrasts vanish.\par
+\subtopic{4.3 Paired training protocol}
+\textbf{Step 1. Fix the experiment.} Choose group labels, reference records, final probabilities, the training recipe, seed list, selection rule and test metrics. Construct A and F once. Sample B for each seed and save it. Check that the sorted probability lists match in every group.\par
+\textbf{Step 2. Retrain.} Fit a fresh model for each assignment and seed. Reuse the same shuffle for paired changes of classifier or loss. Select each checkpoint using the validation rule. Record the vector of test accuracies and its minimum for each model.\par
+\textbf{Step 3. Compare within seed.} For multiple shuffles, average their separate minima within each seed. Compute (3) using that average and then aggregate the paired contrasts. The original permutation and training streams share a seed identifier. We estimate a joint average over these streams. Extra shuffles test sensitivity to this coupling.\par
+\textbf{Cost.} With k shuffles per seed, each seed costs k + 2 fits. A new shuffle takes linear time in the number of records and requires no new transport solve. Retraining dominates the cost.\par
+
+% Manuscript block 6
+\clearpage
+\topic{5 Experimental design}
+\subtopic{5.1 Constructing the probabilities}
+The main experiment uses a class-balanced variant of POTER [9]. We compute transport separately for each class, with uniform marginals over its training records and over reference images of that class in conflicting contexts. For squared Euclidean feature costs C, we minimize the following objective over couplings $\Gamma$ with those marginals.\par
+\begin{equation}
+\sum_{i,j}C_{ij}\Gamma_{ij}+\varepsilon\sum_{i,j}\Gamma_{ij}(\log\Gamma_{ij}-1),\qquad\varepsilon=0.03\,\mathrm{mean}(C).
+\end{equation}
+Log-domain Sinkhorn scaling [2] yields source potentials. We subtract their class median and divide by their class median absolute deviation to obtain f\textsubscript{i}. For class y with n\textsubscript{y} records, target mass q\textsubscript{y} = 1/K over K classes and shared temperature T, define\par
+\begin{equation}
+u_i=\frac{n_y\exp(-f_i/T)}{\sum_{j\in y}\exp(-f_j/T)},\qquad p_i=q_y\frac{\min(u_i,20)}{\sum_{j\in y}\min(u_j,20)}.
+\end{equation}
+The normalization after clipping restores class mass. We solve for one temperature per dataset at relative ESS $\rho$ = .43, inherited from an exploratory study. The reference ceiling follows from Cauchy--Schwarz within each class. Equality requires uniform probabilities within every class.\par
+\begin{equation}
+\mathrm{ESS}(p)=\frac1{\sum_i p_i^2},\quad E_{\max}=\frac1{\sum_y(q_y^2/n_y)},\quad\rho=\frac{\mathrm{ESS}(p)}{E_{\max}}.
+\end{equation}
+We use this ratio to compare concentration across allocations. The same ratio across datasets does not match group structure, coverage or visual difficulty. Section 6.3 tests released POTER settings without the extra calibration.\par
+\subtopic{5.2 Data and group definitions}
+\textbf{NICO++ B2.} We use six classes from the NICO++95 allocation in FACTS [25, 24]. Mammals, birds, plants, airways, waterways and landways align respectively with rock, grass, dim, outdoor, water and autumn. From 9,717 training records we keep all 470 conflicting ones and subsample aligned records by path hash to class totals (2400, 1200, 200, 400, 400, 800). We take 50 conflicting reference images per class. Comparing file and decoded pixel hashes to training removes two selection and eight test entries. This leaves 358 selection records (9--10 per group) and 1,792 test records (48--50 per group), with no exact overlap across active splits. Training contains 5,357 distinct photos. We also evaluate on 1,788 distinct test photos.\par
+\textbf{Waterbirds.} We use the official training and test sets [20], including 184 landbirds on water and 56 waterbirds on land in training. In each conflicting validation group we take the first 50 images by ascending SHA-256 of the filename prefixed with P2-WB-v1\textbar{} as reference. The remaining 1,099 images select checkpoints.\par
+\textbf{Spawrious.} We use a custom split of spawrious224/0 from the synthetic M2M archive [18]. Bulldogs and dachshunds align with dirt and jungle, labradors and corgis with snow and beach. We prefix paths with spawrious-m2m-hard-8x-v1\textbar{} and sort by ascending SHA-256 per breed and scene. We take 100 images for testing, 50 for a separate audit and 10 for selection per group, then 30 for reference per conflicting group. Training uses the next records, with breed totals (125, 375, 500, 1000) respectively and 12\% conflicting. We split each subtotal evenly across its two scenes, rounding up for the first. Neither file hashes nor decoded RGB hashes repeat among the 4,800 images.\par
+
+% Manuscript block 7
+\clearpage
+\subtopic{5.3 Training and model selection}
+{\small \textbf{Table 1.} Main sampling distributions. Distinct denotes expected distinct training records per epoch. TV is total variation between A and F. Each row fixes one probability list per group.\par}
+\par\noindent\begin{minipage}{\linewidth}\small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+\textbf{Dataset} & \textbf{Groups} & \textbf{Train} & \textbf{Test} & \textbf{$\rho$} & \textbf{ESS} & \textbf{Distinct} & \textbf{TV} \\
+\midrule
+NICO++ B2 & 36 & 5,400 & 1,792 & .43 & 1,238.40 & 2,280.06 & .640 \\
+Spawrious & 16 & 2,000 & 1,600 & .43 & 503.41 & 988.57 & .399 \\
+Waterbirds & 4 & 4,795 & 5,794 & .43 & 1,470.00 & 2,194.32 & .647 \\
+Waterbirds & 4 & 4,795 & 5,794 & .70 & 2,393.03 & 2,539.88 & .321 \\
+\bottomrule\end{tabular*}\end{minipage}\par
+\textbf{Features.} A frozen ImageNet-1K V1 ResNet-50 [6] supplies unnormalized penultimate features from ImageNet-normalized inputs. We use native 224 $\times$ 224 Spawrious images and 224-pixel center crops after resizing to 256 $\times$ 256 elsewhere. Both marginal absolute errors summed over entries must fall below 10\textsuperscript{$-$10} in double precision. Temperatures at $\rho$ = .43 are 1.58641 for NICO++, 2.40788 for Spawrious and 1.45064 for Waterbirds.\par
+\textbf{Classifiers.} We fine-tune separate ImageNet-1K V1 classifiers with new heads for 100 epochs and batch size 128. Augmentations resize to 256 $\times$ 256, randomly crop and resize at scale .7 to 1, and flip horizontally with probability .5. Evaluation uses 224-pixel center crops. ResNet-50 uses SGD, learning rate 10\textsuperscript{$-$5}, momentum .9 and weight decay 1.0. On NICO++, ConvNeXt-Tiny [16] uses AdamW [17], learning rate 2 $\times$ 10\textsuperscript{$-$5} and weight decay .05. This comparison changes both model and optimizer while retaining the sampling probabilities and indices.\par
+\textbf{Objectives.} The baseline averages cross-entropy (CE). Fast-DRO [14] assigns nonnegative weights v summing to one in each batch of b losses. Its objective is\par
+\begin{equation}
+\max_{v}\sum_j v_j\ell_j\qquad \text{subject to}\quad \frac{1}{2b}\sum_j(bv_j-1)^2\leq 0.5.
+\end{equation}
+\textbf{Pairing.} Seeds 41001--41005 share each initial shuffle across recipes and concentrations within a dataset. We maximize validation WGA, breaking ties by overall validation accuracy and then earliest epoch. We also evaluate epoch 100. Table 2 uses 45 fits each on NICO++ and Waterbirds and 30 on Spawrious. We verify identical sampled indices for the paired Spawrious CE and Fast-DRO fits. Another 20 NICO++ CE fits vary the shuffle. The follow-up in Section 6.3 uses its own seeds and selection rule.\par
+\textbf{Analysis order.} We specified Waterbirds CE reversal cost at .43 before fitting. For revised NICO++ ResNet CE we test R first, then D if the paired 95\% interval for R is above zero, requiring the same for D. We always report G. We fixed the order before training and again before adding shuffles, knowing earlier results. We evaluated locked NICO++ models before the final Waterbirds block, earlier than planned.\par
+Spawrious uses a previously explored allocation, recomputed OT weights and 30 fresh fits. All 15 checkpoints for each objective were locked before evaluating either test endpoint for that objective. The separate 800-image audit split never selects models. Spawrious and remaining contrasts are exploratory. There was no external preregistration.\par
+
+% Manuscript block 8
+\clearpage
+\topic{6 When does the original ranking help?}
+{\small \textbf{Table 2.} Selected test WGA (\%) and paired contrasts (points). The upper panel averages five seeds with one shuffle per seed. The lower panel gives 95\% paired seed intervals in the same order. All contrasts use unrounded values. RN denotes ResNet-50 and CX denotes ConvNeXt-Tiny.\par}
+\par\noindent\begin{minipage}{\linewidth}\small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+\textbf{Setting} & \textbf{$\rho$} & \textbf{A} & \textbf{B} & \textbf{F} & \textbf{R} & \textbf{G} & \textbf{D} \\
+\midrule
+NICO++ RN CE & .43 & 47.60 & 49.80 & 36.83 & 12.97 & $-$2.20 & 15.18 \\
+NICO++ RN Fast-DRO & .43 & 52.47 & 48.21 & 39.83 & 8.38 & 4.25 & 4.12 \\
+NICO++ CX CE & .43 & 67.05 & 65.99 & 60.95 & 5.04 & 1.06 & 3.98 \\
+\midrule
+Spawrious CE & .43 & 72.00 & 66.60 & 59.60 & 7.00 & 5.40 & 1.60 \\
+Spawrious Fast-DRO & .43 & 74.60 & 70.00 & 64.20 & 5.80 & 4.60 & 1.20 \\
+\midrule
+Waterbirds CE & .43 & 71.83 & 61.18 & 51.14 & 10.05 & 10.65 & $-$0.60 \\
+Waterbirds Fast-DRO & .43 & 79.51 & 72.18 & 66.43 & 5.75 & 7.34 & $-$1.59 \\
+Waterbirds CE & .70 & 67.56 & 63.44 & 57.21 & 6.23 & 4.12 & 2.12 \\
+\bottomrule\end{tabular*}\end{minipage}\par
+\par\noindent\begin{minipage}{\linewidth}\small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+\textbf{Setting} & \textbf{R interval} & \textbf{G interval} & \textbf{D interval} \\
+\midrule
+NICO++ RN CE & [7.15, 18.79] & [$-$8.39, 3.99] & [5.34, 25.01] \\
+NICO++ RN Fast-DRO & [$-$0.42, 17.17] & [$-$4.80, 13.30] & [$-$10.32, 18.56] \\
+NICO++ CX CE & [0.17, 9.91] & [$-$2.68, 4.80] & [0.02, 7.95] \\
+\midrule
+Spawrious CE & [2.79, 11.21] & [2.05, 8.75] & [$-$3.26, 6.46] \\
+Spawrious Fast-DRO & [3.11, 8.49] & [$-$0.56, 9.76] & [$-$5.90, 8.30] \\
+\midrule
+Waterbirds CE .43 & [8.21, 11.88] & [7.57, 13.72] & [$-$4.30, 3.09] \\
+Waterbirds Fast-DRO & [3.95, 7.54] & [4.99, 9.68] & [$-$5.47, 2.29] \\
+Waterbirds CE .70 & [3.47, 9.00] & [2.16, 6.07] & [$-$2.19, 6.43] \\
+\bottomrule\end{tabular*}\end{minipage}\par
+\textbf{Uncertainty.} For five seed differences, we use the mean plus or minus 2.776 times the sample standard deviation divided by the square root of five. This paired t interval assumes approximately normal seed differences conditional on data, references and recipe. Additional shuffles leave four degrees of freedom. Independently, we bootstrap test images within groups 10,000 times, sharing indices across fits and recomputing minima. We use 1,788 distinct NICO++ photos, 1,600 Spawrious images (PCG64 seed 12345) or 5,794 Waterbirds images. Image intervals hold fitted models fixed. Neither procedure addresses adaptive study design.\par
+\subtopic{6.1 A costly reversal can coexist with uncertain ranking gain}
+On NICO++ with ResNet-50 CE, A beats F by 10.77 points [3.86, 17.67]. Reversal costs 12.97 relative to B, yet A trails B by 2.20 on average. Its interval includes both gains and losses. R and D are positive in all five original pairs and pass the ordered interval rule. Removing four repeated test entries leaves selected contrasts unchanged. Image intervals for R, G and D are [5.40, 19.42], [$-$13.59, 5.54] and [3.24, 28.78].\par
+These results support a specific conclusion. Reversing the ranking can hurt even when the data cannot settle whether retaining it improves on random assignment. A negative estimate of G alone does not establish that shuffling is better.\par
+
+% Manuscript block 9
+\clearpage
+{\small \textbf{Table 3.} NICO++ ResNet-50 CE. Each B entry averages five separately computed minima. The lower panel compares the original shuffle, all five and the four additional shuffles. All three analyses reuse the same five pairs of A and F models.\par}
+\par\noindent\begin{minipage}{\linewidth}\small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+\textbf{Seed} & \textbf{A} & \textbf{Mean B} & \textbf{F} & \textbf{R} & \textbf{G} & \textbf{D} \\
+\midrule
+41001 & 46.00 & 50.60 & 42.00 & 8.60 & $-$4.60 & 13.21 \\
+41002 & 40.00 & 50.80 & 34.00 & 16.80 & $-$10.80 & 27.60 \\
+41003 & 50.00 & 48.77 & 36.73 & 12.03 & 1.23 & 10.80 \\
+41004 & 52.00 & 50.61 & 34.69 & 15.92 & 1.39 & 14.53 \\
+41005 & 50.00 & 48.16 & 36.73 & 11.43 & 1.84 & 9.59 \\
+\bottomrule\end{tabular*}\end{minipage}\par
+\par\noindent\begin{minipage}{\linewidth}\small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+\textbf{B per seed} & \textbf{R} & \textbf{G} & \textbf{D} \\
+\midrule
+Original & 12.97 [7.15, 18.79] & $-$2.20 [$-$8.39, 3.99] & 15.18 [5.34, 25.01] \\
+All five & 12.96 [8.76, 17.15] & $-$2.19 [$-$9.01, 4.63] & 15.15 [6.17, 24.12] \\
+Four new & 12.95 [8.74, 17.16] & $-$2.19 [$-$9.45, 5.08] & 15.14 [5.48, 24.80] \\
+\bottomrule\end{tabular*}\end{minipage}\par
+\textbf{Does one lucky shuffle explain the result?} For each seed s we sampled four new B assignments in group order with NumPy PCG64 initialized by (51501, s, j), for j from 1 to 4. All 20 new fits exceed F and 19 exceed the midpoint of A and F. The pooled within-seed standard deviation of B is 2.97 points. Averaging the four new shuffles alone leaves G at $-$2.19 and D at 15.14. Both new analyses pass the ordered R and D rule.\par
+All five D values remain positive. Under independent fair signs, the two-sided probability of unanimous signs is 0.0625. This illustrates the role of distributional assumptions with only five independent seed blocks. The additional fits improve our estimate of shuffle variability within each block.\par
+\textbf{Joint sensitivity.} In 10,000 resamples (PCG64 seed 6162026), we drew five seed blocks with replacement, retaining all shuffles, and independently resampled distinct test photos within groups using common indices. The 95\% percentile ranges are [5.06, 19.37] for R, [$-$13.60, 6.69] for G, [2.69, 27.99] for D and [$-$3.40, 20.61] for A minus F. These ranges are exploratory.\par
+\subtopic{6.2 Two settings with a positive ranking gain}
+\textbf{Spawrious.} A beats B and B beats F in all five CE seeds. The 12.40-point endpoint gap divides into a reversal cost of 7.00 and a ranking gain of 5.40. Their image intervals are [4.2, 10.2] and [3.0, 8.8]. On the separate 800-image audit split the estimates remain positive but less precise, with R = 6.40 [$-$1.33, 14.13] and G = 5.20 [$-$2.77, 13.17] across seeds.\par
+\textbf{Waterbirds.} At $\rho$ = .43, CE gives R = 10.05 and G = 10.65. A improves over B by 10.42 points for landbirds on water and 10.59 for waterbirds on land. Changes in aligned groups stay below half a point. Neither Spawrious nor Waterbirds resolves the sign of D under this recipe. A positive ranking gain alone does not determine whether it exceeds the reversal cost.\par
+
+% Manuscript block 10
+\clearpage
+\subtopic{6.3 Does the Waterbirds result survive a change of protocol?}
+Our main variant balances classes and selects a temperature by ESS. A positive G could depend on those choices. We therefore retain the probabilities from the released POTER weight function [9], using \texttt{f\_power} = 0.1 and a clipping cap of 20. We omit the extra post-clipping class normalization and ESS calibration. ESS falls to 330.96. POTER selects sharpness and clipping by validation WGA. We use fixed released settings without repeating that search.\par
+\textbf{Protocol.} We reimplement the 300-epoch training loop with the released augmentations and one shuffle per seed. All 599 conflicting validation examples serve as references. They also belong to the 1,199 validation images used to select the earliest epoch with maximum validation WGA. The 5,794 test images stay separate. Sampling, reference use, augmentation and duration change together. A difference across protocols cannot identify the effect of any one change.\par
+{\small \textbf{Table 4.} Waterbirds ResNet-50 CE. A, B and F are test WGA (\%). R, G and D are paired differences in points computed before rounding. The first two rows are five-seed means from Table 2. The lower block reports all completed seeds in the follow-up. Only the last row fixes the checkpoint at epoch 300.\par}
+\par\noindent\begin{minipage}{\linewidth}\small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+\textbf{Setting or seed} & \textbf{A} & \textbf{B} & \textbf{F} & \textbf{R} & \textbf{G} & \textbf{D} \\
+\midrule
+Balanced, .43 & 71.83 & 61.18 & 51.14 & 10.05 & 10.65 & $-$0.60 \\
+Balanced, .70 & 67.56 & 63.44 & 57.21 & 6.23 & 4.12 & 2.12 \\
+\midrule
+81001 & 90.16 & 83.55 & 73.36 & 10.18 & 6.61 & 3.58 \\
+81002 & 90.29 & 85.05 & 75.70 & 9.35 & 5.24 & 4.10 \\
+81003 & 89.88 & 84.42 & 73.68 & 10.75 & 5.45 & 5.30 \\
+81004 & 90.78 & 82.88 & 74.77 & 8.12 & 7.89 & 0.22 \\
+\midrule
+\textbf{Mean, selected} & \textbf{90.27} & \textbf{83.98} & \textbf{74.38} & \textbf{9.60} & \textbf{6.30} & \textbf{3.30} \\
+Mean, epoch 300 & 89.09 & 83.92 & 73.05 & 10.86 & 5.17 & 5.69 \\
+\bottomrule\end{tabular*}\end{minipage}\par
+\textbf{Four completed seeds.} Four of five seeds are complete (12 of 15 fits). In every completed seed, A beats B and B beats F both at selection and at epoch 300. At selection, 6.30 of the 15.90 points separating A from F come from improvement over B. The other 9.60 points reflect how far F falls below B. Individual ranking gains range from 5.24 to 7.89 points. The gain averages 5.17 at epoch 300.\par
+\textbf{Uncertainty.} Descriptive 95\% paired t intervals across four seeds are [4.36, 8.24] for G, [7.78, 11.42] for R and [$-$0.16, 6.76] for D. We inspected partial results during the study. These intervals do not adjust for interim looks. Seed 81005 is pending.\par
+\textbf{What transfers?} The positive Waterbirds ranking gain persists under a second protocol that omits ESS calibration. The comparison supports retaining the within-group assignment in these tested settings. The size of the advantage relative to reversal cost remains uncertain. This follow-up does not establish that NICO++ would behave the same way under the released settings.\par
+
+% Manuscript block 11
+\clearpage
+\topic{7 Which groups account for the gain?}
+\subtopic{7.1 Moving the worst group}
+The minimum can change identity across assignments. Under NICO++ ResNet CE the worst group switches in all five original pairs. B is limited by airways on water twice and landways on water three times. A is limited by airways in autumn four times and airways on water once. In seed 41001, A gains four points for airways on water yet loses two points of WGA because airways in autumn becomes limiting.\par
+Let M\textsubscript{a} be the unweighted mean of group accuracies and L\textsubscript{a} = M\textsubscript{a} $-$ W\textsubscript{a} the gap to the minimum. Substituting W\textsubscript{a} = M\textsubscript{a} $-$ L\textsubscript{a} in (3) yields two identities estimated within seed for the original shuffles.\par
+\begin{equation}
+G_W=G_M+(L_B-L_A),\qquad D_W=D_M+(L_A+L_F-2L_B).
+\end{equation}
+\textbf{Waterbirds.} At $\rho$ = .43 the 10.65-point CE gain comes from a 5.16-point macro improvement [3.93, 6.40] and a 5.48-point reduction in the gap [2.93, 8.03], up to rounding. The corresponding terms for D are 0.07 and $-$0.67. Under the released settings, the macro gain is 1.63 [$-$0.60, 3.86] and the gap reduction is 4.67, together accounting for the 6.30-point WGA gain.\par
+\textbf{Where the improvement comes from.} In the four-seed follow-up, landbirds on water gain 5.24 points and waterbirds on land gain 8.29. The two aligned groups lose 4.96 and 2.06 points (Fig. 3). A practitioner monitoring only the group mean would see much less of the improvement in the weakest group.\par
+\par\noindent\begin{tikzpicture}[x=1bp,y=-1bp]
+\path[use as bounding box] (0,0) rectangle (440,71);
+\fill[c3] (242,3) rectangle ++(0.7,64);
+\node[anchor=base west,inner sep=0pt,font=\fontsize{9.7}{11}\selectfont] at (6,14) {Landbirds on land};
+\fill[c4] (162.64,7) rectangle ++(79.36,8);
+\node[anchor=base east,inner sep=0pt,font=\fontsize{9.6}{11}\selectfont\bfseries] at (433,14) {$-$4.96};
+\node[anchor=base west,inner sep=0pt,font=\fontsize{9.7}{11}\selectfont] at (6,30) {Landbirds on water};
+\fill[c1] (242,23) rectangle ++(83.84,8);
+\node[anchor=base east,inner sep=0pt,font=\fontsize{9.6}{11}\selectfont\bfseries] at (433,30) {+5.24};
+\node[anchor=base west,inner sep=0pt,font=\fontsize{9.7}{11}\selectfont] at (6,46) {Waterbirds on land};
+\fill[c1] (242,39) rectangle ++(132.64,8);
+\node[anchor=base east,inner sep=0pt,font=\fontsize{9.6}{11}\selectfont\bfseries] at (433,46) {+8.29};
+\node[anchor=base west,inner sep=0pt,font=\fontsize{9.7}{11}\selectfont] at (6,62) {Waterbirds on water};
+\fill[c4] (209.04,55) rectangle ++(32.96,8);
+\node[anchor=base east,inner sep=0pt,font=\fontsize{9.6}{11}\selectfont\bfseries] at (433,62) {$-$2.06};
+\end{tikzpicture}\par
+{\small \textbf{Fig. 3.} Group accuracy changes from B to A on Waterbirds under released settings. The four-seed means at selection show improvements in both conflicting groups and losses in both aligned groups. All values are percentage points. The WGA gain must be computed from the separate minima.\par}
+\textbf{Spawrious.} The worst group in all 15 selected CE fits is dachshunds on snow or on the beach. A gains 8.00 and 5.00 points over B in these groups. The macro gain is 0.75 [$-$0.54, 2.04]. Narrowing the gap to the minimum supplies 4.65 [1.24, 8.06] points. Averaging the four lowest group accuracies yields a gain of 3.95 [0.16, 7.74].\par
+\textbf{NICO++.} The macro estimate of D is 3.86 [1.66, 6.05]. The gap term adds 11.32 [3.08, 19.56]. Mean gaps are 32.48 for A, 30.72 for B and 40.29 for F. With the four lowest accuracies averaged, D is 15.81 [9.01, 22.62]. The macro ranking gain is $-$0.45 [$-$2.31, 1.41]. Neither metric resolves the direction of the ranking gain.\par
+
+% Manuscript block 12
+\clearpage
+\subtopic{7.2 Class-level changes hidden by a small mean}
+We average the six context accuracies for each NICO++ class. This retrospective analysis follows a pattern first seen for airways. Relative to the original B, the airways loss under A is 14.13 points. The loss is 13.73 against all five shuffles (gain interval [$-$17.90, $-$9.55]) and 13.62 against the four new ones [$-$17.85, $-$9.40]. Every seed contrast and context mean remains negative. At epoch 100 the five-shuffle loss is 12.92.\par
+\par\noindent\begin{tikzpicture}[x=1bp,y=-1bp]
+\path[use as bounding box] (0,0) rectangle (440,103);
+\fill[c3] (294,3) rectangle ++(0.7,96);
+\node[anchor=base west,inner sep=0pt,font=\fontsize{9.7}{11}\selectfont] at (6,14) {Mammals};
+\fill[c1] (294,7) rectangle ++(62.16,8);
+\node[anchor=base east,inner sep=0pt,font=\fontsize{9.6}{11}\selectfont\bfseries] at (433,14) {+5.18};
+\node[anchor=base west,inner sep=0pt,font=\fontsize{9.7}{11}\selectfont] at (6,30) {Birds};
+\fill[c1] (294,23) rectangle ++(86.28,8);
+\node[anchor=base east,inner sep=0pt,font=\fontsize{9.6}{11}\selectfont\bfseries] at (433,30) {+7.19};
+\node[anchor=base west,inner sep=0pt,font=\fontsize{9.7}{11}\selectfont] at (6,46) {Plants};
+\fill[c4] (242.04,39) rectangle ++(51.96,8);
+\node[anchor=base east,inner sep=0pt,font=\fontsize{9.6}{11}\selectfont\bfseries] at (433,46) {$-$4.33};
+\node[anchor=base west,inner sep=0pt,font=\fontsize{9.7}{11}\selectfont] at (6,62) {Airways};
+\fill[c4] (129.24,55) rectangle ++(164.76,8);
+\node[anchor=base east,inner sep=0pt,font=\fontsize{9.6}{11}\selectfont\bfseries] at (433,62) {$-$13.73};
+\node[anchor=base west,inner sep=0pt,font=\fontsize{9.7}{11}\selectfont] at (6,78) {Waterways};
+\fill[c1] (294,71) rectangle ++(10.2,8);
+\node[anchor=base east,inner sep=0pt,font=\fontsize{9.6}{11}\selectfont\bfseries] at (433,78) {+0.85};
+\node[anchor=base west,inner sep=0pt,font=\fontsize{9.7}{11}\selectfont] at (6,94) {Landways};
+\fill[c1] (294,87) rectangle ++(35.52,8);
+\node[anchor=base east,inner sep=0pt,font=\fontsize{9.6}{11}\selectfont\bfseries] at (433,94) {+2.96};
+\end{tikzpicture}\par
+{\small \textbf{Fig. 4.} NICO++ class gains under ResNet-50 CE, in points. Each contrast compares the original assignment with the average of five shuffles within seed. Each context has equal weight. The macro gain of $-$0.31 conceals offsetting changes.\par}
+Among 297 airways records, A increases predictions of landways and waterways by 6.02 and 5.33 points. These changes locate errors. Explaining their cause, or using them to choose a new assignment, requires fresh evidence.\par
+\topic{8 Sensitivity to the training recipe}
+\subtopic{8.1 Concentration at a fixed order}
+For Waterbirds let p(s) = z + s(p $-$ z) with 0 < s $\leq$ 1. This contraction commutes with every within-group permutation. Deviations from z sum to zero within each group. For squared Euclidean norm and total variation (half the sum of absolute differences), this gives\par
+\begin{equation}
+\lVert p(s)\rVert^2=\lVert z\rVert^2+s^2\lVert p-z\rVert^2,\quad \mathrm{TV}(p(s),q(s))=s\,\mathrm{TV}(p,q).
+\end{equation}
+Here q is any within-group permutation of p. At s = 0.496675, relative ESS moves from .43 to .70. Under CE, A loses 4.27 points, B gains 2.26 and F gains 6.07. A still beats both controls in every seed. The paired changes are $-$3.81 [$-$7.35, $-$0.27] for R and $-$6.53 [$-$9.82, $-$3.24] for G. Order and group mass stay fixed. Coverage and distances change together, so the comparison measures the contraction as a whole.\par
+\textbf{Realized distances.} At .43 the mean TV distances from B to A and F are .476 and .475 on NICO++, .281 and .279 on Spawrious and .482 and .476 on Waterbirds. A shuffle can be comparably distant from both assignments while being much closer in performance to one.\par
+
+% Manuscript block 13
+\clearpage
+\subtopic{8.2 Classifier, ranking rule and loss}
+\textbf{Classifier and optimizer.} On NICO++, changing from ResNet-50 with SGD to ConvNeXt with AdamW gives R = 5.04 and G = 1.06. The change in R is $-$7.93 [$-$19.09, 3.24]. The seed interval for D barely excludes zero and the image interval includes it [$-$4.79, 9.80].\par
+\textbf{Alternative ranking.} In five earlier exploratory CE pairs on filtered NICO++, larger archived weights went to records closer in mean squared distance to their five nearest conflicting same-class references. We obtained R = 11.63 [4.72, 18.55] and G = 1.20 [$-$3.51, 5.91]. This ranking shares features with OT and has mean within-group Spearman correlation 0.711 with it. It reuses the weight values, limiting conclusions about independent weighting methods.\par
+\textbf{Loss.} Switching ResNet-50 from CE to Fast-DRO at $\rho$ = .43 reduces estimated R on all three datasets. Paired changes are $-$4.60 [$-$13.15, 3.96] on NICO++, $-$1.20 [$-$6.85, 4.45] on Spawrious and $-$4.30 [$-$7.16, $-$1.44] on Waterbirds. Only the Waterbirds interval excludes zero. On Spawrious, WGA rises by 2.60 for A, 3.40 for B and 4.60 for F. Changes in G are 6.46 [$-$0.97, 13.89], $-$0.80 [$-$7.62, 6.02] and $-$3.31 [$-$7.99, 1.36] in the same dataset order. None resolves a change in the benefit of following the ranking.\par
+\subtopic{8.3 Checkpoint sensitivity}
+{\small \textbf{Table 5.} Epoch 100 effects in points and paired 95\% intervals for G and D. Only the second row averages five shuffles per seed. Compare the validation-selected results in Tables 2 and 3.\par}
+\par\noindent\begin{minipage}{\linewidth}\small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+\textbf{Setting} & \textbf{R} & \textbf{G and interval} & \textbf{D and interval} \\
+\midrule
+NICO++ ResNet CE & 14.80 & $-$3.23 [$-$8.43, 1.97] & 18.03 [11.82, 24.24] \\
+NICO++ CE, five B & 14.71 & $-$3.14 [$-$8.97, 2.69] & 17.85 [10.54, 25.16] \\
+NICO++ ResNet Fast-DRO & 8.77 & 6.51 [3.72, 9.29] & 2.26 [$-$4.67, 9.19] \\
+NICO++ ConvNeXt CE & 7.71 & $-$4.38 [$-$15.90, 7.15] & 12.09 [$-$4.96, 29.14] \\
+Spawrious CE & 5.40 & 7.60 [4.25, 10.95] & $-$2.20 [$-$5.03, 0.63] \\
+Spawrious Fast-DRO & 3.60 & 6.00 [2.96, 9.04] & $-$2.40 [$-$5.75, 0.95] \\
+Waterbirds CE .43 & 9.64 & 10.56 [5.88, 15.24] & $-$0.91 [$-$7.74, 5.91] \\
+Waterbirds Fast-DRO .43 & 5.50 & 6.73 [4.06, 9.39] & $-$1.23 [$-$6.50, 4.03] \\
+Waterbirds CE .70 & 6.06 & 6.31 [4.58, 8.05] & $-$0.26 [$-$2.72, 2.21] \\
+\bottomrule\end{tabular*}\end{minipage}\par
+At epoch 100, ResNet-50 CE still yields positive gains on Waterbirds and Spawrious and an unresolved gain on NICO++. Under Fast-DRO, the seed intervals for G on NICO++ and Spawrious exclude zero only at epoch 100. The selected Spawrious Fast-DRO image interval for G is [2.2, 7.0]. It conditions on the fitted models, whereas the paired seed interval includes variation across training runs.\par
+The distinction matters for practical use. A checkpoint rule should be fixed before inspecting test outcomes. Selecting the more favorable of two reported endpoints would answer a different question.\par
+
+% Manuscript block 14
+\clearpage
+\subtopic{8.4 Can a robust loss compensate for rare draws?}
+The loss can only reweight records already in the batch. We track images that originally received the largest probabilities. Let r\textsubscript{i} be the ascending midrank of the original probability in a group of size n\textsubscript{g}. Keep the set Q of records satisfying (r\textsubscript{i} $-$ 0.5)/n\textsubscript{g} $\geq$ 0.8 fixed across assignments. This gives 1,081 records on NICO++ and 400 on Spawrious.\par
+For each of H completed Fast-DRO updates, compare the share of loss coefficients assigned to Q with its share of the same draws. If batch t has size b\textsubscript{t} and coefficient v\textsubscript{tj} is the derivative of the robust objective with respect to loss j, define\par
+\begin{equation}
+U=\frac{100}{H}\sum_t\sum_{j=1}^{b_t}\mathbf{1}\{i_{tj}\in Q\}\left(v_{tj}-\frac{1}{b_t}\right).
+\end{equation}
+{\small \textbf{Table 6.} Share of draws and of Fast-DRO loss coefficients for the original top quintile through epoch 100. U is a paired change in points with 95\% seed intervals. All updates have equal weight, including short batches.\par}
+\par\noindent\begin{minipage}{\linewidth}\small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+\textbf{Dataset and order} & \textbf{Draws (\%)} & \textbf{Coefficients (\%)} & \textbf{U and interval} \\
+\midrule
+NICO++ A & 52.270 & 45.681 & $-$6.590 [$-$7.347, $-$5.832] \\
+NICO++ B & 19.942 & 19.319 & $-$0.623 [$-$2.080, 0.835] \\
+NICO++ F & 3.745 & 4.493 & 0.748 [0.571, 0.924] \\
+\midrule
+Spawrious A & 36.616 & 35.151 & $-$1.464 [$-$2.923, $-$0.006] \\
+Spawrious B & 20.204 & 20.795 & 0.590 [$-$0.969, 2.150] \\
+Spawrious F & 7.681 & 9.321 & 1.641 [0.988, 2.293] \\
+\bottomrule\end{tabular*}\end{minipage}\par
+Under reversal, the loss increases the share assigned to these records on both datasets. The difference U\textsubscript{F} $-$ U\textsubscript{B} is 1.370 [0.013, 2.728] points on NICO++ and 1.050 [0.068, 2.033] on Spawrious. The coefficient share under F remains below half its value under B. Coefficients multiply gradients of different directions and magnitudes. They cannot explain the WGA changes on their own.\par
+\topic{9 Implications and limitations}
+\textbf{Which comparison should guide a decision?} If a practitioner already has A and F, the next useful fit is a matched shuffle. Specify a worthwhile gain, a metric and a checkpoint rule before evaluating independent validation data. Retain the assignment if the lower bound for G exceeds that margin. An upper bound below the negative margin supports material harm. Otherwise leave the decision open.\par
+\textbf{An illustration.} With a two-point margin, the lower bounds under ResNet CE at .43 exceed it on Waterbirds (7.57) and narrowly on Spawrious (2.05). The NICO++ five-shuffle interval spans both $-$2 and +2. It cannot establish equivalence. This example illustrates a decision rule using existing results. Choosing a policy from these test data would require subsequent evaluation on independent data.\par
+
+% Manuscript block 15
+\clearpage
+\subtopic{9.1 What remains open}
+\textbf{Scope of the intervention.} The audit conditions on a fixed list of probabilities within each class and context. Its answer can change if the group definition changes. Groups of size one or groups with tied weights throughout offer no variation for this test. In the extreme case where every group has constant weights, A, B and F coincide.\par
+A positive G measures the value of assigning a particular list to particular images under the tested training recipe. It does not identify an intrinsically valuable image, the best allocation of mass across groups, or the advantage over uniform sampling. Those decisions require different interventions. With adaptive samplers or sampling without replacement, the coverage proof would need to be reconsidered.\par
+\textbf{Limits of the evidence.} We use one reference allocation per dataset in the main study and controlled splits for NICO++ and Spawrious. Small selection groups can make validation WGA unstable. Only NICO++ ResNet CE varies shuffles within a seed. Five seed blocks limit precision. The exploratory intervals lack simultaneous coverage and do not correct for choices informed by earlier runs.\par
+The released-settings follow-up is an interim analysis of four paired seeds. It tests a second Waterbirds protocol with a reimplemented loop. It leaves open whether the NICO++ result would persist under released settings or whether independently constructed weight lists behave similarly. The additional class analyses and the Fast-DRO coefficient analysis describe patterns that merit separate tests.\par
+\subtopic{9.2 Conclusion}
+When evaluating a sampler, the decision to repeat some examples more often is distinct from the decision about which examples to repeat. A fixed within-group permutation separates the two while preserving the group-level distribution of repetition counts. A reversal comparison alone leaves the second decision unresolved.\par
+In the ResNet-50 CE experiments, reversal costs accuracy on all three datasets. The original assignment improves over shuffling on Spawrious and Waterbirds. The Waterbirds result persists in all four completed seeds under released POTER settings. On NICO++, repeated shuffles confirm a substantial reversal cost while leaving the ranking gain uncertain. Measuring the gain directly changes what the same kind of endpoint comparison can justify.\par
+\topic{References}
+{\small\hangindent=1.7em 1. An, J., Ying, L., Zhu, Y. Why resampling outperforms reweighting for correcting sampling bias with stochastic gradients. arXiv:2009.13447 (2020)\par}
+{\small\hangindent=1.7em 2. Cuturi, M. Sinkhorn distances: Lightspeed computation of optimal transport. In: NeurIPS. vol. 26, pp. 2292--2300 (2013)\par}
+{\small\hangindent=1.7em 3. Elvira, V., Martino, L., Robert, C.P. Rethinking the effective sample size. arXiv:1809.04129 (2018)\par}
+{\small\hangindent=1.7em 4. Ghorbani, A., Zou, J. Data Shapley: Equitable valuation of data for machine learning. In: ICML. pp. 2242--2251 (2019)\par}
+{\small\hangindent=1.7em 5. Hacohen, G., Weinshall, D. On the power of curriculum learning in training deep networks. In: ICML. pp. 2535--2544 (2019)\par}
+
+% Manuscript block 16
+\clearpage
+{\small\hangindent=1.7em 6. He, K., Zhang, X., Ren, S., Sun, J. Deep residual learning for image recognition. In: CVPR. pp. 770--778 (2016)\par}
+{\small\hangindent=1.7em 7. Idrissi, B.Y., Arjovsky, M., Pezeshki, M., Lopez-Paz, D. Simple data balancing achieves competitive worst-group-accuracy. In: CLeaR. pp. 336--351 (2022)\par}
+{\small\hangindent=1.7em 8. Jiang, K., Liang, W., Zou, J.Y., Kwon, Y. OpenDataVal: A unified benchmark for data valuation. In: NeurIPS. vol. 36, pp. 28624--28647 (2023)\par}
+{\small\hangindent=1.7em 9. Jo, S.H., Kim, S., Yun, W., Chae, M. Optimal transport reweighting for robust learning under spurious correlations and label noise. arXiv:2610.01028 (2026)\par}
+{\small\hangindent=1.7em 10. Just, H.A., Kang, F., Wang, J.T., Zeng, Y., Ko, M., Jin, M., Jia, R. LAVA: Data valuation without pre-specified learning algorithms. In: ICLR (2023)\par}
+{\small\hangindent=1.7em 11. Katharopoulos, A., Fleuret, F. Not all samples are created equal: Deep learning with importance sampling. In: ICML. pp. 2525--2534 (2018)\par}
+{\small\hangindent=1.7em 12. Kirichenko, P., Izmailov, P., Wilson, A.G. Last layer re-training is sufficient for robustness to spurious correlations. In: ICLR (2023)\par}
+{\small\hangindent=1.7em 13. Kish, L. Survey Sampling. John Wiley & Sons (1965)\par}
+{\small\hangindent=1.7em 14. Levy, D., Carmon, Y., Duchi, J.C., Sidford, A. Large-scale methods for distributionally robust optimization. In: NeurIPS. vol. 33, pp. 8847--8860 (2020)\par}
+{\small\hangindent=1.7em 15. Liu, E.Z., Haghgoo, B., Chen, A.S., Raghunathan, A., Koh, P.W., Sagawa, S., Liang, P., Finn, C. Just train twice: Improving group robustness without training group information. In: ICML. pp. 6781--6792 (2021)\par}
+{\small\hangindent=1.7em 16. Liu, Z., Mao, H., Wu, C.Y., Feichtenhofer, C., Darrell, T., Xie, S. A ConvNet for the 2020s. In: CVPR. pp. 11976--11986 (2022)\par}
+{\small\hangindent=1.7em 17. Loshchilov, I., Hutter, F. Decoupled weight decay regularization. In: ICLR (2019)\par}
+{\small\hangindent=1.7em 18. Lynch, A., Dovonon, G.J.S., Kaddour, J., Silva, R. Spawrious: A benchmark for fine control of spurious correlation biases. arXiv:2303.05470 (2023)\par}
+{\small\hangindent=1.7em 19. Martino, L., Elvira, V., Louzada, F. Effective sample size for importance sampling based on discrepancy measures. Signal Processing 131, 386--401 (2017)\par}
+{\small\hangindent=1.7em 20. Sagawa, S., Koh, P.W., Hashimoto, T.B., Liang, P. Distributionally robust neural networks for group shifts: On the importance of regularization for worst-case generalization. In: ICLR (2020)\par}
+{\small\hangindent=1.7em 21. Sorscher, B., Geirhos, R., Shekhar, S., Ganguli, S., Morcos, A. Beyond neural scaling laws: Beating power law scaling via data pruning. In: NeurIPS. vol. 35 (2022)\par}
+{\small\hangindent=1.7em 22. Strobl, C., Boulesteix, A.L., Kneib, T., Augustin, T., Zeileis, A. Conditional variable importance for random forests. BMC Bioinformatics 9, 307 (2008)\par}
+{\small\hangindent=1.7em 23. Yang, Y., Zhang, H., Katabi, D., Ghassemi, M. Change is hard: A closer look at subpopulation shift. In: ICML. pp. 39584--39622 (2023)\par}
+{\small\hangindent=1.7em 24. Yenamandra, S., Ramesh, P., Prabhu, V., Hoffman, J. FACTS: First amplify correlations and then slice to discover bias. In: ICCV. pp. 4794--4804 (2023)\par}
+{\small\hangindent=1.7em 25. Zhang, X., He, Y., Xu, R., Yu, H., Shen, Z., Cui, P. NICO++: Towards better benchmarking for domain generalization. In: CVPR. pp. 16036--16047 (2023)\par}
+\end{document}

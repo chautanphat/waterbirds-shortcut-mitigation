@@ -1,0 +1,12 @@
+\section{Introduction}
+\label{sec:intro}
+
+Suppose a classifier sees few dachshunds on snow. A sampler can give that group more training draws, but it still has to decide which images to show most often. Consider two such samplers that assign the same probabilities to different images within the group. They agree on effective sample size (ESS), the probability of drawing the group and the expected number of distinct images seen in it. Will the classifiers they train be equally accurate on the weakest group?
+
+POTER~\cite{poter} uses class-conditioned optimal transport (OT) to score training images against a reference drawn from validation groups where the usual class--context association breaks down. Its weights can change both the frequency of a group and the relative frequency of images within it. We study the latter by randomly permuting the final probabilities within each class--context group and retraining from initialization. This comparison tests the value of the original image ranking relative to random reassignment at fixed group exposure.
+
+\paragraph{Evidence across three allocations.}
+The original assignment yields higher mean worst-group accuracy (WGA) under Fast-DRO on RoadVehicles truck-rare, NICO++ B2 and a derived Spawrious split. We also compare the same assignments under cross-entropy on B2 and Spawrious. On B2 the mean difference changes sign across losses. On Spawrious both losses favor the original assignment by roughly six points. This distinction matters when assessing whether a sampler's performance depends on its pairing with a particular loss.
+
+\paragraph{What the controls preserve.}
+We derive the attainable ESS under class balancing, decompose concentration across and within groups, and measure the probability assigned to conflicting contexts. We then compare two interventions. Permutation within classes allows probability to move between groups. Permutation within groups fixes each group's entire weight distribution. Source-level coverage audits on RoadVehicles and validation replays on truck-rare and B2 document additional variation due to reused images and checkpoint selection.

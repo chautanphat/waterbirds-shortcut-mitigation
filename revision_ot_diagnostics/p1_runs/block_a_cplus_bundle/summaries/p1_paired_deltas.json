@@ -1,0 +1,49 @@
+{
+  "paired_contrasts": [
+    {
+      "block": "block_cplus_8x_car_rare",
+      "contrast": "Matched - Nominal",
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "per_seed_pp": [
+        7.78,
+        -2.22,
+        5.56
+      ],
+      "mean_pp": 3.7
+    },
+    {
+      "block": "block_cplus_8x_car_rare",
+      "contrast": "PerClass - Nominal",
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "per_seed_pp": [
+        5.56,
+        -1.11,
+        5.56
+      ],
+      "mean_pp": 3.33
+    },
+    {
+      "block": "block_cplus_8x_car_rare",
+      "contrast": "PerClass - Matched",
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "per_seed_pp": [
+        -2.22,
+        1.11,
+        0.0
+      ],
+      "mean_pp": -0.37
+    }
+  ]
+}

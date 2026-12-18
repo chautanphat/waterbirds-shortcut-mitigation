@@ -1,0 +1,60 @@
+% Complete standalone ~22-page diagnostic manuscript (Springer LNCS / Journal-ready layout).
+% Compiles cleanly on Overleaf (pdfLaTeX) or Tectonic with zero supplement conditionals.
+\documentclass[runningheads]{llncs}
+%
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{placeins}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.72}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+
+\begin{document}
+%
+\title{Before You Train: Concentration, Coverage, and Validation Diagnostics for Class-Balanced Importance Reweighting under Subpopulation Shift}
+\titlerunning{Diagnostics for Class-Balanced Importance Reweighting}
+%
+\author{Anonymous Author(s)}
+\authorrunning{Anonymous Author(s)}
+\institute{Anonymous Institution}
+\maketitle
+%
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_setup}
+\input{sections/04_concentration}
+\input{sections/05_empirical_regimes}
+\input{sections/06_exposure_audit}
+\input{sections/07_validation_selection}
+\input{sections/08_protocol_limitations_conclusion}
+%
+\FloatBarrier
+\bibliographystyle{splncs04}
+\bibliography{references}
+%
+\clearpage
+\appendix
+\input{sections/09_appendix_audit}
+\end{document}

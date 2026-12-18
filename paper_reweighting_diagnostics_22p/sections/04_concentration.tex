@@ -1,0 +1,93 @@
+\section{Diagnostic 1: Concentration Ceilings, Harmonic Coupling, and Reference-Relative Calibration}
+\label{sec:concentration}
+
+\subsection{Exact Stratified ESS Decomposition and Two-Sided Failure Modes}
+With normalized draw probabilities $p_i = q_y r_i$, Kish's within-class and global effective sample sizes~\cite{kish1965} are
+\begin{equation}
+    E_y = \frac{1}{\sum_{i:y_i=y} r_i^2},
+    \qquad
+    e_y = \frac{E_y}{n_y} \in \left[\frac{1}{n_y},\, 1\right],
+    \qquad
+    E = \frac{1}{\sum_{i=1}^N p_i^2}.
+    \label{eq:ess_basics}
+\end{equation}
+Substituting $p_i = q_y r_i$ yields the exact classical stratified ESS identity~\cite{kish1965,owen2013}:
+\begin{equation}
+    \frac{1}{E} = \sum_{y=1}^{K} \frac{q_y^2}{E_y} = \sum_{y=1}^{K} \frac{q_y^2}{n_y\, e_y}.
+    \label{eq:ess_exact_id}
+\end{equation}
+Whenever class masses $q_y$ are fixed, Eq.~\eqref{eq:ess_exact_id} imposes two hard operational limits before training:
+\begin{enumerate}
+    \item \textbf{Attainable Global Ceiling ($E_{\max}$):} Since $e_y \le 1$ (with equality iff $r_i=1/n_y$), global ESS satisfies
+    \begin{equation}
+        E \;\le\; E_{\max} \;\triangleq\; \frac{1}{\sum_{y=1}^K q_y^2 / n_y},
+        \qquad
+        \frac{E_{\max}}{N} \;\overset{q_y=1/K}{=}\; \frac{K^2}{N \sum_{y=1}^K n_y^{-1}} \;=\; \frac{\mathrm{HM}(n)}{\mathrm{AM}(n)} \;\le\; 1,
+        \label{eq:e_max}
+    \end{equation}
+    with equality iff all classes have equal size. Any target $\tau_{\text{glob}} > E_{\max}/N$ is algebraically infeasible.
+    \item \textbf{Normalized Concentration ($E/E_{\max}$):} Setting $a_y = (q_y^2/n_y)/\sum_j(q_j^2/n_j)$, Eqs.~\eqref{eq:ess_exact_id}--\eqref{eq:e_max} give
+    \begin{equation}
+        \frac{E}{E_{\max}} \;=\; \left(\sum_{y=1}^K \frac{a_y}{e_y}\right)^{-1}.
+        \label{eq:normalized_ess}
+    \end{equation}
+    Thus $E/E_{\max}$ is a weighted harmonic mean of within-class ESS fractions $e_y$; setting every $e_y=\tau$ maps to $E_{\text{target}}/N = \tau \cdot \mathrm{HM}(n)/\mathrm{AM}(n)$.
+\end{enumerate}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_too_sharp_too_flat.pdf}
+\caption{\textbf{Two-Sided Failure Modes of Class-Balanced OT Reweighting.} \textbf{(a)~Too Sharp:} Default POTER ($\alpha=0.10$) performs strongly on binary Waterbirds ($M=2$, $90.9\%$~\cite{poter}), but falls below ERM on $4\times 8$ RoadVehicles Hard ($62.2\%$ legacy; $57.0\%$ clean disjoint) and stalls at ERM on real-photo $6\times 6$ NICO++95 ($32.7\%$). Calibrated OT + Fast-DRO ($\rho=0.50$) recovers $+23.3$\,pp on clean Hard and $+27.3$\,pp on NICO++95 (bundled intervention). \textbf{(b)~Too Flat:} On clean $8\times$ truck-rare ($n=[500,375,125,1{,}000]$, $q_y=1/4$), $E_{\max}/N = 58.5\%$; targeting $E/N=43\%$ pushes all four classes into $70.5$--$75.6\%$ within-class ESS, whereas Matched ($E/N=25.17\%$, $E/E_{\max}=43\%$) and Per-Class preserve $\sim 43\%$.}
+\label{fig:mechanism}
+\end{figure}
+
+Figure~\ref{fig:mechanism} contrasts both extremes. At the \emph{Too Sharp} end, transferring $\alpha=0.10$ from $M=2$ to $M\in\{6,8\}$ collapses within-class ESS and starves major groups. At the \emph{Too Flat} end, targeting nominal $E/N=0.43$ at $8\times$ ($E_{\max}/N=58.54\%$) implicitly requests $E/E_{\max}=73.46\%$, pushing all four classes into $70.5$--$77.1\%$ within-class ESS (and $75.96$--$81.94\%$ on $12\times$ B2 where $E_{\max}/N=53.33\%$). Within each class, $e_y$ is in exact bijection with Pearson $\chi^2$-divergence against uniformity $u_y$~\cite{cortes2010,martino2017}:
+\begin{equation}
+    D_{\chi^2}(r_y \,\|\, u_y) \;=\; n_y \sum_{i:y_i=y} r_i^2 - 1 \;=\; \frac{1}{e_y} - 1,
+    \qquad
+    |q_S - p| \;\le\; \sqrt{\left(\frac{1}{e_y}-1\right) p(1-p)},
+    \label{eq:pearson_chi2}
+\end{equation}
+bounding the mass shift $|q_S-p|$ of any subgroup $S\subset \mathcal{D}_y$ of frequency $p=|S|/n_y$. Flattening $e_y$ from $0.43$ to $0.735$ slashes $D_{\chi^2}$ from $1.33$ to $0.36$, cutting the attainable mass-redistribution radius nearly in half.
+
+\subsection{Residual Count Sensitivity and Reference-Relative Calibration ($C_{\mathrm{ref}}$)}
+Even after normalizing to $E/E_{\max}$, Eq.~\eqref{eq:normalized_ess} retains inverse-count weights $a_y \propto q_y^2/n_y$. With $K=2$, $q=(1/2,1/2)$, $n=(4,4)$, and $e=(1,1/2)$, we get $E/E_{\max}=2/3$; replicating class~2 twice ($n'=(4,8)$) and halving each copy's probability preserves $e=(1,1/2)$ yet shifts $E/E_{\max}$ to $3/4$. Measuring concentration directly against the class-balanced reference $p_{0,i}=q_{y_i}/n_{y_i}$ removes this residual count weight:
+\begin{equation}
+    C_{\mathrm{ref}}(p) \;\triangleq\; \frac{1}{1 + D_{\chi^2}(p \,\|\, p_0)} \;=\; \left(\sum_{y=1}^K \frac{q_y}{e_y}\right)^{-1} \;\le\; 1,
+    \label{eq:c_ref}
+\end{equation}
+achieving exact invariance under class-wise uniform replication ($C_{\mathrm{ref}}=2/3$ before and after replication) and coinciding with $E/E_{\max}$ whenever $q_y \propto n_y$ or all $e_y$ match.
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{\textbf{Pre-Training CPU Audit: RCC ($C_{\mathrm{ref}}=0.43$) vs.\ Global Matched ($E/E_{\max}=0.43$).} On MAD-standardized real OT caches (top), RCC and Matched are near-duplicates ($\mathrm{TV}\le 1.19\%$, $r\ge 0.9995$). Under heterogeneous class score dispersions (bottom), they diverge sharply ($\mathrm{TV}=10.6$--$13.8\%$ at $8\times$; up to $18.0\%$ at $16\times$). $\Delta\text{Conf}$ (pp) and $\Delta\text{Occ}$ (images/epoch) are RCC minus Matched.}
+\label{tab:rcc_p0}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Setting & $T_{\text{Match}}$ & $T_{\text{RCC}}$ & Match $C_{\mathrm{ref}}$ & RCC $E/E_{\max}$ & TV (\%) & $\Delta\text{Conf}$ & $\Delta\text{Occ}$ \\
+\midrule
+NICO++ B2 ($N=5{,}400$) & 1.600 & 1.653 & 40.70\% & 45.39\% & \textbf{1.19} & $-0.29$ & $+29.2$ \\
+RV $8\times$ truck-rare ($N=2{,}000$) & 1.719 & 1.697 & 43.92\% & 42.03\% & \textbf{0.44} & $+0.13$ & $-4.0$ \\
+RV $8\times$ car-rare ($N=2{,}000$) & 1.583 & 1.573 & 43.40\% & 42.60\% & \textbf{0.22} & $+0.06$ & $-2.0$ \\
+\midrule
+Sweep $8\times$ homogeneous MAD & 0.284 & 0.299 & 41.59\% & 44.34\% & 1.42 & -- & $+13.0$ \\
+Sweep $8\times$ rare-sharp & 0.881 & 0.550 & 56.65\% & 30.71\% & \textbf{10.86} & -- & $-78.5$ \\
+Sweep $8\times$ rare-flat & 0.286 & 0.470 & 29.53\% & 57.81\% & \textbf{13.84} & -- & $+138.0$ \\
+Sweep $8\times$ bimodal-rare & 1.558 & 1.015 & 59.76\% & 27.42\% & \textbf{10.65} & -- & $-75.4$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Pre-Training CPU Audit of RCC vs.\ Global Matched.}
+Before spending GPU budget on an additional sampler, we audited a shared-temperature solver targeting $C_{\mathrm{ref}}(T)=\tau$ (\textbf{RCC}) against Global Matched on frozen NICO++ B2 scores and exact unclipped score recoveries for clean $8\times$ truck-rare and car-rare (reproducing all $18$ archived baseline probability vectors within $2.08\times 10^{-11}$ total variation), using a pre-locked screening threshold of $5\%$ image TV or $1$\,pp group TV / conflict-mass shift. Across all $14$ targets $\tau\in[0.10,0.70]$, RCC met every target within $10^{-12}$ error and maintained $|\Delta T|=0.00000$ under $1\times$--$4\times$ unequal class replication (vs.\ $0.0205$ for Matched and $97.32$ for Nominal). Yet on the MAD-standardized real caches at $\tau=0.43$ (Table~\ref{tab:rcc_p0}), tight class ESS clustering ($\mathrm{SD}(e_y)=3.3$--$5.0$\,pp) makes RCC and Matched nearly identical (\textbf{$0.22$--$1.19\%$ TV}, $r\ge 0.9995$; max $\le 2.55\%$ across $[0.10,0.70]$). By contrast, scaling one class's score dispersion by $0.5\times$ or $2\times$ lifts real-score TV to $6.24$--$7.77\%$, and $8\times$--$16\times$ heterogeneous sweeps reach \textbf{$10.6$--$18.0\%$ TV}. We therefore retain RCC as a pre-training diagnostic rather than wasting GPU fits on a near-duplicate sampler here, while pinpointing exactly when $C_{\mathrm{ref}}$ matters. Figure~\ref{fig:b2_sweep} shows the corresponding CPU operational sweep across $\tau\in[0.10,0.70]$ on frozen B2 scores, where Nominal hits infeasibility at $\tau\ge 0.55$ while Matched remains exact throughout.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/b2_score_sweep.pdf}
+\caption{\textbf{Pre-Training CPU Operational Feasibility Sweep on Frozen NICO++ B2 Scores ($\tau\in[0.10,0.70]$).} Red shading marks targets algebraically infeasible for Nominal ($E_{\max}/N=53.33\%$). Shaded bands show $[\min_y e_y, \max_y e_y]$. At $\tau=0.43$, Nominal pushes class ESS to $75.96$--$81.94\%$, whereas Matched holds $E/E_{\max}=43.0\%$ ($e_y\in[35.05\%,50.02\%]$).}
+\label{fig:b2_sweep}
+\end{figure}

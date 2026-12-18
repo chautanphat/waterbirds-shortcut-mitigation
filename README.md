@@ -1,6 +1,8 @@
-# Dual-$\chi^2$ POTER: Diagnosing and Stabilizing Optimal-Transport Reweighting under Multi-Class Spurious Correlations
+# POTER Diagnostics: Attainable Effective Sample Size under Class Balancing
 
-Official code, diagnostic testbed (**RoadVehicles $4\times 8$**), audited experiment logs, solver unit tests, and Springer LNCS manuscript for **Dual-$\chi^2$ POTER**.
+Code, diagnostic testbed (**RoadVehicles $4\times 8$**), experiment artifacts, solver checks, and the current Springer LNCS diagnostic manuscript on **attainable ESS in class-balanced OT reweighting**.
+
+The active paper is [paper_ot_diagnostics/main.tex](paper_ot_diagnostics/main.tex). Its focus is the interpretation of `E/E_max`, controlled changes to the ESS denominator, and comparison with transferred or validation-selected temperatures. The [updated E1–E5 plan](revision_ot_diagnostics/CORE_B_REVISION_E1_E5_HANDOFF.md) records available E1/E2 results and the remaining E3/E4/E5 checks; the [submission checklist](revision_ot_diagnostics/STOP_GO_CHECKLIST.md) remains open. Earlier method, sampling and benchmark manuscripts are development alternatives, not separate submission-ready papers. The result table below is historical method context; consult the active paper for protocol-specific comparisons.
 
 ## Repository Structure
 

@@ -1,0 +1,25 @@
+{
+  "python": "3.10.22",
+  "numpy": "1.26.4",
+  "pandas": "2.3.3",
+  "inputs": {
+    "data/roadvehicles/data/final_dataset/composite_manifest.parquet": "3123e1b5d38be7e1a54a3b4985a0b7086905cb570492417d2f7efed083331c7d",
+    "revision_ot_diagnostics/extracted/nico_b2_e2/b2_manifest.csv": "45cf4b65d45e7b2d02c8b0102f9c0d3704d89ee6d9101c843ee8058766efb4eb",
+    "revision_ot_diagnostics/evidence/rcc_p0/probabilities_primary_targets.csv": "fdb9034179a0cd10fdfdc3b6a230e7c7b2f45b95afd85a25133098b78e70b470",
+    "revision_ot_diagnostics/evidence/unified_run_ledger.csv": "a4b39db5077450659bdc9463c3f6d01de694f761e40bb0b24b10ebb68317ae26"
+  },
+  "audit_script_sha256": "2856bcb86bd5188be7c2e26a95d20e1df0ead25e86e5525e4d08d5f7b8d9d548",
+  "analytical_identity_absolute_tolerance": 1e-10,
+  "meaning_of_draws": "IID replacement draws equal to train inventory",
+  "permutations_per_vector": 1000,
+  "seeds": {
+    "Truck-rare": 926043,
+    "NICO++ B2": 926044
+  },
+  "training_runs_linked": 18,
+  "unique_weight_vectors": 8,
+  "source_coverage_unavailable": [
+    "NICO++ B2"
+  ],
+  "status": "passed"
+}

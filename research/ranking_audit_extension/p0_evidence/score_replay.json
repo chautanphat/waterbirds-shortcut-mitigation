@@ -1,0 +1,18 @@
+{
+  "reference_commit": "a4a46ffe3d08c7453b67bb19c394baa7b7a58e0a",
+  "upstream_sha256": "a9536550837d128a671b2aab30d55e9437ece53d728bee40e8bddf47071d2391",
+  "local_sha256": "6c820ee7b1ae2ff25879a7ce93263e13f99e567548feb5f3e3b6afcac23b650b",
+  "nico_sha256": "0ef34dba8ae8eaf666d25ee66e9bca9ef96dbe193761b4761a1e4e3f3a61dd67",
+  "solver_core_equal": true,
+  "torch": "2.5.1",
+  "threads": 8,
+  "nico_matching_paths": 7920,
+  "verified_images": 4800,
+  "weights_sha256": "0676ba61b6795bbe1773cffd859882e5e297624d384b6993f7c9e683e722fb8a",
+  "max_score_error": 9.977577376929503e-05,
+  "rho": 0.9999999984999999,
+  "feature_hash": "18eb2fb70d7f6c66fbaa32e2bd5a2cdce223f673cf0d792132b8723b1040147b",
+  "sensitivity_tv": 0.01905995679606313,
+  "log_ess": 503.4146355550591,
+  "mean_group_rho": 0.989317597262704
+}

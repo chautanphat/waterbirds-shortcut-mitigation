@@ -1,0 +1,92 @@
+{
+  "dataset": "RoadVehicles_MatrixCHard",
+  "method": "poter",
+  "seed": 3,
+  "epochs": 300,
+  "batch_size": 128,
+  "lr": 1e-05,
+  "weight_decay": 1.0,
+  "f_power": null,
+  "auto_ess_tau": 0.43,
+  "global_auto_ess_tau": null,
+  "class_balanced": null,
+  "clip_cap": 20.0,
+  "reg_scale": 0.03,
+  "robust_step_size": null,
+  "fast_dro_rho": 0.5,
+  "amp_fp16": true,
+  "augment_data": true,
+  "metadata_sha256": "9ac12516dc0f4562288330139109b9d8c7821b7f02e61004b1396df22af41903",
+  "cache_sha256": "a556bd3154513152c762478613d8e0f51910698938d782cbd056f1ea335bccd5",
+  "ot_summary": {
+    "mode": "auto_ess_l1",
+    "f_power": null,
+    "auto_ess_tau": 0.43,
+    "global_auto_ess_tau": null,
+    "clip_cap": 20.0,
+    "reg_scale": 0.03,
+    "mean_A": 0.9248,
+    "mean_N": 1.4794,
+    "mean_C": 2.5175,
+    "ratio_C_over_A": 2.722,
+    "max_w": 18.899,
+    "ess": 860.0,
+    "ess_pct": 43.0,
+    "auto_ess_details": {
+      "mode": "auto_ess_l1",
+      "target_ess_ratio": 0.43,
+      "target_chi2": 1.3256,
+      "clip_cap": 20.0,
+      "global_ess": 860.0,
+      "global_ess_pct": 43.0,
+      "mean_temp_mad": 1.5771,
+      "mean_alpha_equiv": 0.36095,
+      "per_class": {
+        "0": {
+          "n": 500,
+          "temp_mad": 1.50548,
+          "alpha_equiv": 0.35575,
+          "ess": 215.0,
+          "ess_pct": 43.0,
+          "target_reached": true,
+          "fallback_reason": null,
+          "chi2": 1.3256,
+          "max_w": 10.799
+        },
+        "1": {
+          "n": 500,
+          "temp_mad": 1.44289,
+          "alpha_equiv": 0.37981,
+          "ess": 215.0,
+          "ess_pct": 43.0,
+          "target_reached": true,
+          "fallback_reason": null,
+          "chi2": 1.3256,
+          "max_w": 8.583
+        },
+        "2": {
+          "n": 500,
+          "temp_mad": 1.42658,
+          "alpha_equiv": 0.39422,
+          "ess": 215.0,
+          "ess_pct": 43.0,
+          "target_reached": true,
+          "fallback_reason": null,
+          "chi2": 1.3256,
+          "max_w": 8.162
+        },
+        "3": {
+          "n": 500,
+          "temp_mad": 1.93346,
+          "alpha_equiv": 0.31401,
+          "ess": 215.0,
+          "ess_pct": 43.0,
+          "target_reached": true,
+          "fallback_reason": null,
+          "chi2": 1.3256,
+          "max_w": 18.899
+        }
+      }
+    }
+  }
+}

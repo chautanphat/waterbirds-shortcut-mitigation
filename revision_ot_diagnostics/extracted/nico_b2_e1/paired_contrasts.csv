@@ -1,0 +1,7 @@
+contrast,left,right,seed,wga_pp,avg_pp
+matched_minus_nominal,matched,nominal,1,2.0,-0.055555555555557135
+matched_minus_nominal,matched,nominal,2,6.0,0.44444444444444287
+matched_minus_nominal,matched,nominal,3,5.999999999999993,-0.1666666666666572
+perclass_minus_nominal,perclass,nominal,1,0.0,-0.7777777777777857
+perclass_minus_nominal,perclass,nominal,2,3.999999999999993,0.6111111111111143
+perclass_minus_nominal,perclass,nominal,3,3.999999999999993,0.6666666666666714

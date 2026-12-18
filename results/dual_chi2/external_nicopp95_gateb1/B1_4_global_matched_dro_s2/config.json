@@ -1,0 +1,113 @@
+{
+  "dataset": "NICOpp95_FACTS",
+  "n_classes": 6,
+  "n_groups": 36,
+  "method": "poter",
+  "seed": 2,
+  "epochs": 100,
+  "batch_size": 128,
+  "lr": 1e-05,
+  "weight_decay": 1.0,
+  "f_power": null,
+  "auto_ess_tau": null,
+  "global_auto_ess_tau": 0.3639,
+  "ref_distance_ess_tau": null,
+  "class_balanced": null,
+  "clip_cap": 20.0,
+  "reg_scale": 0.03,
+  "robust_step_size": null,
+  "fast_dro_rho": 0.5,
+  "amp_fp16": true,
+  "augment_data": true,
+  "manifest_sha256": "3c98c364fc076a58f5aa80d0f5be45cae2dd8f521b9a3e54e1532e5fe01dc0b1",
+  "cache_sha256": "03ccf30e82c5e6caeca7224734d5bb6bdcbc36eaada120b96d7f383f184fd5bd",
+  "ot_summary": {
+    "mode": "global_auto_ess",
+    "f_power": null,
+    "auto_ess_tau": null,
+    "global_auto_ess_tau": 0.3639,
+    "clip_cap": 20.0,
+    "reg_scale": 0.03,
+    "mean_A": 0.9443,
+    "mean_C": 2.0951,
+    "ratio_C_over_A": 2.219,
+    "max_w": 22.543,
+    "ess": 3536.0,
+    "ess_pct": 36.39,
+    "per_class_ess_pct": {
+      "mammals": 30.38,
+      "birds": 27.67,
+      "plants": 55.87,
+      "airways": 49.44,
+      "waterways": 48.13,
+      "landways": 43.28
+    },
+    "auto_ess_details": {
+      "mode": "global_auto_ess",
+      "target_ess_ratio": 0.3639,
+      "target_chi2": 1.748,
+      "clip_cap": 20.0,
+      "shared_temp_mad": 1.49077,
+      "global_ess": 3536.02,
+      "global_ess_pct": 36.39,
+      "target_reached": true,
+      "fallback_reason": null,
+      "per_class": {
+        "0": {
+          "n": 3232,
+          "temp_mad": 1.49077,
+          "alpha_equiv": 0.23093,
+          "ess": 981.86,
+          "ess_pct": 30.38,
+          "chi2": 2.2917,
+          "max_w": 10.084
+        },
+        "1": {
+          "n": 1658,
+          "temp_mad": 1.49077,
+          "alpha_equiv": 0.25015,
+          "ess": 458.75,
+          "ess_pct": 27.67,
+          "chi2": 2.6142,
+          "max_w": 19.699
+        },
+        "2": {
+          "n": 836,
+          "temp_mad": 1.49077,
+          "alpha_equiv": 0.37302,
+          "ess": 467.05,
+          "ess_pct": 55.87,
+          "chi2": 0.7899,
+          "max_w": 22.168
+        },
+        "3": {
+          "n": 1161,
+          "temp_mad": 1.49077,
+          "alpha_equiv": 0.39948,
+          "ess": 573.99,
+          "ess_pct": 49.44,
+          "chi2": 1.0227,
+          "max_w": 9.451
+        },
+        "4": {
+          "n": 1390,
+          "temp_mad": 1.49077,
+          "alpha_equiv": 0.38069,
+          "ess": 668.94,
+          "ess_pct": 48.13,
+          "chi2": 1.0779,
+          "max_w": 11.636
+        },
+        "5": {
+          "n": 1440,
+          "temp_mad": 1.49077,
+          "alpha_equiv": 0.28112,
+          "ess": 623.27,
+          "ess_pct": 43.28,
+          "chi2": 1.3104,
+          "max_w": 22.543
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+RoadVehicles source recovery record — 2026-12-08
+
+Located generator notebook:
+  road_vehicles_4x8_poter/kaggle_run_roadvehicles_4x8.ipynb
+Cell 3 searches /kaggle/input for foregrounds.zip and backgrounds.zip,
+then falls back to this Drive folder:
+  https://drive.google.com/drive/folders/1pvImdtpPvSuCsHPrQvt1yrosRmv8N9gH
+The folder opened as "dataset" in an unauthenticated browser, but showed
+no files. This does not establish deletion or authenticated visibility.
+No Kaggle kernel owner/URL was recovered from the local notebook.
+
+Production preflight timestamp: 2026-11-22T14:55:43+00:00.
+Foregrounds: 8192848404 bytes
+SHA256: 1938b9a81c5e10386986ce95d4ccc2724264eaeccb1c86425b20ccc6fd08442d
+Backgrounds: 551268640 bytes
+SHA256: 6b993fa062022e0ca7df26ca1eebcb6e0b5bc246824c646f35198358c1d4c8fc
+Original raw files: /kaggle/temp/rv4x8_scratch/data/raw/
+Original matte bank: /kaggle/temp/rv4x8_scratch/data/work/matte_fg/
+Project output: /kaggle/working/road_vehicles_4x8_poter
+Notebook mentions code input example: roadvehicles-4x8-code.
+
+Recovery order:
+1. In the owner's Drive, inspect the linked folder, Trash, and search both
+   archive filenames. Do not delete or change sharing to perform recovery.
+2. In the owner's Kaggle Code, look around 22 November 2026 for the generator
+   notebook; inspect saved versions, attached datasets, and output files.
+   Search for roadvehicles, rv4x8, foregrounds.zip, backgrounds.zip.
+3. If found, compare archive SHA256 values before any replay. Inspect saved
+   outputs for mattes and a pinned model/cache snapshot. /kaggle/temp paths
+   in logs alone do not prove those files survived the original session.
+4. Run the packaged 96-image replay, then all 12,000 images only after the
+   smoke test. Preserve mismatches and report any checkpoint substitution.
+
+If originals cannot be recovered, retain the limitation in the paper.
+Re-training on the frozen dataset and validating its splits remain possible.
+A fresh source build is a new dataset version and cannot retroactively prove
+byte-identical recovery of the historical images.
+
+Public release status: local code/metadata package only. No anonymous public
+repository or independently accessible source image release verified.

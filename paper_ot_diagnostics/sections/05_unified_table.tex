@@ -1,0 +1,16 @@
+\begin{table}[tbp]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Global Nominal to Global Matched at fixed scores and Fast-DRO. WGA is the three-seed mean. Worst-4 and overall accuracy changes are in percentage points. Parent ESS values marked $^*$ are implied by archived $E/N$ targets of 0.4306 and 0.3639. The other ESS values come from stored probabilities.}
+\label{tab:unified}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Allocation & Ceiling (\%) & $E/E_{\max}$ (\%) & WGA (\%) & $\Delta$Worst-4 & $\Delta$Avg \\
+\midrule
+Truck-rare & 58.54 & $73.46\to43.00$ & $60.37\to67.78$ & $+5.74$ & $+2.04$ \\
+Car-rare   & 58.54 & $73.46\to43.00$ & $55.19\to58.89$ & $+2.59$ & $-1.79$ \\
+NICO++ B2  & 53.33 & $80.63\to43.00$ & $56.67\to61.33$ & $+3.33$ & $+0.07$ \\
+NICO++ parent & 84.51 & $50.95^*\to43.06^*$ & $60.00\to59.33$ & $-0.17$ & $-0.11$ \\
+\bottomrule
+\end{tabular}
+\end{table}

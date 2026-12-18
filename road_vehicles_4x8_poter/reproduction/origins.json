@@ -1,0 +1,22 @@
+{
+  "raw_archives": {
+    "foreground": {
+      "size_bytes": 8192848404,
+      "sha256": "1938b9a81c5e10386986ce95d4ccc2724264eaeccb1c86425b20ccc6fd08442d"
+    },
+    "background": {
+      "size_bytes": 551268640,
+      "sha256": "6b993fa062022e0ca7df26ca1eebcb6e0b5bc246824c646f35198358c1d4c8fc"
+    }
+  },
+  "input_sha256": {
+    "archived_composite_manifest.parquet": "3123e1b5d38be7e1a54a3b4985a0b7086905cb570492417d2f7efed083331c7d",
+    "production_pipeline.yaml": "435c90703b8fb947be866755edc33be52a650025ff44b331ef3bdaff9efa554d",
+    "results/dual_chi2/matrix_c_moderate/erm_s1/test_predictions.csv": "82611d96aaa46ed0206fd955425f8fe36f553fd3e53b9bf94bb29088b6233aed",
+    "results/dual_chi2/matrix_c_moderate/erm_s2/test_predictions.csv": "958d6fbf9f09e509c86cab9ea6afcd26532708e707a8a7328d230b1fd221865a",
+    "results/dual_chi2/matrix_c_moderate/erm_s3/test_predictions.csv": "089b804d8fcf757fa964e8dad78c559a891cd68c9284a1a59272d8c52de88702",
+    "results/matrix_c_hard/exact_matrix_c_300ep/erm_s1/test_predictions.csv": "40ccf600043e17cdee17cf57ff5089f5892c2e5cc350f8181fd2e85bd16253ba",
+    "results/matrix_c_hard/exact_matrix_c_300ep/erm_s2/test_predictions.csv": "916c7491925fc340fbda661a373d9803fb150baf77b41aced4c8b7c87f6dbcba",
+    "results/matrix_c_hard/exact_matrix_c_300ep/erm_s3/test_predictions.csv": "b7517537edfd11c7eb84c7d9f0cc11b235785e694e9e8c777bfcf8657b684205"
+  }
+}

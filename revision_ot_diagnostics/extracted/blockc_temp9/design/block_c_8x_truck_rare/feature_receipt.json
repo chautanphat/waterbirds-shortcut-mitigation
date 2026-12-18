@@ -1,0 +1,11 @@
+{
+  "fingerprint": {
+    "feature_metadata_sha256": "c3ef3c01e80623016d2c441774e563b9d072c2f08d0dfd0268feb53a99ee9856",
+    "extractor_sha256": "4a1b35bfe7b9ccb17a6659fe43bac6a14c8c9cccbd0a3a018ce54efbbe50e652",
+    "ref_per_group": "4:30,6:30,7:30,9:30,12:30,15:30,17:30,22:30,23:30,24:30,25:30,27:30,28:30,29:30",
+    "ref_seed": 42
+  },
+  "cache_sha256": "cdae7c9a798d7b7f6445d5baf4d78980c146af0da538280f38a5d2f3f10635de",
+  "n_train": 2000,
+  "n_ref": 420
+}

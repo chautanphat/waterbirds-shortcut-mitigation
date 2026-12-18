@@ -1,0 +1,37 @@
+\FloatBarrier
+\section{Finite-grid temperature selection and transfer}
+\label{sec:results}
+
+\paragraph{From the sampler path to a decision.}
+On 83 fixed-temperature values each for truck-rare and B2, the capped sampler's ESS and expected distinct-image count increase or stay constant on the evaluated grid, while conflict-group mass has both rising and falling segments (Fig.~\ref{fig:direction1_conflict_path}). On B2, increasing $T$ from 1 to 3.36 raises expected distinct images from 1,766 to 2,696 and lowers conflict-group mass from 29.30\% to 20.27\%. The path shows how the probabilities move. Validation determines which of the trained candidates is selected.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/direction1_conflict_path.pdf}
+\caption{Conflict-group mass along the shared-temperature path with cap 20 and frozen scores. Dots mark trained fixed-temperature grid candidates. The full ESS and coverage paths are in the extended version.}
+\label{fig:direction1_conflict_path}
+\end{figure}
+
+\paragraph{Replay of validation selection.}
+We recompute checkpoint and temperature choices from the per-epoch group accuracy logs. Global Matched uses the development target 43\% of attainable ESS. The fixed-temperature search shares scores, class masses, cap and Fast-DRO with Matched. The three candidates are $\{1,2,4\}$ on truck-rare and $\{1,1.19,3.36\}$ on B2. The B2 grid includes the truck-rare winner and two values chosen on frozen B2 scores. Within each candidate run we rank epochs by validation WGA, mean validation accuracy and then earlier epoch. Across seeds we rank temperatures by mean validation WGA, mean validation accuracy and then smaller $T$. The replay agrees with the archived selections. Published POTER tunes both sharpness and the cap~\cite[Appendix~E.4]{poter}. The comparison here holds the cap fixed.
+
+\begin{table}[tbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Validation and test WGA in the finite-grid comparison (three calibration seeds at fixed Fast-DRO). ESS is relative to its attainable ceiling. A star marks a selected grid endpoint. Fits count destination runs and exclude source tuning. Matched uses validation for checkpoint selection. The transferred $T=1$ is also in the B2 local grid.}
+\label{tab:temperature_diagnostic}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Allocation & Rule & ESS (\%) & Val WGA (\%) & Test WGA (\%) & Fits \\
+\midrule
+Truck-rare & Matched & 43.00 & 55.56 & 67.78 & 3 \\
+           & Local $T=1^*$ & 16.08 & 60.00 & 71.11 & 9 \\
+B2 & Matched & 43.00 & 60.00 & 61.33 & 3 \\
+   & Transfer $T=1$ & 20.57 & 50.00 & 56.67 & 3 \\
+   & Local $T=3.36^*$ & 82.22 & 60.00 & 57.33 & 9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What the finite grids resolve.}
+The local winner gains 3.33 test WGA points relative to Matched on truck-rare and loses 4.00 on B2. Transferring $T=1$ loses 4.67 points against Matched on B2, with paired differences $(2,0,12)$ in favor of Matched. Both searches reached a grid endpoint. On B2, Matched and the local winner both reach 60.00\% validation WGA in every seed and average 86.39\% validation accuracy across the selected checkpoints. At test their WGA is 61.33\% and 57.33\%. With ten selection images per group, one extra correct prediction changes group accuracy by ten points. One to twenty epochs tie at the maximum WGA among these runs. The paired, stratified test-image bootstrap for the B2 Matched advantage gives a 95\% interval of $[-0.67,8.67]$ points conditional on the fitted models. The comparison characterizes the observed grids and validation split.

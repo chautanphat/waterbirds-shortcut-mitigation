@@ -1,0 +1,26 @@
+\section{The RoadVehicles $4\times 8$ Diagnostic Testbed}
+\label{sec:testbed}
+
+To study multi-class OT concentration under controlled shortcut strength and controlled class imbalance over identical evaluation splits, we construct \textbf{RoadVehicles} ($4$ classes $\times$ $8$ backgrounds $= 32$ groups).
+
+\subsection{Regimes: Moderate, Hard, and Controlled Class-Imbalance Subsets}
+\label{sec:regimes}
+
+Each $256\times 256$ composite pairs $y \in \{\textit{car}, \textit{motorcycle}, \textit{truck}, \textit{bicycle}\}$ with $b \in \{\textit{highway}, \textit{parking lot}, \textit{downtown}, \textit{bridge}, \textit{construction site}, \textit{desert road}, \textit{park}, \textit{forest path}\}$ ($g = 8y + b$), partitioned into \textbf{11 \texttt{[A]}}, \textbf{7 \texttt{[N]}}, and \textbf{14 \texttt{[C]}} cells fixed in configuration files prior to model evaluation. All regimes share the exact same balanced validation split ($1{,}920$ images; $60$/group), balanced test split ($2{,}880$ images; $90$/group), and POTER conflicting validation reference subset ($840$ images: all $60$ validation samples per \texttt{[C]} cell, zero train/test overlap, overlapping $43.75\%$ of the validation-selection split per upstream POTER):
+\begin{itemize}
+    \item \textbf{Matrix~C-Moderate ($N_{\text{tr}}=7{,}200$, $1{,}800$/class):} $72\%$ \texttt{[A]}, $14\%$ \texttt{[N]}, $14\%$ \texttt{[C]} ($72$/\texttt{[C]} cell), background Bayes ceiling $\mathrm{Acc}_{\text{bg}}^* = 3{,}852/7{,}200 = 53.50\%$ (Figure~\ref{fig:regimes}a).
+    \item \textbf{Matrix~C-Hard ($N_{\text{tr}}=4{,}000$, $1{,}000$/class):} Deterministic subsample (seed~2026; SHA-256 \texttt{42e35ba2119d...2c216}) with $93\%$ \texttt{[A]}, $3.5\%$ \texttt{[N]}, $3.5\%$ \texttt{[C]} ($10$/\texttt{[C]} cell), ceiling $\mathrm{Acc}_{\text{bg}}^* = 3{,}200/4{,}000 = 80.00\%$ (Figure~\ref{fig:regimes}b).
+    \item \textbf{Controlled Imbalance Subsets ($N_{\text{tr}}=2{,}000$ fixed, $1\times / 2\times / 4\times$):} Source-disjoint subsamples without duplication drawn from Hard/Moderate pools preserving within-class group proportions while varying class totals [\textit{car}, \textit{moto}, \textit{truck}, \textit{bike}] across $1\times$ ($500/500/500/500$), $2\times$ ($333/444/556/667$), and $4\times$ ($220/360/540/880$), isolating imbalance from sample count $N$.
+\end{itemize}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_matrix_c_regimes.pdf}
+\caption{\textbf{RoadVehicles Training Allocations (Exact Manifest Counts).} (a)~Moderate ($7{,}200$ train, ceiling $53.50\%$, $72$/\texttt{[C]} cell). (b)~Hard ($4{,}000$ train, ceiling $80.00\%$, $10$/\texttt{[C]} cell), sharing identical validation ($1{,}920$) and test ($2{,}880$) splits.}
+\label{fig:regimes}
+\end{figure}
+
+\subsection{Audited Source Disjointness and Group-Agnostic Compositing}
+\label{sec:pipeline_audit}
+
+RoadVehicles combines Open Images~V7 vehicles~\cite{openimages} ($23{,}538$ images, $62{,}624$ instances) and Places365 backgrounds~\cite{places365} ($40{,}000$ scenes) via pre-split SHA-256 and perceptual-hash deduplication (Hamming $\le 6$) before a 60\%/16\%/24\% split (seed~42), YOLO11x~\cite{yolo11} background cleaning ($20{,}930$ scenes), BiRefNet~\cite{birefnet} matting ($6{,}716$ cutouts), ground-anchored compositing (scale $[0.35, 0.65]$, Lab harmonization $0.35$), and Qwen2.5-VL-7B~\cite{qwen25vl} plus automated pixel/hash screening across all $4{,}800$ val/test composites ($0$ corrupt files or hash mismatches; $25$ low-contrast/thin-bbox flags). Auditing all $12{,}000$ composites confirms \textbf{zero detected cross-split overlap} in image ID, candidate ID, output SHA-256, foreground source/instance ID, or background source ID ($12{,}000/12{,}000$ unique pairs), and within-class Kruskal--Wallis tests on Test confirm group-agnostic compositing geometry ($19/20$ tests $p > 0.05$; only \textit{truck} Lab strength varies slightly, $p=0.005$). Every 10-image Hard \texttt{[C]} cell contains $10$ distinct cutouts and $10$ distinct backgrounds. Generation code and manifests will be released subject to upstream licenses.

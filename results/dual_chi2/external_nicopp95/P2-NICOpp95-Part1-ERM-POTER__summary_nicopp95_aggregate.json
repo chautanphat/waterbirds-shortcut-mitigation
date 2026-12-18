@@ -1,0 +1,25 @@
+{
+  "dataset": "NICOpp95_FACTS",
+  "manifest_sha256": "3c98c364fc076a58f5aa80d0f5be45cae2dd8f521b9a3e54e1532e5fe01dc0b1",
+  "tau_pred": 0.4306,
+  "methods": {
+    "erm": {
+      "n_seeds": 3,
+      "val_wga_mean": 30.0,
+      "test_avg_mean": 75.3333,
+      "test_avg_sd": 0.3469,
+      "test_wga_mean": 32.6667,
+      "test_wga_sd": 3.0551,
+      "gap_A_minus_C_mean": 23.8666
+    },
+    "poter_a0p10": {
+      "n_seeds": 3,
+      "val_wga_mean": 16.6667,
+      "test_avg_mean": 76.2222,
+      "test_avg_sd": 0.2003,
+      "test_wga_mean": 32.6667,
+      "test_wga_sd": 1.1547,
+      "gap_A_minus_C_mean": 6.5333
+    }
+  }
+}

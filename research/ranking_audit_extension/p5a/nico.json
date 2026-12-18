@@ -1,0 +1,25 @@
+{
+  "split": {
+    "train": 5400,
+    "reference_pool": 360,
+    "reference_conflicting": 300,
+    "selection": 358,
+    "test": 1792,
+    "groups": 36
+  },
+  "images_sha256": "1974c60214867fedb723ee9e2164e17710237e4074980a552d19b357a2413205",
+  "rng": "Per-epoch SeedSequence([seed,epoch,20261214]), sampler +1, loader +2. Nonpersistent workers for identical resume schedule.",
+  "excluded": [
+    47,
+    369,
+    396,
+    905,
+    969,
+    1075,
+    1733,
+    1798,
+    12089,
+    12126
+  ],
+  "pixel_hash": "ffdf00deac486dbc15d616a8aadc4998cb8af3d975bc7df05e51be3596a9347c"
+}

@@ -212,6 +212,26 @@
       "grad_sum": 1.0,
       "q_l1_err": 6.02065981549393e-08,
       "ess_over_B": 0.5
+    },
+    {
+      "case": "nonfinite_nan",
+      "status": "PASS",
+      "ref": null,
+      "got": null,
+      "obj_err": null,
+      "grad_sum": null,
+      "q_l1_err": null,
+      "ess_over_B": 0.0
+    },
+    {
+      "case": "nonfinite_inf",
+      "status": "PASS",
+      "ref": null,
+      "got": null,
+      "obj_err": null,
+      "grad_sum": null,
+      "q_l1_err": null,
+      "ess_over_B": 0.0
     }
   ]
 }

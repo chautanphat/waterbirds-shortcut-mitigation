@@ -1,0 +1,97 @@
+{
+  "run_name": "M1_erm_s2",
+  "method": "erm",
+  "seed": 2,
+  "f_power": null,
+  "auto_ess_tau": null,
+  "global_auto_ess_tau": null,
+  "class_balanced": false,
+  "fast_dro_rho": null,
+  "epochs_completed": 300,
+  "best_epoch": 299,
+  "val_avg_percent": 66.6667,
+  "val_wga_percent": 8.3333,
+  "val_worst_group": "g3 (car/bridge)",
+  "test_avg_percent": 65.0694,
+  "test_wga_percent": 7.7778,
+  "test_worst_group": "g4 (car/construction_site)",
+  "last_epoch_test_avg_percent": 65.0694,
+  "last_epoch_test_wga_percent": 7.7778,
+  "role_means_percent": {
+    "aligned": 72.7273,
+    "neutral": 55.5556,
+    "conflicting": 63.8095
+  },
+  "shortcut_gap_A_minus_C_pp": 8.9178,
+  "per_class_recall_percent": {
+    "car": 18.06,
+    "motorcycle": 66.53,
+    "truck": 89.31,
+    "bicycle": 86.39
+  },
+  "confusion_matrix": [
+    [
+      130,
+      61,
+      389,
+      140
+    ],
+    [
+      1,
+      479,
+      18,
+      222
+    ],
+    [
+      4,
+      16,
+      643,
+      57
+    ],
+    [
+      0,
+      75,
+      23,
+      622
+    ]
+  ],
+  "per_group_test_acc_percent": [
+    30.0,
+    27.7778,
+    10.0,
+    10.0,
+    7.7778,
+    28.8889,
+    12.2222,
+    17.7778,
+    74.4444,
+    75.5556,
+    96.6667,
+    80.0,
+    84.4444,
+    78.8889,
+    22.2222,
+    20.0,
+    96.6667,
+    97.7778,
+    90.0,
+    88.8889,
+    97.7778,
+    97.7778,
+    68.8889,
+    76.6667,
+    92.2222,
+    86.6667,
+    61.1111,
+    76.6667,
+    83.3333,
+    93.3333,
+    97.7778,
+    100.0
+  ],
+  "adv_probs_at_best_val": null,
+  "ot_summary": null,
+  "metadata_sha256": "82cd4089ab4577e926f3da76a18d3c0a24d117cd950497793ad49694e14cd77d",
+  "runtime_minutes": 58.3,
+  "mean_epoch_seconds": 11.57
+}

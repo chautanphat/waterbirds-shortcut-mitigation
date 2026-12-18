@@ -33,7 +33,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from ot_reweight import compute_auto_ess_weights, compute_ot_potentials, compute_sample_weights
+from ot_reweight import (
+    compute_auto_ess_weights,
+    compute_global_auto_ess_weights,
+    compute_ot_potentials,
+    compute_sample_weights,
+)
 
 FOREGROUND_CLASSES = ("car", "motorcycle", "truck", "bicycle")
 BACKGROUND_CLASSES = (
@@ -116,7 +121,7 @@ def _decode_rgb_256(raw_bytes: bytes) -> np.ndarray:
     return np.asarray(img, dtype=np.uint8)
 
 
-def load_ram_splits(rv_dir: pathlib.Path, zip_path: pathlib.Path = None):
+def load_ram_splits(rv_dir: pathlib.Path, zip_path: pathlib.Path = None, names=("train", "val", "test")):
     meta_path = rv_dir / "metadata.csv"
     df = pd.read_csv(meta_path)
     df["group_id"] = df["y"] * 8 + df["place"]
@@ -129,6 +134,8 @@ def load_ram_splits(rv_dir: pathlib.Path, zip_path: pathlib.Path = None):
     splits = {}
     try:
         for sid, name in [(0, "train"), (1, "val"), (2, "test")]:
+            if name not in names:
+                continue
             sub = df[df["split"] == sid].reset_index(drop=True)
             n = len(sub)
             crop_eval = (name != "train")
@@ -249,6 +256,10 @@ def chi2_fast_dro_loss(per_sample_loss: torch.Tensor, rho: float):
 
     c = float(np.sqrt(1.0 + 2.0 * float(rho)))
     loss_f64 = per_sample_loss.double()
+    if not bool(torch.isfinite(loss_f64).all().item()):
+        # Preserve NaN/Inf cleanly so FP16 GradScaler can skip the step without crashing.
+        return per_sample_loss.mean(), 0.0, 0.0
+
     early_mode = None
     q_max = None
     m_max = 0
@@ -262,7 +273,7 @@ def chi2_fast_dro_loss(per_sample_loss: torch.Tensor, rho: float):
             tol_max = 1e-12 * max(1.0, abs(float(v0.item())))
             max_mask = (v0 - loss_f64.detach()) <= tol_max
             m_max = int(max_mask.sum().item())
-            if (float(B) / float(m_max) - 1.0) <= 2.0 * float(rho) + 1e-12:
+            if m_max > 0 and (float(B) / float(m_max) - 1.0) <= 2.0 * float(rho) + 1e-12:
                 early_mode = "tied_maxima"
                 q_max = max_mask.to(per_sample_loss.dtype) / float(m_max)
             else:
@@ -326,7 +337,10 @@ def main():
     parser.add_argument("--weight-decay", type=float, default=1.0)
     parser.add_argument("--f-power", type=float, default=0.1)
     parser.add_argument("--auto-ess-tau", type=float, default=None, help="If set (e.g. 0.43), enables Level-1 Per-Class Auto-ESS instead of fixed --f-power")
+    parser.add_argument("--global-auto-ess-tau", type=float, default=None, help="If set (e.g. 0.43), enables Global Auto-ESS (single shared temperature T_global) for Gate B ablations")
     parser.add_argument("--clip-cap", type=float, default=20.0)
+    parser.add_argument("--fixed-temperature", type=float, help="Shared temperature in the global ESS sampler's standardized score units")
+    parser.add_argument("--validation-only", action="store_true", help="Retain the validation-selected checkpoint and defer test evaluation")
     parser.add_argument("--reg-scale", type=float, default=0.03)
     parser.add_argument("--robust-step-size", type=float, default=0.01)
     parser.add_argument("--fast-dro-rho", type=float, default=0.0, help="Online chi^2 Fast-DRO radius rho (>0 enables Levy et al. NeurIPS 2020 chi^2-DRO loss)")
@@ -334,9 +348,16 @@ def main():
     parser.add_argument("--num-workers", type=int, default=2)
     parser.add_argument("--no-amp", action="store_true", default=False)
     parser.add_argument("--no-augment", action="store_true", default=False)
+    parser.add_argument("--class-balanced", action="store_true", default=False, help="For --method erm: use uniform-over-classes (no-OT) WeightedRandomSampler")
+    parser.add_argument("--save-sampling-probabilities", action="store_true", help="Export the fixed per-image probabilities for a replacement sampler.")
     parser.add_argument("--zip-path", type=pathlib.Path, default=None, help="Optional zip fallback for missing images")
     parser.add_argument("--max-hours", type=float, default=10.5)
+    parser.add_argument("--resume-key", help="Enable 10-epoch recovery for a locked validation-only POTER protocol")
     args = parser.parse_args()
+    if args.resume_key and (args.method != "poter" or not args.validation_only):
+        parser.error("--resume-key requires validation-only POTER training")
+    if args.fixed_temperature is not None and (args.method != "poter" or args.auto_ess_tau is not None or args.global_auto_ess_tau is not None):
+        parser.error("Fixed temperature requires POTER without an ESS target")
 
     if args.method == "poter" and args.cache is None:
         parser.error("--cache is required for --method poter")
@@ -354,23 +375,28 @@ def main():
     set_seed(args.seed)
 
     t0 = time.monotonic()
-    splits, meta_path = load_ram_splits(args.rv_dir, zip_path=args.zip_path)
+    names = ("train", "val") if args.validation_only else ("train", "val", "test")
+    splits, meta_path = load_ram_splits(args.rv_dir, zip_path=args.zip_path, names=names)
     meta_sha = sha256_file(meta_path)
     train_tfm = build_tensor_train_transform(not args.no_augment)
 
     tr_ds = RamTensorDataset(*splits["train"], tfm=train_tfm)
     val_ds = RamTensorDataset(*splits["val"], tfm=None)
-    test_ds = RamTensorDataset(*splits["test"], tfm=None)
     mean_gpu = torch.tensor(IMAGENET_MEAN, device=device, dtype=torch.float32).view(1, 3, 1, 1)
     std_gpu = torch.tensor(IMAGENET_STD, device=device, dtype=torch.float32).view(1, 3, 1, 1)
-    print(f"Pre-decoded 8,800 uint8 tensors in RAM in {time.monotonic() - t0:.1f}s.", flush=True)
+    image_count = sum(len(split[1]) for split in splits.values())
+    print(f"Pre-decoded {image_count:,} uint8 tensors in RAM in {time.monotonic() - t0:.1f}s.", flush=True)
 
     g_tr = splits["train"][2]
     y_tr = splits["train"][1]
 
     sampler = None
     ot_summary = None
-    if args.method == "groupdro":
+    if args.method == "erm" and args.class_balanced:
+        cls_counts = np.bincount(y_tr, minlength=4).astype(np.float64)
+        sample_w = 1.0 / np.maximum(cls_counts[y_tr], 1.0)
+        sampler = WeightedRandomSampler(torch.DoubleTensor(sample_w), len(y_tr), replacement=True)
+    elif args.method == "groupdro":
         counts = np.bincount(g_tr, minlength=32).astype(np.float64)
         sample_w = 1.0 / np.maximum(counts[g_tr], 1.0)
         sampler = WeightedRandomSampler(torch.DoubleTensor(sample_w), len(g_tr), replacement=True)
@@ -379,6 +405,8 @@ def main():
         assert np.array_equal(np.asarray(cache["y_train"]), y_tr), (
             f"Feature cache y_train mismatch vs metadata.csv (len {len(cache['y_train'])} vs {len(y_tr)})!"
         )
+        if "train_img_ids" in cache and not np.array_equal(cache["train_img_ids"], splits["train"][3]):
+            raise ValueError("Feature cache training image IDs/order differ from metadata.csv")
         f_star = compute_ot_potentials(
             cache["X_train"], cache["y_train"], cache["X_val"], cache["y_val"],
             reg_scale=args.reg_scale, device=str(device),
@@ -387,15 +415,28 @@ def main():
             w, auto_diag = compute_auto_ess_weights(
                 f_star, cache["y_train"], target_ess_ratio=args.auto_ess_tau, clip_cap=args.clip_cap
             )
+            ot_mode = "auto_ess_l1"
+        elif args.global_auto_ess_tau is not None:
+            w, auto_diag = compute_global_auto_ess_weights(
+                f_star, cache["y_train"], target_ess_ratio=args.global_auto_ess_tau, clip_cap=args.clip_cap
+            )
+            ot_mode = "global_auto_ess"
+        elif args.fixed_temperature is not None:
+            w, auto_diag = compute_global_auto_ess_weights(
+                f_star, cache["y_train"], clip_cap=args.clip_cap, fixed_temperature=args.fixed_temperature,
+            )
+            ot_mode = "fixed_global_temperature"
         else:
             w = compute_sample_weights(f_star, cache["y_train"], f_power=args.f_power, clip_cap=args.clip_cap)
             auto_diag = None
+            ot_mode = "fixed_alpha"
         roles_tr = np.array([ROLES_FLAT[int(g)] for g in g_tr])
         ess = float((w.sum() ** 2) / (w ** 2).sum())
         ot_summary = {
-            "mode": "auto_ess_l1" if args.auto_ess_tau is not None else "fixed_alpha",
-            "f_power": None if args.auto_ess_tau is not None else args.f_power,
+            "mode": ot_mode,
+            "f_power": args.f_power if ot_mode == "fixed_alpha" else None,
             "auto_ess_tau": args.auto_ess_tau,
+            "global_auto_ess_tau": args.global_auto_ess_tau,
             "clip_cap": args.clip_cap,
             "reg_scale": args.reg_scale,
             "mean_A": round(float(w[roles_tr == "A"].mean()), 4),
@@ -410,6 +451,14 @@ def main():
         print(f"[POTER] {ot_summary}", flush=True)
         sampler = WeightedRandomSampler(torch.DoubleTensor(w), len(w), replacement=True)
 
+    if args.save_sampling_probabilities and sampler is not None:
+        probabilities = sampler.weights.numpy()
+        pd.DataFrame({
+            "img_id": splits["train"][3],
+            "group_id": g_tr,
+            "p": probabilities / probabilities.sum(),
+        }).to_csv(args.run_dir / "sampling_probabilities.csv", index=False)
+
     nw = args.num_workers if os.name != "nt" else 0
     tr_loader = DataLoader(
         tr_ds, batch_size=args.batch_size,
@@ -422,11 +471,6 @@ def main():
         num_workers=nw, pin_memory=(device.type == "cuda"),
         persistent_workers=(nw > 0),
     )
-    test_loader = DataLoader(
-        test_ds, batch_size=256, shuffle=False,
-        num_workers=nw, pin_memory=(device.type == "cuda"),
-    )
-
     model = make_resnet50(device, num_classes=4)
     optimizer = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9, weight_decay=args.weight_decay)
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
@@ -441,8 +485,10 @@ def main():
         "batch_size": args.batch_size,
         "lr": args.lr,
         "weight_decay": args.weight_decay,
-        "f_power": (None if args.auto_ess_tau is not None else args.f_power) if args.method == "poter" else None,
+        "f_power": (None if (args.auto_ess_tau is not None or args.global_auto_ess_tau is not None) else args.f_power) if args.method == "poter" else None,
         "auto_ess_tau": args.auto_ess_tau if args.method == "poter" else None,
+        "global_auto_ess_tau": args.global_auto_ess_tau if args.method == "poter" else None,
+        "class_balanced": bool(args.class_balanced) if args.method == "erm" else None,
         "clip_cap": args.clip_cap if args.method == "poter" else None,
         "reg_scale": args.reg_scale if args.method == "poter" else None,
         "robust_step_size": args.robust_step_size if args.method == "groupdro" else None,
@@ -453,6 +499,8 @@ def main():
         "cache_sha256": sha256_file(args.cache) if args.cache else None,
         "ot_summary": ot_summary,
     }
+    if args.fixed_temperature is not None:
+        cfg.update(fixed_temperature=args.fixed_temperature, f_power=None)
     (args.run_dir / "config.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
 
     val_csv_path = args.run_dir / "val.csv"
@@ -471,7 +519,16 @@ def main():
     )
 
     ep_times = []
-    for epoch in range(args.epochs):
+    recovery = None
+    start_epoch, prior_elapsed = 0, 0.0
+    if args.resume_key:
+        from epoch_recovery import EpochRecovery
+        recovery = EpochRecovery(args.run_dir, args.resume_key, cfg, model, optimizer, scaler, device)
+        restored = recovery.restore()
+        if restored:
+            start_epoch, val_rows, ep_times, best_epoch, best_val_wga, best_val_avg, prior_elapsed = restored
+    epoch = start_epoch - 1
+    for epoch in range(start_epoch, args.epochs):
         ep_t0 = time.monotonic()
         model.train()
         loss_sum = 0.0
@@ -556,6 +613,8 @@ def main():
                 )
 
         ep_times.append(time.monotonic() - ep_t0)
+        if recovery and ((epoch + 1) % 10 == 0 or epoch + 1 == args.epochs):
+            recovery.save(epoch + 1, val_rows, ep_times, prior_elapsed + time.monotonic() - t0)
         if (time.monotonic() - t0) / 3600.0 >= args.max_hours:
             print(f"Session budget reached at epoch {epoch}; stopping cleanly.", flush=True)
             break
@@ -566,6 +625,23 @@ def main():
         w_csv.writeheader()
         w_csv.writerows(val_rows)
 
+    if args.validation_only:
+        if epoch + 1 != args.epochs:
+            raise RuntimeError(f"Stopped at {epoch + 1}/{args.epochs} epochs. Rerun the unfinished fit.")
+        receipt = dict(seed=args.seed, epochs_completed=epoch + 1, best_epoch=best_epoch,
+                       temperature=args.fixed_temperature, val_wga=best_val_wga, val_avg=best_val_avg,
+                       metadata_sha256=meta_sha, runtime_minutes=(prior_elapsed + time.monotonic() - t0) / 60)
+        temp_path = args.run_dir / "validation_complete.tmp"
+        temp_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+        temp_path.replace(args.run_dir / "validation_complete.json")
+        if recovery:
+            recovery.path.unlink(missing_ok=True)
+        return
+
+    test_loader = DataLoader(
+        RamTensorDataset(*splits["test"], tfm=None), batch_size=256, shuffle=False,
+        num_workers=nw, pin_memory=(device.type == "cuda"),
+    )
     # Evaluate LAST epoch once on Test
     last_test = evaluate_split(model, test_loader, device, mean_gpu, std_gpu, use_amp=use_amp)
     torch.save(
@@ -600,8 +676,10 @@ def main():
         "run_name": args.run_dir.name,
         "method": args.method,
         "seed": args.seed,
-        "f_power": (None if args.auto_ess_tau is not None else args.f_power) if args.method == "poter" else None,
+        "f_power": (None if (args.auto_ess_tau is not None or args.global_auto_ess_tau is not None) else args.f_power) if args.method == "poter" else None,
         "auto_ess_tau": args.auto_ess_tau if args.method == "poter" else None,
+        "global_auto_ess_tau": args.global_auto_ess_tau if args.method == "poter" else None,
+        "class_balanced": bool(args.class_balanced) if args.method == "erm" else None,
         "fast_dro_rho": args.fast_dro_rho if args.fast_dro_rho > 0.0 else None,
         "epochs_completed": epoch + 1,
         "best_epoch": best_epoch,
@@ -624,6 +702,8 @@ def main():
         "runtime_minutes": round((time.monotonic() - t0) / 60.0, 2),
         "mean_epoch_seconds": round(float(np.mean(ep_times)), 2),
     }
+    if args.fixed_temperature is not None:
+        result.update(fixed_temperature=args.fixed_temperature, f_power=None)
     done_marker.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(
         f"DONE {args.run_dir.name} ({result['runtime_minutes']:.1f} min, {result['mean_epoch_seconds']:.1f}s/ep) | "

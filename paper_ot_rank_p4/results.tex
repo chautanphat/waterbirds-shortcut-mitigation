@@ -1,0 +1,85 @@
+\section{What Does a Reversal Reveal?}
+\label{sec:results}
+\begin{table}[tb]
+\centering\small
+\caption{Selected-checkpoint test WGA (\%) averaged over five seeds. Contrasts use the unrounded WGA of paired fits. Brackets give 95\% seed intervals in percentage points. The two planned tests in the new NICO++ experiment are marked with a dagger. The earlier Waterbirds experiment specified CE $R$ in advance.}
+\label{tab:main}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Classifier and loss & $\rho$ & A & B & F & $R$ & $G$\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{\nico{}}}\\
+ResNet CE & .43 & 47.60 & 49.80 & 36.83 & $12.97^\dagger$ & $-2.20$\\
+ResNet \dro{} & .43 & 57.72 & 53.47 & 45.09 & 8.38 & 4.25\\
+ConvNeXt CE & .43 & 67.05 & 65.99 & 60.95 & 5.04 & 1.06\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Waterbirds}}\\
+ResNet CE & .43 & 71.83 & 61.18 & 51.14 & 10.05 & 10.65\\
+ResNet \dro{} & .43 & 79.51 & 72.18 & 66.43 & 5.75 & 7.34\\
+ResNet CE & .70 & 67.56 & 63.44 & 57.21 & 6.23 & 4.12\\
+\bottomrule
+\end{tabular*}
+
+\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Condition & $R$ interval & $G$ interval & $D$ and interval\\
+\midrule
+NICO++ CE & $[7.15,18.79]$ & $[-8.39,3.99]$ & \ci{15.18^\dagger}{5.34}{25.01}\\
+NICO++ \dro{} & $[-0.42,17.17]$ & $[-2.70,11.21]$ & \ci{4.12}{-10.32}{18.56}\\
+NICO++ ConvNeXt & $[-1.40,11.49]$ & $[-2.68,4.80]$ & \ci{3.98}{0.02}{7.95}\\
+Waterbirds CE .43 & $[8.21,11.88]$ & $[7.57,13.72]$ & \ci{-0.60}{-4.30}{3.09}\\
+Waterbirds \dro{} .43 & $[3.95,7.54]$ & $[4.99,9.68]$ & \ci{-1.59}{-5.47}{2.29}\\
+Waterbirds CE .70 & $[3.47,9.00]$ & $[2.16,6.07]$ & \ci{2.12}{-2.19}{6.43}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{NICO++ separates reversal cost from ranking gain}
+Under \rn{} and CE, the original order outperforms reverse order by \ci{10.77}{3.86}{17.67} points. Introducing the shuffle changes the interpretation (Table~\ref{tab:main}). The reversal cost $R$ is 12.97 points. The gain $G$ is $-2.20$ points, with an interval extending from a sizable loss to a modest improvement. The paired difference $D$ is 15.18 points. Both $R$ and $D$ are positive in each of the five pairs and pass the ordered interval rule. The data support an asymmetry between the two comparisons. They leave open whether using the OT order helps or hurts relative to shuffling.
+
+The pattern also appears away from the single worst group. Averaging the four lowest group accuracies per fit gives $R=11.46$ and $G=-4.35$. In overall image accuracy the effects are smaller, at 3.42 and $-0.44$ points. At epoch 100, WGA gives $R=14.80$, $G=-3.23$ and $D=18.03$. Removing the four repeated test entries leaves the selected WGA contrasts unchanged. The separate image intervals are $[5.40,19.42]$ for $R$, $[-13.59,5.54]$ for $G$ and $[3.24,28.78]$ for $D$.
+
+\subsection{Which group sets the minimum?}
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/groups.pdf}
+\caption{Mean test accuracy by group with ResNet-50 and CE at $\rho=.43$. Left, the groups attaining the minimum under A or B on NICO++. Right, the two conflicting groups on Waterbirds. Each line connects the same group across assignments. The mean of the per-fit minima can differ from the lowest plotted mean.}
+\label{fig:groups}
+\end{figure}
+A change in WGA can hide an improvement in the group that originally performed worst. For each seed let $b$ be a group attaining the minimum under B, with ties resolved by group index. Adding and subtracting $h_{A,b}$ gives
+\begin{equation}
+ G=\underbrace{h_{A,b}-h_{B,b}}_{\text{change in B's worst group}}
+   -\underbrace{(h_{A,b}-W_A)}_{\text{gap to A's minimum}} .
+ \label{eq:turn}
+\end{equation}
+The second term is nonnegative. If a different group falls sufficiently far below the old one, WGA can decrease even as the old group improves.
+
+On NICO++, B is limited by landways/water in three fits and airways/water in two. A changes the limiting group in all five pairs. Averaged over seeds, the group previously limiting B improves by 2.87 points, but its gap to the new minimum is 5.08 points. The unrounded difference gives $G=-2.20$. Figure~\ref{fig:groups} shows where the loss occurs. Landways/water rises from 51.43\% to 57.55\%, whereas airways/autumn falls from 64.00\% to 48.40\% and limits four A fits. Airways/water falls from 53.60\% to 50.80\%. The decomposition describes changes in measured accuracy. Selecting an extreme group under B can itself induce regression toward the mean.
+
+\subsection{Waterbirds rewards the original assignment}
+At $\rho=.43$, Waterbirds gives $R=10.05$ and $G=10.65$ under CE. The difference $D=-0.60$ is imprecise. Both conflicting groups improve by more than ten points from B to A while both aligned groups change by less than half a point. The old worst group improves by about 12.15 points and the average gap to the new minimum is only 1.50 points. Here the gains survive taking the minimum. The groups, their sizes and the tasks differ across the two datasets, so the contrast between datasets does not identify a single cause.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=.96\linewidth]{figures/shrinkage.pdf}
+\caption{Contracting the Waterbirds probabilities toward their group means under CE. Thin lines connect the same seed across concentrations. Heavy lines connect means. Left, the original assignment loses accuracy as reversal improves. Right, the reversal cost $R$ and the ranking gain $G$ both shrink in every pair.}
+\label{fig:shrink}
+\end{figure}
+
+\paragraph{Reducing the spread of the weights.}
+The contraction in Eq.~\eqref{eq:shrink} uses $s=0.496675$. At $\rho=.70$, A still exceeds B and B exceeds F in every pair. Relative to .43, A loses 4.27 points, B gains 2.26 and F gains 6.07 (Fig.~\ref{fig:shrink}). Consequently, the original-versus-reverse gap decreases from 20.69 to 10.35 points. The paired changes are \ci{-3.81}{-7.35}{-0.27} for $R$ and \ci{-6.53}{-9.82}{-3.24} for $G$. The two settings share the same ranking. Their separation shows why the effect of an ordering must be reported together with the actual weights. Two settings cannot establish a scaling law or locate an optimal temperature.
+
+\section{Sensitivity to the Classifier and Training Loss}
+\paragraph{A second classifier.}
+With ConvNeXt-Tiny, NICO++ CE gives $R=5.04$ and $G=1.06$. The paired change in $R$ from \rn{} is \ci{-7.93}{-19.09}{3.24}. Although the seed interval for $D$ starts just above zero, the image interval is $[-4.79,9.80]$. At epoch 100 the gain changes sign to $-4.38$. The evidence for a stable asymmetry is thus weaker for the second training recipe. The frozen representation used to compute OT remains a ResNet representation in both cases.
+
+\paragraph{A second objective.}
+On NICO++, switching from CE to \dro{} changes $R$ by \ci{-4.60}{-13.15}{3.96} and $G$ by \ci{6.46}{-0.97}{13.89} points. Neither paired interval resolves the sign. On Waterbirds at .43, $R$ decreases by 4.30 points (paired interval $[-7.16,-1.44]$). Both $R$ and $G$ remain positive under \dro{}. Higher WGA with a robust loss, by itself, does not establish that the loss specifically compensates for a reversed order.
+
+\paragraph{What the loss can recover.}
+On NICO++ we track the top fifth of images by original within-group probability. Under reversal they receive 3.745\% of the uniform loss coefficients on sampled batches and 4.493\% of the \dro{} coefficients through epoch 100. The paired increase is \ci{0.748}{0.571}{0.924} points. Under B the respective shares are 19.942\% and 19.319\%. Robust optimization gives the rarely sampled images more influence when present, yet their total share remains far below the shuffled share. These are coefficients of individual losses. Gradient directions, subsequent updates and the final effect on WGA require separate evidence.
+
+\paragraph{Evidence from earlier rankings.}
+In the initial five-assignment experiment, a partially aligned assignment exceeded a partially reversed assignment in all 20 paired comparisons across Spawrious~\cite{spawrious}, NICO++, two losses and five seeds. Ordering the archived NICO++ weights by proximity to five reference neighbors gave $R=11.63$ and $G=1.20$ under CE. These observations motivated further tests. The supplement documents differences in solver accuracy, data filtering and random streams that preclude pooling these fits with the main results.

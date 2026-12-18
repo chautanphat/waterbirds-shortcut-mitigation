@@ -1,0 +1,17 @@
+{
+  "upstream": {
+    "url": "https://www.dropbox.com/s/5usem63nfub266y/spawrious__m2m.tar.gz?dl=1",
+    "content_length": "7209035362",
+    "etag": "1680538415820690d"
+  },
+  "manifest_sha256": "fcef3c0c48cacc4d2388a40d4f76f9bcc49a72e3c47a4ef96e11c1dcdc630de9",
+  "split_counts": {
+    "test": 1600,
+    "validation_audit": 800,
+    "checkpoint": 160,
+    "train": 2000,
+    "ot_reference": 240
+  },
+  "unique_encoded_hashes": 4800,
+  "unique_decoded_rgb_hashes": 4800
+}

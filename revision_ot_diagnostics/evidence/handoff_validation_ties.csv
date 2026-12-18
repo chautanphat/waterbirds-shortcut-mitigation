@@ -1,0 +1,34 @@
+allocation,arm,seed,epochs,unique_wga,max_wga,epochs_tied_at_max
+RV truck-rare,C1_global_nom_dro,1,300,15,46.6667,1
+RV truck-rare,C1_global_nom_dro,2,300,14,46.6667,69
+RV truck-rare,C1_global_nom_dro,3,300,15,46.6667,30
+RV truck-rare,C2_global_match_dro,1,300,17,53.3333,20
+RV truck-rare,C2_global_match_dro,2,300,16,56.6667,33
+RV truck-rare,C2_global_match_dro,3,300,18,56.6667,11
+RV car-rare,CP1_global_nom_dro,1,300,13,40.0,17
+RV car-rare,CP1_global_nom_dro,2,300,13,46.6667,17
+RV car-rare,CP1_global_nom_dro,3,300,16,50.0,1
+RV car-rare,CP2_global_match_dro,1,300,14,43.3333,1
+RV car-rare,CP2_global_match_dro,2,300,14,50.0,2
+RV car-rare,CP2_global_match_dro,3,300,16,50.0,2
+NICO++ B2,nominal,1,100,7,60.0,8
+NICO++ B2,nominal,2,100,8,70.0,2
+NICO++ B2,nominal,3,100,7,60.0,7
+NICO++ B2,matched,1,100,7,60.0,5
+NICO++ B2,matched,2,100,6,60.0,13
+NICO++ B2,matched,3,100,7,60.0,1
+NICO++ parent,A6_global_ess_dro,1,100,7,60.0,21
+NICO++ parent,A6_global_ess_dro,2,100,8,70.0,12
+NICO++ parent,A6_global_ess_dro,3,100,8,70.0,16
+NICO++ parent,B1_4_global_matched_dro,1,100,7,60.0,17
+NICO++ parent,B1_4_global_matched_dro,2,100,8,70.0,13
+NICO++ parent,B1_4_global_matched_dro,3,100,8,70.0,19
+NICO++ B2 search,flat_candidate_s1,1,100,7,60.0,9
+NICO++ B2 search,flat_candidate_s2,2,100,6,60.0,20
+NICO++ B2 search,flat_candidate_s3,3,100,7,60.0,10
+NICO++ B2 search,sharp_candidate_s1,1,100,6,50.0,51
+NICO++ B2 search,sharp_candidate_s2,2,100,5,50.0,63
+NICO++ B2 search,sharp_candidate_s3,3,100,6,50.0,50
+NICO++ B2 search,transfer_s1,1,100,6,50.0,37
+NICO++ B2 search,transfer_s2,2,100,6,50.0,28
+NICO++ B2 search,transfer_s3,3,100,6,50.0,28

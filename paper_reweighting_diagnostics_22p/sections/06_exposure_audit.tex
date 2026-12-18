@@ -1,0 +1,40 @@
+\section{Diagnostic 2: Group Exposure, Source Occupancy, and the Coverage--WGA Paradox}
+\label{sec:exposure}
+
+Scalar concentration metrics ($E/E_{\max}$, $C_{\mathrm{ref}}$) quantify weight dispersion, not \emph{which groups or visual sources} receive the draws. Auditing expected exposure at the composite and source-ID levels exposes two sharp counterexamples: (1) broadening coverage across all $32$ groups can raise WGA while lowering accuracy in nearly half the groups, and (2) higher expected distinct-image coverage can coincide with lower WGA.
+
+\subsection{Expected Image and Source Occupancy}
+Under $N$ independent replacement draws per epoch, group $g$ has mass $q_g=\sum_{i\in g} p_i$ and exposure ratio $R_g = Nq_g/n_g$. Because RoadVehicles composites reuse underlying foreground cutouts and scenes within the training pool ($7{,}200$ Moderate composites share $4{,}587$ cutouts), we aggregate source mass $P_{g,s}=\sum_{i\in g:\,s(i)=s} p_i$ and compute expected distinct composites ($U_g$) and sources ($U_{g,\text{src}}$) per epoch via \texttt{log1p}/\texttt{expm1}:
+\begin{equation}
+    U_g = \sum_{i\in g}\!\left[1 - (1 - p_i)^N\right],
+    \qquad
+    U_{g,\text{src}} = \sum_{s}\!\left[1 - (1 - P_{g,s})^N\right],
+    \label{eq:occupancy}
+\end{equation}
+separately for foreground photographs ($U_{g,\text{fg}}$), cutouts, and backgrounds ($U_{g,\text{bg}}$). These are expected within-epoch statistics conditional on static $p_i$ (verified against $2{,}000$ Monte Carlo replicates), distinct from realized SGD sequences.
+
+\subsection{Starvation and the 17-Gain / 15-Loss Trade-Off Behind WGA}
+Reconstructing all $44{,}800$ per-image probabilities across RoadVehicles Hard ($N=4{,}000$) and Moderate ($N=7{,}200$) shows that fixed $\alpha=0.10$ exposes only \textbf{$809$ expected distinct composites} per epoch on Hard ($766$ cutouts, $755$ FG photos, $777$ backgrounds), starving $9/32$ groups below $R_g=0.5$ ($R_g\in[0.043,16.14]$; $14/32$ on Moderate). Common \textit{car}/\textit{downtown} (\texttt{g2}, $n_g=190$) receives just $2.35\%$ of car mass—an expected \textbf{$14.0$ distinct images per epoch}.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_32group_source_audit.pdf}
+\caption{\textbf{All 32 Groups Audit on RoadVehicles Hard (Fixed CE) and Coverage--WGA Paradox on Truck-Rare.} \textbf{(a)}~Foreground-source coverage gain moving from fixed $\alpha=0.10$ (CE) to Per-Class Auto-ESS ($\tau=0.43$, CE): all $32/32$ groups gain coverage (global FG sources $755\to 1{,}748$). \textbf{(b)}~Paired 3-seed test accuracy change on the same comparator: WGA jumps $+15.56$\,pp ($62.22\%\to 77.78\%$), yet \textbf{17 groups improve while 15 decline}. \textbf{(c)}~On clean truck-rare, Nominal visits \emph{more} distinct images ($1{,}027$ vs.\ $918/910$) yet loses $-7.41$\,pp WGA.}
+\label{fig:source_audit}
+\end{figure}
+
+Replacing $\alpha=0.10$ with Per-Class Auto-ESS ($\tau=0.43$) at fixed CE ($\rho=0$) restores global expected distinct images to $1{,}995$ ($1{,}810$ cutouts, $1{,}748$ FG photos, $1{,}890$ backgrounds), lifts \textit{car}/\textit{downtown} to $85.3$ distinct images ($12.91\%$ car mass), and raises coverage in \textbf{all $32/32$ cells} (median $+27.05$\,pp; Figure~\ref{fig:source_audit}a). WGA jumps $+15.56$\,pp ($62.22\%\to 77.78\%$; Worst-4 $69.17\%\to 80.56\%$), with paired Poisson($1$) bootstrap $95\%$ CIs of $[+5.51,+23.06]$\,pp by image ID, $[+5.64,+22.85]$\,pp by FG source, and $[+5.38,+22.64]$\,pp by BG source. Yet \textbf{17 groups improve while 15 decline} (Figure~\ref{fig:source_audit}b): \textit{car}/\textit{downtown} gains $+20.37$\,pp while \textit{bicycle}/\textit{downtown} loses $-18.15$\,pp. Real-photo NICO++95 under fixed CE ($+18.67$\,pp WGA) shows the same split: $25$ groups gain, $4$ tie, and $7$ decline. Across the $32$ Hard cells, raw group mass under a single policy has near-zero rank correlation with accuracy (Spearman $r=0.03$), while paired coverage change correlates moderately with accuracy change ($r=0.61$) without isolating cell-level causality.
+
+\subsection{The Coverage--WGA Paradox, Conflict Enrichment, and Structural Scarcity}
+\begin{enumerate}
+    \item \textbf{Higher Coverage, Lower WGA:} On clean truck-rare, Nominal visits \emph{more} distinct images ($1{,}026.6$ vs.\ $918.0$ Matched; Figure~\ref{fig:source_audit}c) yet loses $-7.41$\,pp WGA. On legacy $8\times$, Nominal gives worst group \texttt{g4} (\textit{car}/\textit{construction}, $n_g=2$) higher occupancy ($1.941$ vs.\ $1.851$) while losing $-6.30$\,pp WGA. On real-photo B2, Nominal exposes $2{,}682$ distinct photos per epoch versus $2{,}289$ for Matched yet loses $-4.67$\,pp WGA and $-3.33$\,pp Worst-4.
+    \item \textbf{Conflict-Mass Enrichment (Figure~\ref{fig:conflict}):} Joining saved draw vectors to bias-conflicting cells explains the paradox: Matched shifts total draw mass into predefined conflicting cells from $6.94\%$ to $10.18\%$ on truck-rare, $7.11\%$ to $10.60\%$ on car-rare, and $20.44\%$ to $24.46\%$ on B2 (where mean conflicting test accuracy shifts only $+0.31$\,pp despite $+4.67$\,pp WGA, confirming joint effects across conflicting and aligned/neutral cells).
+    \item \textbf{Structural Scarcity Ceiling ($n_g=2$):} At $4\times$/$8\times$, rarest \textit{car} cells contain only $2$ composites, capping occupancy at $1.72$--$1.94$ for all calibrated samplers. Occupancy audits thus separate \emph{sampler starvation} ($190\to 14.0$, fixable by recalibration) from \emph{data scarcity} ($n_g=2$, requiring new data).
+\end{enumerate}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/conflict_enrichment.pdf}
+\caption{\textbf{Bias-Conflicting Mass Enrichment by Class Across Clean $8\times$ RoadVehicles.} Each point averages 3 seeds; dashed line marks uniform within-class share ($1.0\times$). Matched shifts draw mass toward designated conflicts in every class ($6.94\%\to 10.18\%$ truck-rare; $7.11\%\to 10.60\%$ car-rare). Vertical spread at fixed $43\%$ Per-Class ESS highlights group detail invisible to scalar concentration.}
+\label{fig:conflict}
+\end{figure}

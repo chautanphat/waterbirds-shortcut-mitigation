@@ -1,0 +1,121 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,booktabs,amsmath,url}
+\setlength{\emergencystretch}{1.5em}
+\title{RoadVehicles: Measuring Training Exposure under Many-to-Many Vehicle--Background Associations}
+\titlerunning{RoadVehicles}
+\author{Nguyen Phu Trong\inst{1,2}}
+\authorrunning{N. P. Trong}
+\institute{Faculty of Information Technology, University of Science, Ho Chi Minh City, Vietnam \and Vietnam National University, Ho Chi Minh City, Vietnam}
+\begin{document}
+\maketitle
+\begin{abstract}
+A vehicle--scene combination can be common in a dataset and rare in the batches used to train a classifier. RoadVehicles exposes both stages through 12,000 composites, 32 fully populated class--background groups, source identifiers and fixed balanced evaluation images. We audit the same groups under two training allocations and a fixed-size class-imbalance sweep. On Hard, 9 of 32 groups receive less than half their uniform-sampling mass under default optimal-transport sampling. An offline reconstruction estimates that per-class calibration raises unique-composite coverage in every group. Held-out accuracy rises in 17 groups and falls in 15. On a separate 4:1 imbalanced manifest, the weakest car--construction site group contains only two training composites, limiting the diversity that either sampler can deliver. The benchmark separates sampling-induced underexposure from structural scarcity and records the controls required to compare association structures on a common test set.
+\keywords{Spurious correlations \and Subpopulation shift \and Benchmark design \and Sample reweighting}
+\end{abstract}
+
+\section{Introduction}
+Consider a car in a downtown scene. In the Hard training allocation of RoadVehicles, downtown contains 190 cars and 520 motorcycles. Cars also occur frequently on highways and in parking lots. A model can gain predictive information from the background even though several backgrounds support the same label and several labels share a background. We use \emph{many-to-many} for this pattern of shared, class-dependent associations within a fully populated class--background matrix. Every test environment also occurs in training. The task concerns robustness to changes in the frequencies of known combinations.
+
+The interesting feature of the downtown car group is what happens after the training set has been constructed. Its 190 images constitute 19\% of Hard training cars. Under a standard optimal-transport (OT) weighting configuration, they receive only 2.35\% of the within-car sampling mass. A count of training examples alone would miss this loss of exposure. Conversely, an apparently reasonable class-level sampling budget can conceal a group with almost no distinct images available to draw. RoadVehicles records the quantities needed to tell these cases apart.
+
+We present the construction and provenance of the benchmark, evaluate two training regimes on identical test images, and study class imbalance at fixed training size. We use POTER~\cite{poter} as a case study because its sampler defines an explicit probability for every training example. This lets us measure how an algorithm changes the distribution it sees. The empirical question is how these changes relate to performance on particular groups. Establishing an effect of the number of dominant backgrounds would require an additional controlled comparison.
+
+\section{Benchmark design}
+\paragraph{Relation to existing evaluations.}
+Waterbirds~\cite{waterbirds} evaluates a binary foreground--background association. UrbanCars~\cite{urbancars} examines multiple shortcut attributes, including background and co-occurring objects. Spawrious~\cite{spawrious} includes many-to-many associations and evaluates generalization under environmental changes. RoadVehicles complements these designs by exposing an integer training matrix, keeping every cell represented in both training and evaluation, and retaining source identifiers for individual composites. These choices allow different samplers and training allocations to be compared on exactly the same test examples. SpuCo studies controlled spurious attributes and curated image datasets~\cite{spuco}; SubpopBench compares robust learning across several forms of subpopulation shift~\cite{subpop}. Here a single logged composite can be traced to its cutout, foreground source and background, held fixed at evaluation, and assigned different training probabilities offline. The diagnostic unit is the class--scene cell and its contributing sources.
+
+\begin{figure}[tb]
+\centering\includegraphics[width=.77\linewidth]{figures/fig_dataset_grid_4x4.pdf}
+\caption{Examples from four of the eight backgrounds. Each row retains a vehicle label across scenes. The aligned, neutral and conflicting tags refer to the class--background pair in the benchmark design.}\label{fig:examples}
+\end{figure}
+
+\paragraph{Images and provenance.}
+Four foreground classes (car, motorcycle, truck, bicycle) are composited with eight Places365-derived scene categories using Open Images vehicle instances~\cite{openimages,places365}. The construction pipeline groups duplicate and near-duplicate sources before assigning them to train, validation and test pools. It cleans backgrounds, estimates foreground mattes, renders ground-anchored composites, screens candidates, and exports accepted 256-by-256 images with a manifest. A group ID encodes the foreground label and background category as $g=8y+b$. The audit of the 12,000 accepted composites found no cross-split overlap in output hash, foreground source, foreground instance or background source. Within-split reuse does occur: Moderate training uses 4,587 distinct cutouts for 7,200 images. Thus even distinct composites can share visual content. The audit of all 4,800 evaluation composites recorded zero corrupt files or hash mismatches and 25 heuristic low-contrast or thin-box flags. These checks establish file integrity; they do not measure the human error rate in identifying the vehicle.
+
+\paragraph{Two training regimes, one evaluation.}
+Validation contains 60 images per group and test contains 90, for totals of 1,920 and 2,880 respectively. Moderate uses all 7,200 training images (1,800 per class). Hard subsamples these to 4,000 (1,000 per class) while retaining the 32 groups. The allocation design assigns 11 cells an aligned role, seven neutral and 14 conflicting. Each conflicting cell has 72 training images in Moderate and 10 in Hard. Figure~\ref{fig:regimes} shows the allocations. Given training counts $n_{yb}$, the empirical accuracy of the best classifier that sees only the categorical background label is $A_b^*=\sum_b\max_y n_{yb}/N$. This quantity describes the training distribution. It is 53.50\% in Moderate and 80.00\% in Hard. It is distinct from the accuracy of an image classifier on the balanced test set. Training size and association strength change together in this comparison.
+
+\begin{figure}[tb]
+\centering\includegraphics[width=\linewidth]{figures/fig_matrix_c_regimes.pdf}
+\caption{Moderate and Hard training allocations. The same balanced validation and test sets serve both regimes. Groupwise results therefore refer to the same evaluation images.}\label{fig:regimes}
+\end{figure}
+
+\section{Evaluation protocol}
+We use ImageNet-initialized ResNet-50~\cite{resnet} and select checkpoints by validation worst-group accuracy (WGA). The main RoadVehicles training comparisons use 300 epochs, batch size 128, SGD with learning rate $10^{-5}$, momentum 0.9 and weight decay 1.0. For each seed we compute accuracy separately in every test cell and take the minimum. We then report the mean of these minima over seeds 1, 2 and 3. A single image changes a cell's accuracy by 1.11 points. Average test accuracy gives equal weight to the 32 cells because their sizes are equal.
+
+ERM uses ordinary cross-entropy. GroupDRO uses training group labels~\cite{waterbirds}. POTER compares frozen features with a validation reference by class-conditioned OT and draws training examples with replacement. Its default sharpness is $\alpha=0.10$. Auto-ESS adjusts temperature to target a relative effective sample size, either separately within each class or globally. Dual-$\chi^2$ pairs per-class Auto-ESS with mini-batch Fast-DRO~\cite{fastdro}; the robust loss uses $\rho=0.50$. A class-balanced Fast-DRO control uses the same online loss and omits OT. The OT arms access the 840 conflicting validation images as a reference. These images also enter validation checkpoint selection, and are disjoint from training and test. Training group labels used for retrospective diagnostics are separate from the information supplied to the sampler. Fixed-$\alpha$ POTER and Auto-ESS also differ in clipping order, so their contrast combines several implementation choices.
+
+\paragraph{Validation access and an alternative split.}
+The historical OT reference overlaps checkpoint selection in 840 images. To quantify the cost of separating those uses, we connected validation composites that share a recorded foreground image, instance, background or output hash. The resulting 970 components (largest size 21) admit a whole-component partition with exactly 30 images per group on each side. The archived candidate has 960 selection images and 420 conflicting reference images from the other 960. This is an executable split design. Measurements below use the historical protocol. A future comparison should match reference size as well as selection policy.
+
+\section{What changes across training allocations?}
+\begin{table}[tb]
+\caption{Accuracy (\%) on identical RoadVehicles test images. WGA entries give mean $\pm$ sample SD across three seeds. Moderate uses the matched FP16 runs. GroupDRO has access to training group labels.}\label{tab:main}
+\centering\small
+\begin{tabular}{lrrrr}\toprule
+&\multicolumn{2}{c}{Moderate}&\multicolumn{2}{c}{Hard}\\
+Method&Avg&WGA&Avg&WGA\\\midrule
+ERM&91.02&$83.33\pm1.11$&86.53&$63.70\pm2.31$\\
+POTER, $\alpha=0.10$&87.58&$73.70\pm2.57$&87.42&$62.22\pm2.94$\\
+Dual-$\chi^2$, $\tau=0.43$&92.03&$84.07\pm1.70$&90.28&$80.37\pm1.28$\\
+GroupDRO&91.09&$83.70\pm0.64$&89.34&$82.22\pm0.00$\\\bottomrule
+\end{tabular}
+\end{table}
+The same test groups yield substantially different rankings depending on the training allocation (Table~\ref{tab:main}). On Moderate, ERM already reaches 83.33\% WGA. Default OT weighting loses 9.63 points. On Hard, ERM loses 19.63 points relative to its Moderate result, while GroupDRO loses 1.48. On Hard, default POTER improves average accuracy over ERM by 0.89 points while the minimum group drops by 1.48 points. These comparisons motivate inspecting individual cells alongside aggregate accuracy.
+
+Several simpler calibrations are competitive. On Hard, fixed $\alpha=0.30$ with Fast-DRO reaches 81.48\% WGA and global Auto-ESS with Fast-DRO reaches 80.74\%, compared with 80.37\% for per-class calibration with the same robust loss. A validation-supervised DFR head on an ERM-best backbone reaches 82.96\%~\cite{dfr}. This baseline uses balanced validation images to fit a classifier head, a different use of validation supervision from constructing an OT reference. Historical Hard Fast-DRO runs include an earlier FP32 solver; a paired seed-1 check with the updated FP64 solver reproduced the selected epoch and WGA.
+
+\paragraph{A common group can become rare during optimization.}
+Let $s_i$ denote the sampling probability of training image $i$. The expected number of distinct images drawn from group $g$ in an epoch of $N$ independent replacement draws is $\sum_{i\in g}[1-(1-s_i)^N]$. Under default POTER on Hard, that expectation is 14.0 for the 190 downtown cars. With per-class Auto-ESS at $\tau=0.43$, the group's within-car mass rises from 2.35\% to 12.91\% and expected distinct images rise to 85.3. Across all 4,000 training images the corresponding expectations are 809.9 and 1,995.3. In the archived CE-only comparison, downtown-car test accuracy rises from 62.2\% to 82.6\%. These are observed changes under two sampling policies. Group mass alone is a poor predictor of accuracy across visually different groups: on Moderate, for instance, forest-path cars absorb 54.5\% of the default sampler's car mass yet reach only 77.8\% test accuracy.
+
+\paragraph{Across all 32 cells.}
+We reconstructed sampling probabilities from the original training JPEGs and reference images using frozen ImageNet ResNet-50 features. For a group with absolute sampling mass $q_g$, define exposure ratio $R_g=Nq_g/n_g$. Equal mass across classes need not hold after the default sampler's final clipping step, so this ratio can differ from a ratio calculated within class. On Moderate, 14 groups have $R_g<0.5$ with default weighting and zero do with per-class calibration. On Hard the counts are nine and one. Across the 4,000 Hard epoch draws, the expected number of distinct foreground source photographs rises from 755 to 1,748. We obtain this count by summing draw probabilities for all composites of each source before applying the occupancy formula. The cutoff on mass is descriptive. Figure~\ref{fig:cells} gives the continuous values for Hard. Its minimum-to-maximum default ratio is 0.043--16.14. The average of the four lowest group accuracies, computed per seed, moves from 69.17\% to 80.56\% on Hard with CE-only calibration. Thus the change extends beyond whichever group happens to attain the minimum.
+
+\begin{figure}[tb]
+\centering\includegraphics[width=\linewidth]{figures/group_audit.pdf}
+\caption{Every Hard group, in the same order across panels. Bottom panels give per-class calibration minus default weighting at fixed CE loss. Coverage is the expected fraction of a group's available composites visited in 4,000 replacement draws. Numbers in the exposure-ratio panel give exact cell readings to two decimal places, with color saturated above four. Accuracy is averaged over three trained models per policy.}\label{fig:cells}
+\end{figure}
+\section{A fixed-size class-imbalance study}
+We draw training sets of 2,000 distinct composites from the training pool, holding the reference, validation and test images fixed. Car/motorcycle/truck/bicycle counts are $(500,500,500,500)$, $(333,444,556,667)$ and $(220,360,540,880)$. Within-class allocations approximately preserve Hard background proportions up to integer rounding. The background-only accuracy on these manifests increases from 80.00\% to 83.70\% and 86.35\%. Each ratio has one manifest and three paired training seeds. The balanced 2,000-image result is a separate experiment from the 4,000-image Hard benchmark.
+
+\begin{table}[tb]
+\caption{Worst-group accuracy (\%) on the fixed-size sweep, mean across three paired seeds. Global matched targets the global ESS actually achieved by Per-Class. At $1\times$, nominal and matched Global coincide.}\label{tab:sweep}
+\centering\small
+\begin{tabular}{lrrr}\toprule Method&$1\times$&$2\times$&$4\times$\\\midrule
+ERM&38.52&38.89&5.19\\
+Class-balanced Fast-DRO&40.74&43.70&44.44\\
+Fixed $\alpha=0.30$ + Fast-DRO&68.15&69.26&62.59\\
+Global nominal + Fast-DRO&68.15&70.37&61.11\\
+Global matched + Fast-DRO&68.15&69.26&62.22\\
+Per-Class + Fast-DRO&70.37&68.89&60.37\\\midrule
+Per-Class minus Global matched (points)&$+2.22$&$-0.37$&$-1.85$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Calibrated OT paired with Fast-DRO improves over the class-balanced Fast-DRO control at every ratio (Table~\ref{tab:sweep}). Per-Class leads matched Global by 2.22 points at balance, and the sign changes under imbalance. At $4\times$, the three paired differences are $0,0,-5.56$ points: the mean gap comes from five test images in one seed. The matched Global and Per-Class models have the same worst group, car/construction site, for all three seeds. Thus the sign at $4\times$ does not establish a repeatable advantage for Global when training anew.
+
+\paragraph{Two available images limit attainable coverage.}
+For weights $w_i$ on a set of examples $S$, define $\mathrm{ESS}(S)=(\sum_{i\in S}w_i)^2/\sum_{i\in S}w_i^2$. At $4\times$ the car class has 220 examples. Per-Class attains its target relative ESS of 0.43, for an absolute car ESS of 94.6; matched Global achieves 102.8. Yet the construction-site cell contains only two car images. Its ESS is 1.843 versus 1.859, and its expected distinct images per epoch are 1.722 versus 1.741. Both samplers are close to the structural limit of two distinct images. This case and the 190 downtown cars separate a changeable sampling decision from a limit imposed by data availability. The diagnostics alone do not identify the cause of the five-image test difference.
+
+\section{Scope, artifacts and limitations}
+\paragraph{What transfers to photographs?}
+A complementary 36-group NICO++95 experiment on real photographs uses a FACTS-derived split~\cite{facts2023,nicopp2023} with disjoint reference and selection partitions. ERM and default POTER both reach 32.67\% WGA. Class-balanced Fast-DRO reaches 46.67\%, compared with 60.00\% for per-class OT with Fast-DRO and 59.33\% for matched Global. This gives an external observation of sensitivity to sampling policy. It does not validate RoadVehicles' compositing realism or isolate the effect of many-to-many structure.
+
+\paragraph{Evidence boundaries.}
+RoadVehicles controls categorical background allocations. Appearance still varies across scene categories, and foreground scale, matting or lighting may leave compositing cues. Source-level checks guard against measured overlap; a blinded human visibility audit and foreground-only/background-only image probes would independently assess remaining artifacts. The imbalance study consistently reduces the number of cars, so the identity of the minority class is coupled to imbalance. Multiple source manifests and rotations of the minority class would establish how broadly the paired contrasts replicate.
+
+\paragraph{Feasible association control; outcomes unmeasured.}
+An integer allocation check on the training pool produced a single-dominant and a dual-dominant design with 2,000 images, 500 per class, 250 per scene, a minimum of 12 per cell and $A_b^*=56.8\%$ in both. Each class has the same two candidate backgrounds in both matrices; their counts change from $214+70$ to $142+142$. Remaining counts enforce the column marginals. The car pair is parking lot/downtown, motorcycle bridge/desert road, truck construction site/highway, and bicycle park/forest path. Each matrix fits within all observed cell capacities. Mutual information is 0.590 versus 0.429 bits, and the remaining cell histograms differ. This is a comparison of allocation patterns under specified controls, not complete matching of joint distributions. Its matrices were computed using counts only; training outcomes and replication over assignments remain open. The 4,000-image, 80\% target is a different design. The existing experiments do not identify the causal effect of the number of dominant backgrounds.
+
+\paragraph{Reproducibility and intended use.}
+The accompanying project contains the staged dataset builder in \path{road_vehicles_4x8_poter/}, the allocation matrices in its \path{configs/} directory, and the split and reference metadata in the local dataset package. Per-seed sweep summaries, predictions and group coverage diagnostics are under \path{results/dual_chi2/r1_imbalance/}; the cross-regime sampler audit is in \path{audit_verification/group_weight_diagnostics.csv}. Large image archives and checkpoints are outside the tracked code repository. Public access to the image package, upstream source terms and instructions for obtaining permitted assets need to be documented for distribution. The deliberately balanced evaluation describes robustness across the chosen categories; deployment frequencies may differ.
+
+The companion directory \path{revision_roadvehicles/} contains the per-seed metric audit, per-image sampler reconstructions, source-occupancy tables, candidate validation partition and integer allocation checks. A stratified list of 320 evaluation composites (four validation and six test per cell), blinded IDs and an unfilled rating sheet are available for independent semantic assessment. Label agreement and defect prevalence require completed human ratings. The public release, image-level background and foreground probes, independent training manifests, and a source-addition intervention remain outstanding.
+
+\section{Conclusion}
+RoadVehicles makes it possible to ask where low exposure enters a training pipeline. A group can be common in a manifest and receive little probability under a sampler. A scarce group can also receive a reasonable weight per image and still offer only two distinct examples. Reading source counts, sampler probabilities and held-out group accuracy together reveals both cases. The resulting benchmark evaluates how training procedures use the examples available to them across many-to-many vehicle--background associations.
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}

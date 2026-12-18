@@ -1,0 +1,48 @@
+\section{Actionable Pre-Training Protocol, Limitations, and Conclusion}
+\label{sec:protocol}
+
+\subsection{The Three-Gate Pre-Training Diagnostic Checklist}
+The primary practical lesson of our 252-run study is that the worst failures of static class-balanced reweighting—infeasible or over-flattened targets, single-group starvation, cross-dataset temperature collapse, and under-resolved validation grids—are detectable on CPU in under one minute \emph{before} GPU training. Table~\ref{tab:protocol_box} summarizes our three-gate checklist for any static importance distribution $p_i=q_y r_i$.
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Actionable Three-Gate Pre-Training Diagnostic Protocol (CPU-Only, Pre-Training).} Applies to any static class-balanced importance sampler $p_i = q_y r_i$.}
+\label{tab:protocol_box}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+Gate & CPU Diagnostics & Red-Flag Signature & Pre-Training Remedy \\
+\midrule
+Gate 1:\\Concentration &
+$E_{\max}/N$, $E/E_{\max}$, $C_{\mathrm{ref}}$, $[\min_y e_y, \max_y e_y]$, $\mathrm{TV}(\text{RCC}, \text{Matched})$. &
+$\tau > E_{\max}/N$ (infeasible); $E/E_{\max} > 70\%$ (over-flat); $\min_y e_y < 15\%$ (starved); $\mathrm{TV}(\text{RCC}, \text{Matched}) > 5\%$. &
+Calibrate $E/E_{\max}$ (Matched) or Per-Class; switch to $C_{\mathrm{ref}}$ (RCC) when class score dispersions are heterogeneous; log all solver fallbacks. \\
+\midrule
+Gate 2:\\Exposure &
+Group mass $q_g$, $R_g = Nq_g/n_g$, expected occupancy $U_g, U_{g,\text{src}}$ (Eq.~\eqref{eq:occupancy}), conflict enrichment. &
+Large group starved ($R_g < 0.5$); conflict cell loses $>10\%$ occupancy vs.\ Nominal; tiny cell ($n_g \le 3$) saturated ($U_g \approx n_g$). &
+Reject overly sharp transferred $T$; verify mass shifts into conflicting cells; flag $n_g \le 3$ as structural data scarcity (acquire data instead of tuning). \\
+\midrule
+Gate 3:\\Validation &
+$n_{\text{val},g}$ (step $= 100/n_{\text{val},g}$\,pp), epoch ties at max Val WGA, grid endpoints. &
+$n_{\text{val},g} < 20$ ($\ge 5$\,pp step); $>10$ tied epochs; local grid selects boundary $T_{\min}$ or $T_{\max}$. &
+Avoid $3\times$ local $T$ search under coarse validation ($n_{\text{val},g}\le 10$); use zero-tuning $E/E_{\max}$, report Worst-4 with WGA, and inspect late-epoch stability. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Transparent Scope and Limitations}
+\label{sec:limitations}
+
+\begin{enumerate}
+    \item \textbf{Fast-DRO Conditioning:} Primary denominator and temperature-search contrasts (Tables~\ref{tab:unified} and~\ref{tab:temperature_diagnostic}) hold shift-invariant FP64 Fast-DRO ($\rho=0.50$) fixed, isolating Stage-1 calibration \emph{conditional on} robust loss. Whether Nominal-vs.-Matched gains at $8\times$/$12\times$ persist identically under pure CE ($\rho=0$) remains open; a paired $2\times 2$ replay of saved probabilities across $\{\text{Nominal}, \text{Matched}\}\times\{\text{CE}, \text{Fast-DRO}\}$ on truck-rare and B2 is the direct test.
+    \item \textbf{Three-Seed Uncertainty and Target Sensitivity:} Primary comparisons use $n=3$ paired seeds and shared test sets; Worst-4 CIs exclude zero on truck-rare and B2 whereas single-group WGA CIs include zero. Target $\tau=0.43$ comes from earlier development; post-training accuracy sensitivity across additional targets (e.g., $\tau\in\{0.25,0.50\}$) and expanded grids remain open.
+    \item \textbf{Clean-Label Scope, Single Architecture, and Observational Exposure:} All trained runs fine-tune ResNet-50 on clean labels; label-noise robustness~\cite{poter} and ViT/ConvNeXt generalization are outside current scope. Because real samplers vary group mass and occupancy together, Section~\ref{sec:exposure} establishes counterexamples against monotonic coverage rather than causal mediation.
+    \item \textbf{RoadVehicles Reconstruction Boundary:} All $12{,}000$ frozen JPEG hashes, compositing recipes, and the exact $960$-selection / $420$-reference disjoint split (zero overlap on all six IDs) are verified locally. Independent replay from original upstream Open Images V7~\cite{openimages} and Places365~\cite{places365} photographs remains unverified due to unavailable historical source archives/mattes, an unpinned BiRefNet~\cite{birefnet} checkpoint, and incomplete public background ID mapping; blinded human artifact ratings and FG/BG-only probes also remain open.
+\end{enumerate}
+
+\subsection{Conclusion}
+\label{sec:conclusion}
+
+Static class-balanced reweighting fails at both extremes: transferring binary sharpness starves multi-class groups below ERM, whereas nominal global ESS calibration under severe imbalance triggers harmonic over-flattening dictated by $E_{\max}/N = \mathrm{HM}(n)/\mathrm{AM}(n)$. Across 252 audited runs and four datasets, normalizing concentration to $E/E_{\max}$ (and checking $C_{\mathrm{ref}}$ when score dispersions differ) repairs severe-imbalance over-flattening at fixed Fast-DRO loss, while exposure and validation audits reveal that higher coverage can lower WGA, WGA gains can mask accuracy drops in $15/32$ groups, and coarse validation ($10$ images/group) can mislead a $3\times$-cost search below a zero-tuning rule. Running our three-gate CPU check before GPU training converts blind hyperparameter sweeps into a transparent, verifiable workflow.

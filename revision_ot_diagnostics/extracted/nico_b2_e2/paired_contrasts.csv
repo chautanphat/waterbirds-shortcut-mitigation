@@ -1,0 +1,10 @@
+contrast,left,right,seed,wga_pp,avg_pp
+matched_minus_transferred,matched,transfer,1,2.0,3.6111111111111143
+matched_minus_transferred,matched,transfer,2,0.0,2.1666666666666714
+matched_minus_transferred,matched,transfer,3,12.0,3.1666666666666714
+matched_minus_local_winner,matched,flat_candidate,1,4.000000000000007,0.22222222222222854
+matched_minus_local_winner,matched,flat_candidate,2,3.999999999999993,0.1666666666666714
+matched_minus_local_winner,matched,flat_candidate,3,4.000000000000007,0.3333333333333428
+local_winner_minus_transferred,flat_candidate,transfer,1,-2.000000000000007,3.3888888888888857
+local_winner_minus_transferred,flat_candidate,transfer,2,-3.999999999999993,2.0
+local_winner_minus_transferred,flat_candidate,transfer,3,7.999999999999993,2.8333333333333286

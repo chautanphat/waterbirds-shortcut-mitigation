@@ -1,0 +1,52 @@
+\section{Earlier experiments and their limitations}
+\paragraph{Spawrious.}
+We construct a custom allocation from the many-to-many dog images of Spawrious. M2M-Hard aligns bulldog and dachshund with dirt and jungle, and labrador and corgi with snow and beach. The corresponding class counts are 125, 375, 500 and 1,000 with 12\% conflicting training records per breed. Fixed hash order partitions the images. There are 240 reference, 160 selection, 800 separate audit and 1,600 balanced test images. All 4,800 images are distinct by file and pixel hashes. The archived sampler has ESS 503.41 and expected coverage of 1,000.83 training records per epoch.
+
+\paragraph{Intermediate assignments.}
+For original and shuffled within-group ranks $r_i$ and $s_i$, respectively, order images by $(1-\alpha)s_i+\alpha\,\mathrm{sign}(t)r_i$ at target Spearman correlation $t\in\{-0.5,0.5\}$. Assign the original sorted probabilities in that order. For each group use 25 bisection steps on $[0,1]$, retaining the closest observed correlation to $t$. Average ranks handle ties in probabilities and stable sorting handles ties in the blended scores. The construction retains all weights. Correlations are discrete and distances between assignments vary.
+
+\begin{table}[h]
+\centering\small
+\caption{Initial exploratory study. Entries give WGA (\%) by assignment and contrasts in points on the original splits. Neg and Pos are the intermediate assignments.}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Setting & F & Neg & B & Pos & A & $R$ & $G$\\
+\midrule
+Spawrious CE &55.8&59.4&64.8&69.0&70.8&9.0&6.0\\
+Spawrious \dro{} &66.2&66.4&69.4&71.6&75.0&3.2&5.6\\
+NICO++ CE &34.8&44.0&52.0&54.0&47.2&17.2&$-4.8$\\
+NICO++ \dro{} &46.0&46.8&53.2&58.8&59.6&7.2&6.4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Selection and test overlap.}
+Each initial selection group contained ten records. In 93 of 100 fits several epochs attained the maximum validation WGA. In 48 fits several epochs also tied on overall accuracy. Replaying 10,000 records recovered the selected epochs. Removing the eight test matches to training from the initial NICO++ evaluation while retaining those checkpoints changes CE $R$ from 17.20 to 16.25 and CE $G$ from $-4.80$ to $-4.42$. Under \dro{}, $R$ changes from 7.20 to 7.11 and $G$ from 6.40 to 5.95. The two original selection matches could still affect these estimates. We did not retrospectively reselect models.
+
+\clearpage
+\section{Solver sensitivity and alternative orders}
+\paragraph{Archived transport.}
+The original float32 scaling routine added $10^{-12}$ to denominators and capped the number of iterations at 300. In a CPU reconstruction, every class on both datasets reached the cap. Source marginal $\ell_1$ errors ranged from 0.0187 to 0.0238 on Spawrious and from 0.0098 to 0.0245 on NICO++. These are reconstruction diagnostics. The original NICO++ GPU feature cache and its convergence traces were unavailable.
+
+Recomputing transport in log space and calibrating to the same ESS gives TV distances from the archived assignments of 0.0191 on Spawrious and 0.00666 on NICO++. The mean within-group rank correlations with the archived orders are 0.989 and 0.997, respectively. We have no retrained Spawrious models for the revised sampler. On NICO++, expected coverage changes from 2,289.43 to 2,280.06. The joint changes to split, random streams and solver prevent attribution of differences between studies to any one revision.
+
+\paragraph{A second ordering rule.}
+For each NICO++ training photograph, compute the negative mean squared distance to the five nearest same-class conflicting references in the reconstructed frozen feature space. Assign the largest archived group probability to the highest score, resolving ties by image identifier. Reverse this order for F and reuse the original B permutations. The mean within-group Spearman correlation with OT is 0.711 (range 0.227--0.956). The estimand is the value of this order conditional on the OT weight lists. For these 30 fits the filtered allocation and epoch-specific sampling streams were fixed before training.
+
+\begin{table}[h]
+\centering\small
+\caption{Nearest-neighbor ordering. Mean selected WGA (\%) and paired differences with 95\% seed intervals. CE $R$ was the planned primary comparison.}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Loss & A & B & F & $R$ & $G$\\
+\midrule
+CE &51.20&50.00&38.37&\ci{11.63}{4.72}{18.55}&\ci{1.20}{-3.51}{5.91}\\
+\dro{} &60.07&52.42&44.49&\ci{7.93}{4.17}{11.68}&\ci{7.65}{3.57}{11.73}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Earlier coefficient study.}
+With the archived B and F vectors on the filtered split, 20 executions yielded selected $R$ values of 12.20 under CE and 9.15 under \dro{}. The paired change was \ci{-3.04}{-11.62}{5.53}. At epoch 100 the earlier $U_F$ was 0.71 and $U_B$ was $-1.05$. We excluded 19 skipped updates in 86,000 attempts. The repeated shuffle predictions overlap exactly with the 5-NN experiment. These comparisons document how the later coefficient question arose. The estimates in the main paper use the recomputed sampler.

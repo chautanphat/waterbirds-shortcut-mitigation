@@ -1,0 +1,1 @@
+PASS: Rebuilt 252 ledger rows in memory. Evaluation scopes and WGA, Avg and Worst-4 match the archive. Verified baseline hashes, 166 sweep points, 104 target rows, 24 validation logs, 8 selection rows and local report links.

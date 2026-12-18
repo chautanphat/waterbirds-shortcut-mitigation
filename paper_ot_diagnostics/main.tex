@@ -1,0 +1,68 @@
+% Springer LNCS diagnostic manuscript. extended.tex includes the evidence appendix.
+\documentclass[runningheads]{llncs}
+\providecommand{\DiagnosticSupplement}{0}
+\newif\ifdiagnosticssupplement
+\ifnum\DiagnosticSupplement=1\relax\diagnosticssupplementtrue\fi
+%
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{placeins}
+
+% Use the scalable Computer Modern faces for small appendix math.
+\ifdiagnosticssupplement
+  \DeclareFontShape{OT1}{cmr}{bx}{n}{<5><6><7>cmbx7<8><9><10><10.95><12><14.4><17.28><20.74><24.88>cmbx10}{}
+  \DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\fi
+
+\setlength{\emergencystretch}{3em}
+
+\begin{document}
+%
+\title{What Effective Sample Size Misses in Class-Balanced OT Reweighting}
+\titlerunning{Effective Sample Size in Class-Balanced OT Reweighting}
+%
+\author{Anonymous Author(s)}
+\authorrunning{Anonymous Author(s)}
+\institute{Anonymous Institution}
+\maketitle
+%
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_setup}
+\input{sections/04_math_analysis}
+\input{sections/06_source_audit}
+\input{sections/05_abc_results}
+\input{sections/05_results}
+\input{sections/07_limitations_conclusion}
+%
+\FloatBarrier
+\bibliographystyle{splncs04}
+\bibliography{references}
+%
+\ifdiagnosticssupplement
+  \clearpage
+  \appendix
+  \input{sections/08_appendix}
+  \FloatBarrier
+  \input{sections/09_archived_details}
+  \FloatBarrier
+  \input{sections/10_cpu_audits}
+  \FloatBarrier
+  \input{sections/10_abc_group_tables}
+  \FloatBarrier
+  \input{sections/11_abc_loss_groups}
+  \FloatBarrier
+  \input{sections/12_spawrious}
+\fi
+\end{document}

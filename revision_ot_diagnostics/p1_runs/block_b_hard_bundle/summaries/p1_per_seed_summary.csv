@@ -1,0 +1,13 @@
+block,run_name,method,seed,epochs_completed,best_epoch,val_wga,test_avg,test_wga,worst_group,runtime_min
+block_b_hard_disjoint,B1_erm_s1,erm,1,300,289,53.3333,86.6667,65.5556,g26 (bicycle/downtown),103.35
+block_b_hard_disjoint,B1_erm_s2,erm,2,300,296,56.6667,86.3889,61.1111,g26 (bicycle/downtown),95.9
+block_b_hard_disjoint,B1_erm_s3,erm,3,300,289,46.6667,86.2847,63.3333,g26 (bicycle/downtown),95.62
+block_b_hard_disjoint,B2_poter_a010_s1,poter,1,300,296,50.0,85.9028,55.5556,g2 (car/downtown),96.6
+block_b_hard_disjoint,B2_poter_a010_s2,poter,2,300,295,56.6667,86.0417,55.5556,g2 (car/downtown),102.55
+block_b_hard_disjoint,B2_poter_a010_s3,poter,3,300,299,56.6667,86.5625,60.0,g2 (car/downtown),102.61
+block_b_hard_disjoint,B3_global_ess_dro_s1,poter,1,300,294,76.6667,90.5208,80.0,g2 (car/downtown),95.71
+block_b_hard_disjoint,B3_global_ess_dro_s2,poter,2,300,258,76.6667,89.9653,78.8889,g26 (bicycle/downtown),95.64
+block_b_hard_disjoint,B3_global_ess_dro_s3,poter,3,300,295,76.6667,90.4861,80.0,g26 (bicycle/downtown),95.78
+block_b_hard_disjoint,B4_perclass_dual_s1,poter,1,300,292,76.6667,90.3819,80.0,g4 (car/construction_site),102.4
+block_b_hard_disjoint,B4_perclass_dual_s2,poter,2,300,271,76.6667,90.1736,80.0,g26 (bicycle/downtown),102.37
+block_b_hard_disjoint,B4_perclass_dual_s3,poter,3,300,294,76.6667,90.4514,81.1111,g3 (car/bridge),102.33

@@ -1,0 +1,28 @@
+\section{Concentration under class balancing}
+\label{sec:math}
+
+Let $r_i=p_i/q_y$ denote the conditional probability of image $i$ given its class. The within-class ESS fraction is $e_y=(n_y\sum_{i:y_i=y}r_i^2)^{-1}$. Substituting $p_i=q_y r_i$ into $E=(\sum_i p_i^2)^{-1}$ gives the classical stratified identity
+\begin{equation}
+ E^{-1}=\sum_y\frac{q_y^2}{n_y e_y},\qquad
+ E_{\max}=\left(\sum_y\frac{q_y^2}{n_y}\right)^{-1}.
+ \label{eq:e_max}
+\end{equation}
+Since the $r_i$ sum to one within each class, Cauchy--Schwarz gives $\sum_{i:y_i=y}r_i^2\geq 1/n_y$, hence $e_y\leq 1$. Equality requires uniform draws within that class. When class masses are equal, $E_{\max}/N$ is the harmonic mean of the class counts divided by their arithmetic mean~\cite{kish1965,owen2013}. Global Nominal requests fraction $\tau/(E_{\max}/N)$ of the ceiling and Global Matched requests $\tau$. For truck-rare, $E_{\max}=1170.73$ on 2,000 images. Nominal requests 860 effective images (73.46\% of the ceiling), and Matched requests 503.41. On B2, Nominal requests 80.63\% of its ceiling. A shared target expressed as a fraction of inventory can therefore imply different degrees of within-class flattening across allocations.
+
+The ceiling is over all distributions with the prescribed class masses. The clipped temperature family can have a narrower reachable interval. In the archived-score audit, 96 of 104 requests reached their targets within $10^{-5}$ in the controlled fraction. The remaining eight were Nominal targets above the upper endpoint on truck-rare and B2. We use the CPU sweep to characterize attainable sampling distributions and the trained comparisons to assess accuracy.
+
+\subsection{Two measures of within-class concentration}
+\label{sec:chi2_relation}
+With $\alpha_y=(q_y^2/n_y)/\sum_j(q_j^2/n_j)$, the aggregate $E/E_{\max}=(\sum_y\alpha_y/e_y)^{-1}$ gives larger weights to smaller classes when masses are uniform. One can also use the Pearson divergence from $p_{0,i}=q_{y_i}/n_{y_i}$:
+\begin{equation}
+ C_{\mathrm{ref}}=\bigl(1+D_{\chi^2}(p\|p_0)\bigr)^{-1}
+ =\left(\sum_y q_y/e_y\right)^{-1}.
+ \label{eq:c_ref}
+\end{equation}
+Class-wise uniform replication preserves $e_y$ and $C_{\mathrm{ref}}$, while it can change $E/E_{\max}$ through $\alpha_y$. This statement holds for a probability distribution split across copies. It leaves open what happens when OT scores are recomputed. At the calibration target 0.43, controlling $C_{\mathrm{ref}}$ with a shared temperature instead of $E/E_{\max}$ changes image probabilities by 0.44\%, 0.22\% and 1.19\% total variation on truck-rare, car-rare and B2. We use the index to interpret the allocation audit.
+
+\subsection{Paired evidence at fixed scores and loss}
+\label{sec:imbalance_results}
+\input{sections/05_unified_table}
+
+Table~\ref{tab:unified} compares denominators at fixed scores and Fast-DRO. Matched gains 7.41 WGA points on truck-rare and 4.67 on B2. It gives a smaller gain on car-rare, where the second seed drops 2.22 points and mean overall accuracy falls by 1.79 points. Mean WGA on the NICO++ parent falls by 0.67 points. Descriptive 95\% paired-seed $t$ intervals for the WGA contrast on truck-rare and B2 are $[-1.47,16.28]$ and $[-1.07,10.40]$ points, conditional on the fixed test sets. Worst-4, which averages the four lowest group accuracies within each model, gains 5.74 and 3.33 points, increasing in every seed on these two allocations. These comparisons quantify the effect of changing the target under the fixed loss. The distribution across groups explains which changes in exposure accompany it.

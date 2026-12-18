@@ -1,0 +1,110 @@
+{
+  "run_name": "poter_f0p10_s3",
+  "method": "poter",
+  "seed": 3,
+  "f_power": 0.1,
+  "auto_ess_tau": null,
+  "fast_dro_rho": null,
+  "epochs_completed": 300,
+  "best_epoch": 213,
+  "val_avg_percent": 87.3958,
+  "val_wga_percent": 73.3333,
+  "val_worst_group": "g3 (car/bridge)",
+  "test_avg_percent": 87.7083,
+  "test_wga_percent": 72.2222,
+  "test_worst_group": "g2 (car/downtown)",
+  "last_epoch_test_avg_percent": 82.0139,
+  "last_epoch_test_wga_percent": 55.5556,
+  "role_means_percent": {
+    "aligned": 85.7576,
+    "neutral": 85.873,
+    "conflicting": 90.1587
+  },
+  "shortcut_gap_A_minus_C_pp": -4.4011,
+  "per_class_recall_percent": {
+    "car": 80.28,
+    "motorcycle": 91.81,
+    "truck": 86.67,
+    "bicycle": 92.08
+  },
+  "confusion_matrix": [
+    [
+      578,
+      28,
+      74,
+      40
+    ],
+    [
+      7,
+      661,
+      4,
+      48
+    ],
+    [
+      62,
+      11,
+      624,
+      23
+    ],
+    [
+      4,
+      52,
+      1,
+      663
+    ]
+  ],
+  "per_group_test_acc_percent": [
+    86.6667,
+    86.6667,
+    72.2222,
+    80.0,
+    76.6667,
+    77.7778,
+    85.5556,
+    76.6667,
+    93.3333,
+    96.6667,
+    90.0,
+    86.6667,
+    92.2222,
+    88.8889,
+    93.3333,
+    93.3333,
+    91.1111,
+    86.6667,
+    81.1111,
+    84.4444,
+    82.2222,
+    84.4444,
+    90.0,
+    93.3333,
+    94.4444,
+    95.5556,
+    95.5556,
+    88.8889,
+    94.4444,
+    97.7778,
+    86.6667,
+    83.3333
+  ],
+  "adv_probs_at_best_val": null,
+  "ot_summary": {
+    "mode": "fixed_alpha",
+    "f_power": 0.1,
+    "auto_ess_tau": null,
+    "global_auto_ess_tau": null,
+    "clip_cap": 20.0,
+    "reg_scale": 0.03,
+    "mean_A": 0.4886,
+    "mean_N": 0.726,
+    "mean_C": 3.9043,
+    "ratio_C_over_A": 7.992,
+    "max_w": 30.459,
+    "ess": 490.4,
+    "ess_pct": 6.81,
+    "auto_ess_details": null
+  },
+  "metadata_sha256": "e66cccdd0a0e3e94f227ace9368bbd9ba231de1acc6e3bd4d02b8774ec8cc9ef",
+  "runtime_minutes": 173.16,
+  "mean_epoch_seconds": 34.49
+}

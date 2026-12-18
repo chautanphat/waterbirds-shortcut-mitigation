@@ -1,0 +1,167 @@
+dataset:
+  name: RoadVehicles_4x8_POTER
+  seed: 42
+  total_final_accepted: 12000
+  output:
+    width: 256
+    height: 256
+    color_mode: RGB
+    format: JPEG
+    quality: 90
+
+classes:
+  foreground:
+    car: 0
+    motorcycle: 1
+    truck: 2
+    bicycle: 3
+  background:
+    highway: 0
+    parking_lot: 1
+    downtown: 2
+    bridge: 3
+    construction_site: 4
+    desert_road: 5
+    park: 6
+    forest_path: 7
+  group_id_formula: "y * 8 + place"
+  num_groups: 32
+
+sources:
+  foreground:
+    name: Open Images V7
+    format: COCODetectionDataset
+    archive: data/raw/foregrounds.zip
+    use_detection_boxes: true
+    use_coco_polygon_masks: false
+  background:
+    name: Places365-derived user archive
+    archive: data/raw/backgrounds.zip
+    expected_resolution: [256, 256]
+    verify_category_mapping: true
+
+splits:
+  source_proportions: {train: 0.60, val: 0.16, test: 0.24}
+  ids: {train: 0, val: 1, test: 2}
+  targets:
+    train:
+      total: 7200
+      per_class: 1800
+      min_per_group: 60
+      allocation: matrix_c_constrained_integer
+    val:
+      total: 1920
+      per_class: 480
+      per_group: 60
+      balanced: true
+    test:
+      total: 2880
+      per_class: 720
+      per_group: 90
+      balanced: true
+
+matrix_c:
+  file: configs/matrix_c.yaml
+  semantics: "P(background | foreground)"
+  total_weights: 32
+  weights_per_class: 8
+  row_sum_tolerance: 1.0e-6
+  train_images_per_foreground_class: 1800
+  min_train_per_group: 60
+  do_not_infer_missing_weights: true
+  require_explicit_group_roles: true
+  allowed_group_roles: [bias_aligned, bias_conflicting, neutral]
+
+reference:
+  default_mode: standard_spurious
+  source_split: val
+  is_additional_split: false
+  counts_toward_total_12000: false
+  selection: all_validation_samples_in_bias_conflicting_groups
+  default_samples_per_selected_group: 60
+  other_group_count: 0
+  within_selected_samples: uniform_empirical
+  require_all_foreground_classes: true
+  require_explicit_group_roles: true
+  optional_modes:
+    symmetric_label_noise_balanced:
+      enabled: false
+      description: "Within each class, match aligned and conflicting validation sample counts."
+  artifacts:
+    manifest: data/final_dataset/reference_manifest.csv
+    per_group: data/final_dataset/ref_per_group.csv
+    config: data/final_dataset/reference_config.json
+
+deduplication:
+  exact_hash: sha256
+  near_duplicate_hash: phash
+  cluster_before_split: true
+
+source_reuse:
+  max_foreground_instance_reuse_per_split: 3
+  max_background_image_reuse_per_split: 5
+  forbid_exact_pair_reuse: true
+  forbid_cross_split_reuse: true
+  fail_if_infeasible: true
+
+background_cleaning:
+  detector: YOLO11x
+  fallback_detector: YOLOv8x
+  confidence_threshold: 0.15
+  reject_classes: [car, motorcycle, bus, truck, bicycle]
+  manual_audit_per_category: 50
+
+foreground:
+  bbox_context_padding: 0.125
+  reject_truncated: true
+  reject_vehicle_overlap: true
+  person_overlap_check_required: true
+  intersection_over_target_area_threshold: 0.02
+  mask_model: BiRefNet
+  mask_output: estimated_soft_alpha
+  manual_mask_audit_per_class: 50
+
+compositing:
+  same_pipeline_for_all_groups_and_splits: true
+  shared_long_edge_ratio: [0.35, 0.65]
+  same_size_distribution_for_all_classes: true
+  preserve_aspect_ratio: true
+  output_resolution: [256, 256]
+  use_background_specific_ground_anchor: true
+  no_fixed_global_pad_y: true
+  lab_harmonization_strength: 0.35
+  alpha_feather_pixels: [0.5, 1.0]
+  contact_shadow: true
+  class_neutral_shadow_distribution: true
+
+generation:
+  initial_candidate_multiplier: 1.3
+  adaptive_top_up: true
+  never_borrow_across_groups: true
+  never_move_sources_across_splits: true
+
+qa:
+  automated: true
+  vlm_optional: true
+  vlm_not_sole_acceptance_authority: true
+  human_smoke_test_per_group_min: 5
+  human_final_review_per_group_min: 5
+  append_only_audit_log: true
+
+export:
+  root: data/final_dataset
+  metadata_file: metadata.csv
+  metadata_columns: [img_id, img_filename, y, split, place, place_filename]
+  provenance_separate: true
+
+poter:
+  inspect_existing_dataloader: true
+  num_classes: 4
+  num_background_classes: 8
+  num_groups: 32
+  reference_adapter_required: true
+  require_reference_feature_extraction: true
+  require_class_conditioned_ot: true
+  require_weighted_sampler_test: true
+  require_one_epoch_smoke_test: true
+  require_all_32_group_wga: true

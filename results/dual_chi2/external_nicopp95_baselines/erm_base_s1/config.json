@@ -1,0 +1,15 @@
+{
+  "dataset": "NICOpp95_FACTS",
+  "mode": "erm_save",
+  "seed": 1,
+  "epochs": 100,
+  "batch_size": 128,
+  "lr": 1e-05,
+  "weight_decay": 1.0,
+  "jtt_lambda": null,
+  "jtt_id_epoch": 20,
+  "jtt_diag": null,
+  "amp_fp16": true,
+  "augment_data": true,
+  "manifest_sha256": "3c98c364fc076a58f5aa80d0f5be45cae2dd8f521b9a3e54e1532e5fe01dc0b1"
+}

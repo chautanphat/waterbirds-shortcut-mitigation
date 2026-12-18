@@ -1,96 +1,86 @@
-# Matrix C: 4 foreground classes × 8 background classes.
-# Fill all 32 numeric weights and all 32 group roles.
-# NEON MUST NOT infer or invent any missing values.
-
-semantics: "P(background | foreground)"
-row_sum_tolerance: 1.0e-6
+# Matrix C-Moderate (Finalized from metadata.csv SHA-256 e66cccdd...cc9ef; 7,200 train, BG ceiling 53.50%)
+semantics: P(background | foreground)
+row_sum_tolerance: 1.0e-06
 train_images_per_foreground_class: 1800
 min_train_per_group: 60
-
-# Every row must contain 8 numeric weights and sum to 1.0.
 weights:
   car:
-    highway: null
-    parking_lot: null
-    downtown: null
-    bridge: null
-    construction_site: null
-    desert_road: null
-    park: null
-    forest_path: null
+    highway: 0.28
+    parking_lot: 0.28
+    downtown: 0.16
+    bridge: 0.1
+    construction_site: 0.04
+    desert_road: 0.06
+    park: 0.04
+    forest_path: 0.04
   motorcycle:
-    highway: null
-    parking_lot: null
-    downtown: null
-    bridge: null
-    construction_site: null
-    desert_road: null
-    park: null
-    forest_path: null
+    highway: 0.22
+    parking_lot: 0.04
+    downtown: 0.3
+    bridge: 0.22
+    construction_site: 0.04
+    desert_road: 0.08
+    park: 0.06
+    forest_path: 0.04
   truck:
-    highway: null
-    parking_lot: null
-    downtown: null
-    bridge: null
-    construction_site: null
-    desert_road: null
-    park: null
-    forest_path: null
+    highway: 0.3
+    parking_lot: 0.04
+    downtown: 0.06
+    bridge: 0.16
+    construction_site: 0.3
+    desert_road: 0.06
+    park: 0.04
+    forest_path: 0.04
   bicycle:
-    highway: null
-    parking_lot: null
-    downtown: null
-    bridge: null
-    construction_site: null
-    desert_road: null
-    park: null
-    forest_path: null
-
-# Roles are class-conditional and must be explicitly supplied.
-# Allowed values: bias_aligned, bias_conflicting, neutral.
-# Do not infer roles from the weights without an explicit user-approved rule.
+    highway: 0.04
+    parking_lot: 0.04
+    downtown: 0.14
+    bridge: 0.04
+    construction_site: 0.04
+    desert_road: 0.04
+    park: 0.34
+    forest_path: 0.32
 group_roles:
   car:
-    highway: null
-    parking_lot: null
-    downtown: null
-    bridge: null
-    construction_site: null
-    desert_road: null
-    park: null
-    forest_path: null
+    highway: bias_aligned
+    parking_lot: bias_aligned
+    downtown: bias_aligned
+    bridge: neutral
+    construction_site: bias_conflicting
+    desert_road: neutral
+    park: bias_conflicting
+    forest_path: bias_conflicting
   motorcycle:
-    highway: null
-    parking_lot: null
-    downtown: null
-    bridge: null
-    construction_site: null
-    desert_road: null
-    park: null
-    forest_path: null
+    highway: bias_aligned
+    parking_lot: bias_conflicting
+    downtown: bias_aligned
+    bridge: bias_aligned
+    construction_site: bias_conflicting
+    desert_road: neutral
+    park: neutral
+    forest_path: bias_conflicting
   truck:
-    highway: null
-    parking_lot: null
-    downtown: null
-    bridge: null
-    construction_site: null
-    desert_road: null
-    park: null
-    forest_path: null
+    highway: bias_aligned
+    parking_lot: bias_conflicting
+    downtown: neutral
+    bridge: bias_aligned
+    construction_site: bias_aligned
+    desert_road: neutral
+    park: bias_conflicting
+    forest_path: bias_conflicting
   bicycle:
-    highway: null
-    parking_lot: null
-    downtown: null
-    bridge: null
-    construction_site: null
-    desert_road: null
-    park: null
-    forest_path: null
-
+    highway: bias_conflicting
+    parking_lot: bias_conflicting
+    downtown: neutral
+    bridge: bias_conflicting
+    construction_site: bias_conflicting
+    desert_road: bias_conflicting
+    park: bias_aligned
+    forest_path: bias_aligned
 reference:
   default_mode: standard_spurious
   source_split: val
-  selection_rule: "all validation samples from groups with role=bias_conflicting"
+  selection_rule: all validation samples from groups with role=bias_conflicting
   samples_per_selected_group: 60
   aligned_group_reference_count: 0
   neutral_group_reference_count: 0
@@ -98,4 +88,4 @@ reference:
   require_at_least_one_conflicting_group_per_foreground_class: true
   optional_symmetric_label_noise_mode:
     enabled: false
-    rule: "Within each class, match aligned and conflicting validation counts."
+    rule: Within each class, match aligned and conflicting validation counts.

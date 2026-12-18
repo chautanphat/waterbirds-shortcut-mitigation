@@ -1,0 +1,85 @@
+\section{Unified 252-Run Ledger, Per-Seed Confirmation Tables, and Provenance}
+\label{app:audit}
+\small
+
+\subsection{Unified Ledger Parity and Unit Tests}
+All numbers in this paper map 1-to-1 to \texttt{unified\_run\_ledger.csv} (\textbf{252 total runs}: $243$ test-evaluated, $9$ validation-only):
+\begin{itemize}
+    \item \textbf{225 P0/P1 registry runs:} $194$ archived multi-benchmark runs plus $31$ clean confirmation runs (Blocks~A, B, C, C+). Recomputing Test Avg and per-seed WGA from saved \texttt{test\_predictions.csv} across all $225$ runs gives maximum absolute discrepancy $4.44\times 10^{-5}$\,pp ($0$ mismatches).
+    \item \textbf{9 E1 NICO++ B2 calibration runs} (manifest \texttt{45cf4b65}, OT cache \texttt{0d1f11d8}, $100/100$ epochs, all $1{,}800$ test predictions verified) plus \textbf{18 E2 temperature search/transfer runs} ($9$ RV truck-rare runs on $T\in\{1,2,4\}$, manifest \texttt{f7ca4dd7}, cache \texttt{cdae7c9a}, $300/300$ epochs; $9$ B2 runs on $T\in\{1.00,1.19,3.36\}$, $100/100$ epochs, $6$ test-evaluated and $3$ val-only).
+\end{itemize}
+All $10/10$ unit tests (\texttt{test\_p0\_math\_and\_sampler.py}, \texttt{test\_rcc\_gate1.py}) pass, verifying stratified ESS identities, infeasibility flags, tied-score fallbacks, Monte Carlo occupancy parity ($2{,}000$ draws), $C_{\mathrm{ref}}$ replication invariance, and FP64 Fast-DRO dual parity ($<10^{-6}$). An anonymized supplementary artifact package bundles solver code, tests, frozen B2 OT scores, the 252-run ledger, P0 RCC tables, Spawrious CPU receipts, and all clean $8\times$/B2 traces without redistributing raw image archives.
+
+\subsection{Complete Seed-Level Confirmation Tables (31 Clean Runs, 300/300 Epochs)}
+Tables~\ref{tab:app_p1_mod_hard}--\ref{tab:app_p1_car} list all $31$ clean confirmation runs verbatim.
+
+\begin{table}[tbp]
+\centering
+\small
+\caption{\textbf{Block A (Moderate Pure-FP16 Seed~1) and Block B (Source-Disjoint RoadVehicles Hard, 960 Sel / 420 Ref):} Best-validation seed-level confirmation results.}
+\label{tab:app_p1_mod_hard}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Setting / Sampler & Seed & Best Ep & Val WGA & Test Avg & Test WGA & Worst-4 \\
+\midrule
+Moderate: Fixed $\alpha=0.30$ (CE, FP16) & 1 & 190 & 80.00 & 91.56 & 82.22 & 85.28 \\
+\midrule
+Hard Disjoint: ERM (CE) & 1 & 289 & 53.33 & 86.67 & 65.56 & 70.83 \\
+Hard Disjoint: ERM (CE) & 2 & 296 & 56.67 & 86.39 & 61.11 & 71.94 \\
+Hard Disjoint: ERM (CE) & 3 & 289 & 46.67 & 86.28 & 63.33 & 70.56 \\
+Hard Disjoint: Fixed $\alpha=0.10$ (CE) & 1 & 296 & 50.00 & 85.90 & 55.56 & 64.17 \\
+Hard Disjoint: Fixed $\alpha=0.10$ (CE) & 2 & 295 & 56.67 & 86.04 & 55.56 & 66.39 \\
+Hard Disjoint: Fixed $\alpha=0.10$ (CE) & 3 & 299 & 56.67 & 86.56 & 60.00 & 68.06 \\
+Hard Disjoint: Global ESS + DRO & 1 & 294 & 76.67 & 90.52 & 80.00 & 81.67 \\
+Hard Disjoint: Global ESS + DRO & 2 & 258 & 76.67 & 89.97 & 78.89 & 81.67 \\
+Hard Disjoint: Global ESS + DRO & 3 & 295 & 76.67 & 90.49 & 80.00 & 81.39 \\
+Hard Disjoint: Per-Class + DRO & 1 & 292 & 76.67 & 90.38 & 80.00 & 80.56 \\
+Hard Disjoint: Per-Class + DRO & 2 & 271 & 76.67 & 90.17 & 80.00 & 81.67 \\
+Hard Disjoint: Per-Class + DRO & 3 & 294 & 76.67 & 90.45 & 81.11 & 81.39 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\small
+\caption{\textbf{Block C (Source-Disjoint $8\times$ RoadVehicles Truck-Rare, 960 Sel / 420 Ref):} Best-validation seed-level confirmation results at fixed Fast-DRO ($\rho=0.50$).}
+\label{tab:app_p1_truck}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Sampler & Seed & Best Ep & Val WGA & Test Avg & Test WGA & Worst-4 \\
+\midrule
+Global Nominal ($E/N=0.43$) & 1 & 298 & 46.67 & 83.09 & 60.00 & 65.56 \\
+Global Nominal ($E/N=0.43$) & 2 & 296 & 46.67 & 83.23 & 58.89 & 65.83 \\
+Global Nominal ($E/N=0.43$) & 3 & 283 & 46.67 & 83.47 & 62.22 & 66.11 \\
+Global Matched ($E/E_{\max}=0.43$) & 1 & 293 & 53.33 & 85.00 & 63.33 & 70.56 \\
+Global Matched ($E/E_{\max}=0.43$) & 2 & 287 & 56.67 & 85.07 & 68.89 & 70.83 \\
+Global Matched ($E/E_{\max}=0.43$) & 3 & 298 & 56.67 & 85.83 & 71.11 & 73.33 \\
+Per-Class ($e_y=0.43$) & 1 & 298 & 53.33 & 85.35 & 63.33 & 71.11 \\
+Per-Class ($e_y=0.43$) & 2 & 299 & 56.67 & 85.03 & 68.89 & 71.67 \\
+Per-Class ($e_y=0.43$) & 3 & 297 & 56.67 & 85.83 & 71.11 & 73.89 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\small
+\caption{\textbf{Block C+ (Source-Disjoint $8\times$ RoadVehicles Car-Rare, 960 Sel / 420 Ref):} Best-validation seed-level confirmation results (seed~2 selected epochs~99/106).}
+\label{tab:app_p1_car}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Sampler & Seed & Best Ep & Val WGA & Test Avg & Test WGA & Worst-4 \\
+\midrule
+Global Nominal ($E/N=0.43$) & 1 & 299 & 40.00 & 83.26 & 53.33 & 63.06 \\
+Global Nominal ($E/N=0.43$) & 2 & 297 & 46.67 & 83.02 & 53.33 & 62.78 \\
+Global Nominal ($E/N=0.43$) & 3 & 299 & 50.00 & 84.03 & 58.89 & 65.28 \\
+Global Matched ($E/E_{\max}=0.43$) & 1 & 294 & 43.33 & 85.14 & 61.11 & 70.28 \\
+Global Matched ($E/E_{\max}=0.43$) & 2 & 99 & 50.00 & 73.72 & 51.11 & 56.39 \\
+Global Matched ($E/E_{\max}=0.43$) & 3 & 294 & 50.00 & 86.08 & 64.44 & 72.22 \\
+Per-Class ($e_y=0.43$) & 1 & 299 & 43.33 & 84.93 & 58.89 & 69.17 \\
+Per-Class ($e_y=0.43$) & 2 & 106 & 50.00 & 73.99 & 52.22 & 55.83 \\
+Per-Class ($e_y=0.43$) & 3 & 293 & 53.33 & 85.83 & 64.44 & 71.39 \\
+\bottomrule
+\end{tabular}
+\end{table}

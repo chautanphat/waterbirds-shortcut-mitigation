@@ -1,0 +1,85 @@
+\section{Diagnostic 3: Temperature Selection, Transfer, Validation Resolution, and Pre-Training Screening}
+\label{sec:selection}
+
+Global Matched sets a single shared temperature $T$ via one prespecified rule ($E/E_{\max}=0.43$) requiring zero grid fits. We compare it against direct validation-based temperature search and cross-dataset transfer inside the exact same sampler family (identical OT scores, $q_y=1/K$, $c_{\max}=20$, FP64 Fast-DRO $\rho=0.50$), audit validation resolution, and test our three-gate screen on a fourth independent dataset.
+
+\subsection{Direct Local Search vs.\ Cross-Dataset Temperature Transfer}
+For each 3-point grid locked before training, we run all three paired seeds with identical checkpoint selection (max Val WGA, then max Val Avg, then earliest epoch), rank candidates by mean Val WGA across seeds (then Val Avg, then smaller $T$), and evaluate only the validation winner and transferred rule on test.
+
+\paragraph{RoadVehicles Truck-Rare ($30$ Val Images/Group).}
+On $T\in\{1,2,4\}$ (9 fits, 300 epochs), mean Val WGAs were $60.00\%$, $55.56\%$, and $44.44\%$; lower endpoint $T=1$ ($E/E_{\max}=16.08\%$) won every seed, reaching \textbf{$71.11\%$ test WGA} ($[70.00, 70.00, 73.33]$) and $85.66\%$ Avg—beating Matched ($67.78\%$) by $(+6.67, +1.11, +2.22)$\,pp (mean $+3.33$\,pp) at $3\times$ GPU cost (9 vs.\ 3 fits).
+
+\paragraph{NICO++ B2 Real Photographs ($10$ Val Images/Group).}
+Transferring truck-rare's winner ($T=1.00$) and selecting two additional candidates near $30\%$ and $80\%$ of $E_{\max}$ on frozen B2 scores ($\log_2 T$ spacing $\ge 0.20$) yielded $T\in\{1.00, 1.19, 3.36\}$ (9 fits, 100 epochs; mean Val WGAs $50\%, 50\%, 60\%$), selecting the flat upper endpoint $T=3.36$ ($E/E_{\max}=82.22\%$). Tables~\ref{tab:temperature_diagnostic}--\ref{tab:nico_b2} show two sharp reversals: (i)~despite $3\times$ training cost, local winner $T=3.36$ reaches $57.33\%$ WGA, losing \textbf{$-4.00$\,pp to Matched on every seed} $(+4,+4,+4)$\,pp (image-bootstrap 95\% CI $[-0.67,+8.67]$\,pp) and $-3.33$\,pp Worst-4; and (ii)~transferred $T=1.00$ ($20.57\%$ of $E_{\max}$) drops to $56.67\%$ WGA ($[60,60,50]$) and $81.74\%$ Avg ($-4.67$\,pp WGA, $-2.98$\,pp Avg vs.\ Matched). Both local grids hit boundary endpoints.
+
+\begin{table}[tbp]
+\centering
+\small
+\caption{\textbf{Temperature Selection and Transfer at Fixed Fast-DRO ($\rho=0.50$).} Test metrics are 3-seed means; Fits count destination training runs (excluding source tuning).}
+\label{tab:temperature_diagnostic}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Allocation & Calibration / Selection Rule & $E/E_{\max}$ (\%) & WGA (\%) & Worst-4 (\%) & Avg (\%) & Fits \\
+\midrule
+RV truck-rare & Global Nominal ($\tau=0.43$) & 73.46 & 60.37 & 65.83 & 83.26 & 3 \\
+RV truck-rare & Global Matched ($E/E_{\max}=0.43$) & 43.00 & 67.78 & 71.57 & 85.30 & 3 \\
+RV truck-rare & Local Search Winner ($T=1.00$) & 16.08 & \textbf{71.11} & -- & \textbf{85.66} & 9 \\
+\midrule
+NICO++ B2 & Global Nominal ($\tau=0.43$) & 80.63 & 56.67 & 63.33 & 84.65 & 3 \\
+NICO++ B2 & \textbf{Global Matched ($E/E_{\max}=0.43$)} & 43.00 & \textbf{61.33} & \textbf{66.67} & 84.72 & 3 \\
+NICO++ B2 & Per-Class ($\tau_y=0.43$) & 43.00 & 59.33 & 64.67 & \textbf{84.81} & 3 \\
+NICO++ B2 & Transferred from RV ($T=1.00$) & 20.57 & 56.67 & 61.67 & 81.74 & 3 \\
+NICO++ B2 & Local Search Winner ($T=3.36$) & 82.22 & 57.33 & 63.33 & 84.48 & 9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\small
+\caption{\textbf{Seed-by-Seed Real-Photo NICO++ B2 Test Results (\%).} WGA is the minimum across $36$ groups ($50$ photos/group; $2$\,pp step).}
+\label{tab:nico_b2}
+\begin{tabular}{@{}lrrr@{\hspace{1.2em}}rrr@{}}
+\toprule
+& \multicolumn{3}{c}{Test WGA by seed (\%)} & \multicolumn{3}{c}{3-Seed Mean (\%)} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Sampler (Fixed Fast-DRO $\rho=0.50$) & s1 & s2 & s3 & WGA & Worst-4 & Overall \\
+\midrule
+Global Nominal ($E/E_{\max}=80.6\%$) & 60 & 54 & 56 & 56.67 & 63.33 & 84.65 \\
+\textbf{Global Matched ($E/E_{\max}=43.0\%$)} & \textbf{62} & \textbf{60} & \textbf{62} & \textbf{61.33} & \textbf{66.67} & 84.72 \\
+Per-Class ($e_y=43.0\%$) & 60 & 58 & 60 & 59.33 & 64.67 & \textbf{84.81} \\
+\midrule
+Transferred $T=1.00$ ($E/E_{\max}=20.6\%$) & 60 & 60 & 50 & 56.67 & 61.67 & 81.74 \\
+B2 Local Winner $T=3.36$ ($E/E_{\max}=82.2\%$) & 58 & 56 & 58 & 57.33 & 63.33 & 84.48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Validation Resolution and Epoch-Tie Audit}
+Per-epoch validation traces clarify the contrast. On B2, $10$ validation images/group create a coarse $10$\,pp step ($5$--$8$ unique Val WGA levels over $100$ epochs): Matched and flat $T=3.36$ both hit the exact same $60\%$ Val WGA ceiling, tying for $(5,13,1)$ and $(9,20,10)$ epochs respectively (while $T=1.19$ and $T=1.00$ tie at $50\%$ for $51$--$63$ and $28$--$37$ epochs). Secondary Val Avg tie-breaking can then select an over-flattened sampler. On RoadVehicles ($30$ val images/group; $3.33$\,pp step; $14$--$18$ levels), truck-rare resolves $T=1$ cleanly, though ties still reach $69$ epochs (Nominal seed~2) and a $1$-image swing at epoch~99/106 on car-rare seed~2 triggered an $11$\,pp test Avg drop.
+
+\subsection{Independent Pre-Training Screening on Spawrious M2M-Hard $8\times$}
+\label{sec:spawrious}
+
+On our fourth dataset—frozen $16$-group Spawrious M2M-Hard $8\times$~\cite{spawrious} ($N=2{,}000$, $[125,375,500,1{,}000]$, $12\%$ conflicting/class, $\min_g n_g=7$, $E_{\max}/N=58.54\%$; $10$ checkpoint val images/cell)—we ran a pre-locked three-gate CPU screen on Nominal, Matched, and Transferred $T=1.00$ using frozen ResNet-50 POTER potentials before any GPU training: \textbf{Gate D1} ($\min_y e_y \ge 15\%$), \textbf{Gate D2} ($\ge 90\%$ of Nominal's occupancy in every conflicting cell, then maximize min conflict-cell enrichment), and \textbf{Gate D3} ($n_{\text{val},g}<20 \Rightarrow$ use D1+D2 choice rather than noisy low-resolution validation ranking).
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{\textbf{Independent Pre-Training CPU Screening on Spawrious M2M-Hard $8\times$ ($N=2{,}000$, $E_{\max}/N=58.54\%$).} Gates D1 and D2 reject Transferred $T=1.00$ ($E/E_{\max}=7.10\%$, $-22.6\%$ occupancy on \textit{bulldog}/\textit{beach}) and select Matched ($+8.02$\,pp conflict mass, $99.53\%$ worst-cell occupancy) prior to any GPU training.}
+\label{tab:spawrious_cpu}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Candidate Sampler & $T$ & $E/E_{\max}$ (\%) & $\min_y e_y$ (\%) & Conf.\ Mass (\%) & Min Enrich. & Worst Occ.\ vs.\ Nom. & Exp.\ Distinct \\
+\midrule
+Nominal ($E/N=0.43$) & 3.948 & 73.46 & 67.76 & 21.99 & $1.424\times$ & 100.00\% & 1,062.2 \\
+\textbf{Matched ($E/E_{\max}=0.43$)} & 2.535 & \textbf{43.00} & \textbf{35.17} & \textbf{30.01} & $\mathbf{1.646\times}$ & \textbf{99.53\%} & 1,000.8 \\
+Transferred $T=1.00$ & 1.000 & \emph{7.10} & \emph{5.39} \textbf{(FAIL)} & 64.21 & $1.059\times$ & \emph{77.40\%} \textbf{(FAIL)} & 624.8 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Table~\ref{tab:spawrious_cpu} confirms that Transferred $T=1.00$ fails \emph{both} D1 ($\min_y e_y=5.39\%$) and D2 (worst conflict-cell occupancy $77.40\%$ on \textit{bulldog}/\textit{beach}). Matched raises conflicting mass by $+8.02$\,pp ($21.99\%\to 30.01\%$) with the highest min enrichment ($1.646\times$) at $99.53\%$ worst-cell occupancy. Under Gate D3 ($10$ val images/group), the full policy agrees with Matched pre-training—avoiding $9$ redundant incremental-selection GPU fits while leaving post-training accuracy ordering open.

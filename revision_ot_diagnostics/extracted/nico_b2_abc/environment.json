@@ -1,0 +1,14 @@
+{
+  "torch": "2.11.0+cu130",
+  "torchvision": "0.26.0+cu130",
+  "cuda": "13.0",
+  "cudnn": 92700,
+  "numpy": "2.1.3",
+  "pandas": "2.3.3",
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "devices": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "bundle_id": "a092ce1980d62f966368b607388c65da5de92a3edd5e86f5bc5b3c0c42fa77dd"
+}

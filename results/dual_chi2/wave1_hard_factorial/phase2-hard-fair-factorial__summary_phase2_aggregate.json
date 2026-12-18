@@ -1,0 +1,97 @@
+{
+  "regime": "matrix_c_hard_phase2_gate_b",
+  "metadata_sha256": "42e35ba2119d480f27ec3119db263d820a2aadb60fc01856bb0500d27242c216",
+  "methods": {
+    "A4_tuned_poter_a0p30_dro_r0p50": {
+      "n_seeds": 3,
+      "test_avg_mean": 90.3356,
+      "test_avg_sd": 0.5875,
+      "test_wga_mean": 81.4815,
+      "test_wga_sd": 0.6415,
+      "wga_seeds": [
+        82.2222,
+        81.1111,
+        81.1111
+      ]
+    },
+    "A6_global_ess_t0p43_dro_r0p50": {
+      "n_seeds": 3,
+      "test_avg_mean": 90.4745,
+      "test_avg_sd": 0.0874,
+      "test_wga_mean": 80.7407,
+      "test_wga_sd": 0.6415,
+      "wga_seeds": [
+        80.0,
+        81.1111,
+        81.1111
+      ]
+    },
+    "A8b_dual_chi2_t0p35_r0p50": {
+      "n_seeds": 3,
+      "test_avg_mean": 90.5093,
+      "test_avg_sd": 0.1117,
+      "test_wga_mean": 80.3704,
+      "test_wga_sd": 1.283,
+      "wga_seeds": [
+        78.8889,
+        81.1111,
+        81.1111
+      ]
+    },
+    "CTRL_dual_chi2_t0p43_r0p50_fp64": {
+      "n_seeds": 1,
+      "test_avg_mean": 90.3819,
+      "test_avg_sd": 0.0,
+      "test_wga_mean": 81.1111,
+      "test_wga_sd": 0.0,
+      "wga_seeds": [
+        81.1111
+      ]
+    }
+  },
+  "paired_vs_dual043": {
+    "A4_tuned_poter_a0p30_dro_r0p50": {
+      "dual043_minus_method": [
+        -1.11,
+        -2.22,
+        0.0
+      ],
+      "mean_pp": -1.11,
+      "ci95": [
+        -3.87,
+        1.65
+      ]
+    },
+    "A6_global_ess_t0p43_dro_r0p50": {
+      "dual043_minus_method": [
+        1.11,
+        -2.22,
+        0.0
+      ],
+      "mean_pp": -0.37,
+      "ci95": [
+        -4.59,
+        3.85
+      ]
+    },
+    "A8b_dual_chi2_t0p35_r0p50": {
+      "dual043_minus_method": [
+        2.22,
+        -2.22,
+        0.0
+      ],
+      "mean_pp": 0.0,
+      "ci95": [
+        -5.52,
+        5.52
+      ]
+    }
+  },
+  "fp64_control_check": {
+    "fp64_s1_wga": 81.1111,
+    "prefix_fp32_s1_wga": 81.1111,
+    "delta_wga_pp": 0.0,
+    "fp64_s1_avg": 90.3819,
+    "rerun_s23_required": false
+  }
+}

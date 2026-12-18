@@ -1,0 +1,100 @@
+\makeatletter\let\readtable\@@input\makeatother
+\section{Individual results and checkpoint sensitivity}
+\begin{table}[!ht]
+\centering\footnotesize
+\caption{Selected test WGA (\%) and contrasts (points) for every seed in the main comparisons. Negative $G$ favors B. Values are rounded after taking differences.}
+\label{tab:seeds}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Seed & A & B & F & $R$ & $G$ & $D$\\
+\midrule
+\readtable tables/seeds.tex 
+\bottomrule
+\end{tabular}
+\end{table}
+Leaving out one NICO++ ResNet CE pair gives mean $R$ of 12.13--14.71 and $D$ of 12.47--17.18. The lowest four-pair interval endpoint for $D$ is 0.23.
+
+\clearpage
+\section{Alternative endpoints and uncertainty}
+\begin{table}[h]
+\centering\small
+\caption{Epoch 100 instead of validation selection. Entries are means over the same five seeds. The epoch was fixed across all arms.}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Setting & A & B & F & $R$ & $G$ & $D$\\
+\midrule
+\readtable tables/final.tex 
+\bottomrule
+\end{tabular}
+\end{table}
+
+ConvNeXt selects epochs 58.4, 61.8 and 35.4 on average for A, B and F. The corresponding ResNet CE means are 87.4, 83.4 and 92.0 on NICO++. At epoch 100 the ResNet CE seed intervals are $[11.68,17.92]$ for $R$, $[-8.43,1.97]$ for $G$ and $[11.82,24.24]$ for $D$. The ConvNeXt interval for $D$ widens to $[-4.96,29.14]$.
+
+\begin{table}[h]
+\centering\small
+\caption{Image-resampling 95\% intervals at selected checkpoints with models fixed. The last row subtracts .43 from .70 for each paired Waterbirds resample.}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Setting & $R$ & $G$ & $D$\\
+\midrule
+NICO++ ResNet CE & $[5.40,19.42]$ & $[-13.59,5.54]$ & $[3.24,28.78]$\\
+NICO++ \dro{} & $[3.49,13.82]$ & $[-2.46,10.27]$ & $[-3.98,12.53]$\\
+NICO++ ConvNeXt & $[0.85,8.65]$ & $[-2.29,6.67]$ & $[-4.79,9.80]$\\
+Waterbirds .43 CE & $[9.17,11.11]$ & $[9.65,11.75]$ & $[-1.99,0.80]$\\
+Waterbirds .70 CE & $[4.44,6.84]$ & $[3.57,5.90]$ & $[-1.35,2.86]$\\
+Waterbirds change & $[-5.81,-3.24]$ & $[-7.09,-5.03]$ & $[-0.68,3.58]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each bootstrap replicate draws as many images with replacement as there are images in each group. The same indices apply to every fitted model evaluated on that dataset. We recompute group accuracies, take each model's minimum, form paired differences and average over seeds. The endpoints are the empirical 2.5th and 97.5th percentiles across 10,000 replicates. This analysis holds group sizes, references and checkpoint selection fixed. A minimum can be sensitive to nearly tied groups, so these ranges are sensitivity checks.
+
+\paragraph{Alternative summaries.}
+On NICO++ with ResNet CE, selected overall accuracies for A, B and F are 80.09, 80.52 and 77.11\%. For the average of the lowest four group accuracies they are 52.91, 57.26 and 45.79\%. The paired intervals for the latter metric are $[9.07,13.86]$ for $R$ and $[-9.39,0.69]$ for $G$.
+
+\clearpage
+\section{Group changes and loss coefficients}
+\begin{table}[h]
+\centering\small
+\caption{Limiting groups on NICO++ under ResNet CE. AW denotes airways/water, AA airways/autumn and LW landways/water. Gain follows B's limiting group into A. Gap is that group's accuracy under A minus A's minimum.}
+\begin{tabular}{@{}lccrrr@{}}
+\toprule
+Seed & B minimum & A minimum & Gain & Gap & $G$\\
+\midrule
+41001 & AW & AA & 4.00 & 6.00 & $-2.00$\\
+41002 & AW & AA & $-8.00$ & 2.00 & $-10.00$\\
+41003 & LW & AA & 12.24 & 9.18 & 3.06\\
+41004 & LW & AW & 4.08 & 3.10 & 0.98\\
+41005 & LW & AA & 2.04 & 5.10 & $-3.06$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Waterbirds mean accuracy (\%) by group under CE. The two conflicting groups are in the middle. Each column averages five fits.}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{$\rho=.43$}&\multicolumn{3}{c}{$\rho=.70$}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Bird/background & A & B & F & A & B & F\\
+\midrule
+Landbird/land &97.91&98.26&98.39&98.31&98.47&98.39\\
+Landbird/water &71.83&61.41&51.20&67.56&63.52&57.21\\
+Waterbird/land &77.29&66.70&55.33&73.02&66.29&61.53\\
+Waterbird/water &94.33&94.33&94.83&94.33&94.21&94.74\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Loss coefficient statistic.}
+For each NICO++ group, let $r_i$ be the increasing midrank of the original probability. Set $Q=\{i:(r_i-0.5)/n_{g_i}\geq0.8\}$, containing 1,081 records. Membership stays fixed across assignments. At completed update $t$, let $v_{tj}$ be the derivative of the batch objective with respect to the loss at position $j$. For updates $\mathcal T_a$ through the checkpoint and sampled training indices $i_{tj}$ define
+\begin{equation}
+ U_a=\frac{100}{|\mathcal T_a|}\sum_{t\in\mathcal T_a}
+ \sum_{j=1}^{b_t}\mathbf{1}_{Q}(i_{tj})\left(v_{tj}-1/b_t\right).
+\end{equation}
+Repeated draws count separately. Each update receives equal weight, including short batches. CE gives zero by definition. Through epoch 100, the \dro{} changes are \ci{-6.590}{-7.347}{-5.832} under A, \ci{-0.623}{-2.080}{0.835} under B and \ci{0.748}{0.571}{0.924} under F. The paired difference $U_F-U_B$ is \ci{1.370}{0.013}{2.728}. The increase under F occurs for all five seeds. Because the compared trajectories have different inputs, this statistic cannot identify a causal mediator of final accuracy.

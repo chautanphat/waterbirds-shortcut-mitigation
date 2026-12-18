@@ -1,0 +1,38 @@
+\section{All NICO++ groups and assignment distances}
+\begin{table}[!ht]
+\centering\scriptsize
+\caption{Selected ResNet-50 CE fits on filtered NICO++. Mass is in percent. $e$ is conditional ESS divided by training size, $c$ the expected distinct count in one epoch and $v$ conditional TV between A and F. Last three columns are five-seed mean accuracies in percent.}
+\setlength{\tabcolsep}{1pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+Group & Train & Test & Mass & $e$ & $c$ & $v$ & A & B & F\\
+\midrule
+\readtable tables/allgroups.tex 
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\noindent For group $g$, $v_g=\sum_{i\in g}|p_i^A-p_i^F|/(2m_g)$. Its contribution to overall TV is $m_g v_g$. Across 36 groups, the Spearman correlations of $v_g$ with mean group gain and reversal cost are 0.13 and 0.17. A large displacement need not imply a positive gain. Each fit uses all groups, so these descriptive correlations have dependent observations. Class, group size and difficulty may confound the association. For seeds 41001--41005, the F minima are the same as the B minima listed in S6.
+
+\clearpage
+\section{Stability across seeds and accuracy summaries}
+\begin{table}[!ht]
+\centering\footnotesize
+\caption{Signs among the five selected paired differences and the extremes of the five leave-one-seed-out means, in points. ResNet-50 unless indicated.}
+\begin{tabular*}{.93\linewidth}{@{\extracolsep{\fill}}llcrr@{}}
+\toprule
+Setting & Effect & $+/0/-$ & Low & High\\
+\midrule
+\readtable tables/stability.tex 
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Reading the signs.}
+Omitted-seed means share three observations. All five NICO++ ResNet CE means of $G$ are negative, yet two pairs favor A. Harm remains uncertain.
+
+\paragraph{Aggregation.}
+For any summary $T$ of the group accuracies, set $L^T=M-T$ in each fit. Linearity of the contrast yields $D_T=D_M+L^T_A+L^T_F-2L^T_B$. The minimum, sorting and averaging the lowest four values all occur before taking seed means. For the latter NICO++ endpoint under ResNet CE, the extra term is \ci{11.96}{6.53}{17.38} points. Every seed has positive macro and minimum-gap terms for $D$. On Waterbirds at .43, the corresponding macro and minimum-gap terms are \ci{0.07}{-2.02}{2.17} and \ci{-0.67}{-3.22}{1.87}. 
+
+\paragraph{Ordered controls.}
+For Pos minus Neg under \dro{}, the earlier Spawrious and NICO++ intervals are \ci{5.20}{1.04}{9.36} and \ci{12.00}{3.58}{20.42}. For A minus Pos under CE they are \ci{1.80}{-1.97}{5.57} and \ci{-6.80}{-15.51}{1.91}. The 5-NN \dro{} asymmetry is \ci{0.28}{-5.69}{6.24}.

@@ -1,0 +1,438 @@
+% Anonymous research manuscript. Compile main.tex with BibTeX (splncs04).
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,graphicx,booktabs,array,placeins,url}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\setlength{\emergencystretch}{2em}
+\newcommand{\nico}{NICO++ B2}
+\newcommand{\dro}{Fast-DRO}
+\newcommand{\ess}{\mathrm{ESS}}
+\begin{document}
+\title{Who Gets the Weight?\\Testing Within-Group Rankings in\\Optimal Transport Reweighting}
+\titlerunning{Who Gets the Weight?}
+\author{Anonymous Author(s)}
+\authorrunning{Anonymous Author(s)}
+\institute{Anonymous Institution}
+\maketitle
+
+\begin{abstract}
+A ranking can be costly to reverse even when following it offers little advantage over a shuffle. On a controlled NICO++ allocation with cross-entropy, the original optimal transport (OT) assignment achieves 47.2\% mean worst-group accuracy. A within-group shuffle achieves 52.0\%, and reversal achieves 34.8\%. We separate the gain from following a ranking from the penalty for reversing it by using the same shuffle as a reference. Across 100 ResNet-50 fits on Spawrious and NICO++, five assignments preserve the entire multiset of sampling probabilities in each class--context group. This fixes group exposure, effective sample size and expected coverage. The original assignment can improve the previously weakest group yet lower the minimum when a different group becomes limiting. Switching to minibatch distributionally robust optimization reduces the reversal penalty from 9.0 to 3.2 points on Spawrious and from 17.2 to 7.2 on NICO++. Excluding eight NICO++ test images duplicated in training leaves penalties of 16.3 and 7.1 points at fixed checkpoints. The interaction is less certain under test-image resampling. These findings concern two controlled allocations and the ranking produced by one OT implementation.
+\keywords{Optimal transport \and Group robustness \and Sampling}
+\end{abstract}
+
+\section{Introduction}
+
+Consider thirteen training photographs of land vehicles against a water background. Under the sampler we study, this group receives about 25 draws per epoch. One photograph accounts for 8.39 expected draws and another for 0.36. Swapping their probabilities leaves the group budget intact. It also leaves intact the chance of seeing any given \emph{number} of distinct photographs from the group. What changes is which photograph the classifier sees repeatedly.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/allocation.pdf}
+\caption{The same 25.04 expected draws, assigned five ways. Each entry is the expected number of draws per epoch for one training image in the landways/water group of \nico{} (seed 41001). Columns follow the original OT order. Read from the bottom up, A is original, Pos partially preserves the order, B shuffles it, Neg partially reverses it, and F fully reverses it. The unrounded rows contain exactly the same values.}
+\label{fig:weights}
+\end{figure}
+
+This distinction matters for methods that assign importance to individual images. POTER~\cite{poter} uses class-conditioned optimal transport to compare training examples with a reference enriched in examples that break a shortcut. An image can receive a high probability because its group is underrepresented, because it looks especially useful relative to its peers, or both. Comparing the resulting sampler with uniform sampling changes several quantities at once. Even matching effective sample size (ESS) leaves open how much probability reaches each group.
+
+We began with a narrower comparison. For every class--context group, we shuffled the final probabilities among its images and trained again. On Spawrious with cross-entropy (CE), the original assignment improved worst-group accuracy (WGA) by 6.0 percentage points. On a controlled photographic split of NICO++, it trailed the shuffle by 4.8 points. Switching to a robust minibatch loss changed the latter difference to a 6.4-point advantage. Taken alone, the CE result on NICO++ might suggest that the ranking contains little useful information.
+
+A second experiment changes that interpretation. We gave the highest probability in each group to the image originally ranked lowest, and continued in reverse order (Fig.~\ref{fig:weights}). On the same NICO++ split, CE models reached 52.0\% WGA under a shuffle, 47.2\% under the original assignment, and only 34.8\% under reversal. The two departures from a shuffle answer different questions. An ordering can identify a particularly damaging reassignment even when its original allocation is a poor choice for the worst group.
+
+We study three questions. Which properties of the sampling process are identical under all five assignments? How much of the difference between the two endpoints comes from following the ranking, and how much from reversing it? When the training objective changes, do these two quantities move together? On NICO++ they move in opposite directions. Their changes nearly cancel in the endpoint comparison, concealing a substantial change in the role of the ranking. We trace this pattern to the groups that determine the minimum accuracy and examine its sensitivity to seeds, image overlap and test composition.
+
+\section{Related Work}
+
+\paragraph{Group exposure and example selection.}
+Worst-group performance can improve substantially under simple class or group balancing~\cite{idrissi2022}. Group DRO uses group labels to optimize a worst-group objective~\cite{waterbirds}. Other approaches identify examples through early errors~\cite{jtt} or fit a final layer on a small balanced sample~\cite{dfr}. These interventions differ in both supervision and which examples influence the classifier. SubpopBench~\cite{subpopbench} documents how results vary across types of shift. We use group labels as experimental controls and study a single training pipeline. A leaderboard comparison would require matching the annotation budgets of competing methods.
+
+\paragraph{Geometry and reweighting.}
+Entropic OT couples empirical distributions through a transport cost~\cite{cuturi2013}. POTER~\cite{poter} converts source potentials from a training-to-reference problem into example weights. Its Waterbirds ablation also compares OT with a class-conditioned nearest-neighbor score. Replacing the scoring rule can change both the amounts assigned to a group and their distribution among its members. Our class-balanced variant calibrates a shared temperature to a target ESS and fixes the resulting class masses. We intervene after these probabilities have been computed. Within each group we retain every probability value, including its multiplicity, and vary which image receives it. This isolates the assignment question for the particular sampler under study. A favorable outcome cannot establish the superiority of OT over another scorer.
+
+\paragraph{Ranking and data selection.}
+Curriculum experiments compare an ordering, its reverse and a random order while varying which examples are available over training~\cite{hacohen}. Data valuation methods assess rankings by adding or removing examples in score order~\cite{shapley,opendataval}, and pruning studies compare subsets at a given size~\cite{sorscher}. Our control concerns repeated draws from a fixed distribution. Every example remains eligible throughout training, and even the distribution of the number of distinct examples drawn per group is preserved. The shared shuffle lets us ask which endpoint accounts for a difference and whether a change of objective affects both endpoints equally.
+
+\paragraph{Concentration and robust objectives.}
+The inverse sum of squared probabilities is a classical measure of effective sample size~\cite{kish1965,martino2017}. It describes concentration without reference to the image attached to each probability. In importance sampling, Elvira et al.~\cite{elvira} explain why weight-only summaries miss dependence on the function being integrated. The analogous issue here is the association between a probability and the example receiving it. Under stochastic optimization, changing draw probabilities and changing the loss weights of sampled examples can have different effects~\cite{resampling}. Minibatch distributionally robust optimization~\cite{fastdro} can change the relative influence of the examples once they have been drawn. We vary this second weighting step independently of the first and use the same offline assignments under both objectives.
+
+\section{A Controlled Test of Assignment}
+\label{sec:method}
+
+\subsection{From OT scores to a fixed sampling budget}
+
+Let image $i$ have class $y_i$, context $c_i$ and group $g_i=(y_i,c_i)$. There are $N$ images, $K$ classes, $n_y$ images of class $y$ and $n_g$ images in group $g$. A probability vector $p$ specifies independent draws with replacement. An epoch consists of $N$ draws. We use a class-balanced variant of POTER with prescribed class masses $q_y=1/K$.
+
+We encode each image with the frozen penultimate layer of an ImageNet-pretrained ResNet-50~\cite{resnet}. We approximate a coupling of the uniform empirical measures on training and conflicting reference images of that class. The cost matrix $C_y$ contains squared Euclidean feature distances. We use Sinkhorn scaling with regularization $0.03\,\mathrm{mean}(C_y)$ and up to 300 iterations. We center the estimated source potentials at their class median, divide by their class median absolute deviation and shift the global minimum to zero. Denote the resulting score by $f_i$. Within each class the transformation is nonincreasing in the score. With shared temperature $T$,
+\begin{equation}
+ u_i=\frac{n_{y_i}\exp(-f_i/T)}{\sum_{j:y_j=y_i}\exp(-f_j/T)},
+ \qquad
+ p_i=q_{y_i}\frac{\min(u_i,20)}
+ {\sum_{j:y_j=y_i}\min(u_j,20)} .
+ \label{eq:prob}
+\end{equation}
+All ranks below refer to $p_i$. In particular, reversing the ranking means reversing the final probabilities within a group, with no further clipping or normalization.
+
+\paragraph{A common concentration target.}
+With the class masses fixed, Cauchy--Schwarz gives
+\begin{equation}
+ \ess(p)=\frac{1}{\sum_i p_i^2}
+ \ \leq\ E_{\max}=\left(\sum_y\frac{q_y^2}{n_y}\right)^{-1}.
+ \label{eq:ess}
+\end{equation}
+Equality holds for uniform probabilities within each class. The attainable ceiling can be far below $N$ when classes differ in size. We solve for one temperature per dataset by matching $\ess(p)/E_{\max}=0.43$, a target inherited from development. The solver brackets the root on $[10^{-3},10^2]$. The target sets the starting distribution for the experiment. It is fixed across objectives and seeds, and carries no claim of optimality. The absolute errors in the achieved ESS ratios are below $1.4\times10^{-9}$ when we reconstruct the probabilities from the archived scores. This check concerns temperature calibration. We assess transport accuracy separately in Sec.~\ref{sec:numerics}.
+
+\subsection{What a within-group permutation preserves}
+
+Let $\Pi$ be the permutations that map each group to itself. For $\pi\in\Pi$, let $p^\pi_i=p_{\pi(i)}$. The probability of group $g$ is $m_g=\sum_{i\in g}p_i$. The expected number of distinct images from $g$ in $M$ draws is
+\begin{equation}
+ U_g(M)=\sum_{i\in g}\big[1-(1-p_i)^M\big].
+ \label{eq:coverage}
+\end{equation}
+
+\begin{proposition}
+A within-group permutation preserves each group mass, every symmetric function of the probabilities in that group, and the joint distribution of the numbers of draws and distinct images per group at any fixed draw budget.
+\end{proposition}
+\begin{proof}
+Draw indices $I_1,\ldots,I_M$ independently from $p$. The indices $\pi^{-1}(I_t)$ are independent draws from $p^\pi$. This relabeling preserves every group label and every equality between two indices. Under this coupling the two count vectors coincide for each draw sequence. Symmetric functions agree because the probability lists differ only in order.
+\end{proof}
+
+The result includes global and group-conditional ESS, entropy and Eq.~\eqref{eq:coverage}. It does not require the actual training jobs to realize identical minibatches. It permits a large change in the probability of encountering a specific photograph. In Fig.~\ref{fig:weights}, the probability of seeing the rightmost image at least once falls from above 99.9\% to roughly 30\% under reversal.
+
+\paragraph{What can still change.}
+Consider a fixed per-image quantity $h_i$, such as one coordinate of a gradient evaluated at a common model with independent example losses. Write $\bar p_g=m_g/n_g$ and let B be a uniform within-group shuffle. The expected difference between the original weighted mean and the shuffled mean is
+\begin{equation}
+ \sum_i p_i h_i-\mathbb E_B\!\left[\sum_i p_i^B h_i\right]
+ =\sum_g\sum_{i\in g}(p_i-\bar p_g)(h_i-\bar h_g).
+ \label{eq:cov}
+\end{equation}
+Indeed, each image receives $\bar p_g$ in expectation and the centered weights sum to zero in each group. The remaining term is a within-group covariance multiplied by group size. It can have either sign at a fixed ESS. This identity illustrates a possible source of sensitivity. It does not predict the outcome of nonlinear training, batch normalization or checkpoint selection.
+
+\subsection{Five assignments from one vector}
+
+We keep the original order (A), shuffle probabilities uniformly within each group once per seed (B), or reverse the original sorted order within each group (F). The latter pairs the largest probability with the smallest, the second largest with the second smallest, and so on. Assignments remain fixed for all epochs. A and F are deterministic given the initial vector and tie rule.
+
+\paragraph{Why use reversal?}
+Among the admissible permutations, F maximizes $\|p-p^\pi\|_2^2$. Expanding the square leaves a constant minus $2\sum_i p_i p_{\pi(i)}$. Within a group, if $p_i\leq p_j$ receive values $a\leq b$, swapping these values decreases the inner product by $(p_j-p_i)(b-a)\geq 0$. Repeating the exchange yields reverse order. This establishes extremality in probability displacement only. A ranking that maximizes damage to a trained model would require additional information about the images.
+
+\paragraph{Intermediate assignments.}
+To probe the interior of the range, let $r_i$ and $s_i$ be within-group ranks under A and B. For a target $t\in\{-0.5,+0.5\}$, order images by
+\begin{equation}
+ b_i(\alpha)=(1-\alpha)s_i+\alpha\,\mathrm{sign}(t)r_i,\qquad
+ 0\leq\alpha\leq1 .
+ \label{eq:blend}
+\end{equation}
+Assign the sorted list of original probabilities to that order. Starting with B, we evaluate 25 bisection steps per group, moving toward larger $\alpha$ if the signed correlation falls short of $|t|$. We retain the closest observed Spearman correlation to $t$. We use average ranks for tied probabilities and stable sorting for ties in the blended scores. Small groups admit only discrete correlations. Neg and Pos denote the resulting negative and positive assignments. The blend acts on ranks alone. The probabilities themselves are permuted intact.
+
+\begin{table}[tb]
+\centering\small
+\caption{Realized interventions. Spearman correlation with A is averaged equally over groups and then seeds. Total variation (TV) is $\frac12\sum_i|p_i^\pi-p_i|$ averaged over seeds. Each row uses the same assignments under both training objectives.}
+\label{tab:rank}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Allocation & Quantity & F & Neg & B & Pos & A\\
+\midrule
+Spawrious & Spearman & $-1.000$ & $-0.498$ & $0.000$ & $0.500$ & $1.000$\\
+ & TV & 0.383 & 0.338 & 0.272 & 0.195 & 0\\
+\addlinespace
+\nico{} & Spearman & $-1.000$ & $-0.503$ & $0.017$ & $0.504$ & $1.000$\\
+ & TV & 0.636 & 0.575 & 0.468 & 0.348 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:rank} shows both rank agreement and probability displacement. The NICO++ reversal moves almost two thirds of the probability mass across image identities. Even assignments at similar rank correlations can move different amounts of mass on different datasets. We estimate effects of the specified permutations. A scalar correlation alone cannot identify their effects. For a check on the position of the shuffle, the seed-averaged total variation distances from B to A and from B to F are 0.272 and 0.275 on Spawrious, and 0.468 and 0.479 on NICO++. The distances are similar within each dataset, although the interventions do not match them exactly.
+
+\section{Experimental Design}
+\label{sec:design}
+
+\subsection{Two controlled allocations}
+
+We use two image collections with different sources of variation. Both allocations deliberately include aligned and conflicting groups in training. We report results for these constructed splits, which differ from the official benchmark protocols. Table~\ref{tab:data} lists the data budgets.
+
+\begin{table}[tb]
+\centering\small
+\caption{Images and sampler properties. Reference counts include only images actually used by OT. Selection, audit and test are separate from the reference. The last two rows are invariant across all five assignments.}
+\label{tab:data}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Spawrious & \nico{}\\
+\midrule
+Classes $\times$ contexts & $4\times4$ & $6\times6$\\
+Training images & 2,000 & 5,400\\
+Conflicting training images & 240 & 470\\
+OT reference & 240 & 300\\
+Checkpoint selection & 160 & 360\\
+Separate audit & 800 & ---\\
+Balanced test (per group) & 1,600 (100) & 1,800 (50)\\
+\midrule
+ESS & 503.41 & 1,238.40\\
+Expected distinct images per epoch & 1,000.83 & 2,289.43\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Spawrious.}
+We use the generated dog images in the many-to-many pool of Spawrious~\cite{spawrious}. The M2M-Hard associations pair bulldog and dachshund with dirt and jungle, and labrador and corgi with snow and beach. Each breed also appears in the two conflicting scenes. Training counts in that breed order are 125, 375, 500 and 1,000, with 12\% conflicting images per breed. A fixed hash order within cells partitions the images. The reference uses 30 images from each conflicting cell. All 4,800 selected images have distinct file and decoded-pixel hashes. The audit split contains 50 additional images per group for evaluating selected checkpoints.
+
+\paragraph{NICO++ photographs.}
+We construct B2 from the six-class NICO++95 allocation used in the FACTS setting~\cite{nicopp2023,facts2023}. From 9,717 training photographs we retain the conflicting cells and subsample aligned cells using a deterministic hash order on paths. The aligned pairs are mammals/rock, birds/grass, plants/dim, airways/outdoor, waterways/water and landways/autumn. Training counts in that order are 2,400, 1,200, 200, 400, 400 and 800. Every group contains at least eight images. A reference pool of 360 images supplies the 300 conflicting photographs used by OT. A separate list of 360 image paths selects checkpoints. The paths are disjoint across splits, but some files have identical content (Sec.~\ref{sec:overlap}). The test set consists of 50 images per class--context pair.
+
+\paragraph{Supervision.}
+We use class and context labels to construct the splits, identify conflicting reference images, define permutation strata, select checkpoints and evaluate models. The experiment therefore requires training group labels. Neither training objective receives the group ID as a loss input. This distinction matters when considering whether the intervention can be deployed in settings where groups are known only for a small validation set.
+
+\subsection{Training and selection}
+
+For each allocation we cross the five assignments with two objectives and five seeds (41001--41005). We reuse the 40 original A and B fits and train 60 additional models for F, Neg and Pos. A seed identifies the same shuffle across objectives and supplies both intermediate assignments. Paired fits share a seed index, but sampling probabilities can change which images appear at each step.
+
+Each fit fine-tunes a ResNet-50 from ImageNet-1K V1 weights with a fresh classification head. We use 100 epochs of SGD with momentum 0.9, learning rate $10^{-5}$, weight decay 1.0 and batch size 128. These settings follow the POTER training recipe~\cite{poter}. Training uses half-precision automatic mixed precision, random resized crops to $224\times224$ with area fraction in $[0.7,1]$, and horizontal flips with probability 0.5. ImageNet channel statistics normalize inputs. The offline feature extractor remains fixed when the classifier is fine-tuned.
+
+\paragraph{Two places to assign weight.}
+For a batch of $b$ sampled images with cross-entropies $\ell_j$, CE uses their arithmetic mean. The second objective, denoted \dro{}, solves the following minibatch $\chi^2$-DRO problem~\cite{fastdro}.
+\begin{equation}
+ \max_{v\in\Delta_b}\ \sum_{j=1}^{b}v_j\ell_j
+ \quad\text{subject to}\quad
+ \frac{1}{2b}\sum_{j=1}^{b}(bv_j-1)^2\leq 0.5,
+ \label{eq:dro}
+\end{equation}
+where $\Delta_b$ is the probability simplex. This objective can increase the influence of high-loss examples present in a batch. It cannot recover an image absent from that batch. The offline sampling probabilities are identical across objectives for a given assignment and seed.
+
+\paragraph{Checkpoint rule.}
+After each epoch we maximize the minimum accuracy over selection groups, breaking ties by overall selection accuracy and then the earliest epoch. Each group has ten selection images, so WGA changes in steps of ten points. Across 100 fits, 93 attain their maximum WGA at multiple epochs. The median number of maximizing epochs is 26. In 48 fits, several epochs also tie on the best overall accuracy among those maximizers. Replaying the rule from all 10,000 validation records recovers every selected epoch. These results describe the complete selection procedure. The separate Spawrious audit set plays no role in selection.
+
+\subsection{Contrasts and scope of inference}
+\label{sec:contrasts}
+
+For assignment $a$, objective $L$ and seed $s$, let $W_{a,L,s}$ be the minimum group accuracy in percent for the selected checkpoint. We always take the minimum before averaging over seeds. We also report Worst-4, the mean of the four lowest group accuracies for that fit, and overall accuracy. Equal test group sizes make overall accuracy the unweighted group mean.
+
+Define the reversal penalty $R$ and the original assignment advantage $G$ in percentage points as follows.
+\begin{align}
+ R_{L,s}&=W_{B,L,s}-W_{F,L,s},&
+ G_{L,s}&=W_{A,L,s}-W_{B,L,s}. \label{eq:contrasts}
+\end{align}
+A positive $R$ means that reversing the ranking hurts relative to shuffling. A positive $G$ means that keeping the original assignment improves on shuffling. Their sum equals the familiar endpoint contrast $W_A-W_F$. This sum can conceal an important difference between its two components. We measure the loss interaction by
+\begin{equation}
+ I_s=R_{\mathrm{Fast\text{-}DRO},s}-R_{\mathrm{CE},s}.
+ \label{eq:interaction}
+\end{equation}
+Thus $I_s<0$ means a smaller reversal penalty under \dro{}. It does not specify how the loss changes $G$.
+
+\paragraph{Order of investigation.}
+The study developed in stages. We first examined A against B. The Spawrious reversal results suggested that \dro{} could reduce the penalty relative to B. We had also seen the NICO++ \dro{} curve and the NICO++ CE endpoints A and B before completing the CE curve. For the final NICO++ CE runs we fixed test WGA $B-F$ as the primary contrast and recorded Eq.~\eqref{eq:interaction} for comparison. The known CE shuffle mean of 52.0 and \dro{} penalty of 7.2 implied that an F mean below 44.8 would give a negative interaction. This was a directional follow-up on partially observed data. The study was neither preregistered nor run on an untouched replication dataset.
+
+\paragraph{Uncertainty.}
+For each contrast we first form five paired differences $d_s$. We report their mean and the interval $\bar d\pm t_{0.975,4}\,\mathrm{sd}(d_s)/\sqrt{5}$. These nominal 95\% intervals summarize variation over seeds conditional on the data, with an approximate normality assumption on paired differences. Five seeds provide limited information about tails. The contrasts share fits, and we make no multiplicity adjustment. We show the individual differences and separately assess sensitivity to the test images in Sect.~\ref{sec:sensitivity}.
+
+\section{Results}
+
+\subsection{Which part of the ranking matters?}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/profiles.pdf}
+\caption{Worst-group accuracy across the five fixed assignments. Thin lines connect fits with the same seed. Heavy lines show means. The horizontal order runs from reverse to original. The last step on \nico{} under CE breaks the pattern visible in the other three means.}
+\label{fig:profiles}
+\end{figure}
+
+Figure~\ref{fig:profiles} shows the reason to retain all five assignments. On Spawrious the mean rises at each step toward A for both objectives. On NICO++ it also rises at each step under \dro{}. With CE on NICO++, accuracy first rises from 34.8\% to 54.0\%, then falls to 47.2\% at the original assignment. Strict increases over all five assignments occur in only six of the twenty seed-level profiles. The smoothness of some means overstates the regularity of individual runs.
+
+\begin{table}[tb]
+\centering\small
+\caption{Held-out accuracy (\%) averaged across five fits per entry. Each block reuses the same trained models for all three metrics. The best mean within each row is in bold.}
+\label{tab:full}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Allocation and objective & Metric & F & Neg & B & Pos & A\\
+\midrule
+Spawrious, CE & WGA & 55.8 & 59.4 & 64.8 & 69.0 & \textbf{70.8}\\
+ & Worst-4 & 69.55 & 71.75 & 75.60 & 77.90 & \textbf{80.10}\\
+ & Overall & 88.40 & 89.09 & 90.65 & 91.44 & \textbf{92.20}\\
+\addlinespace
+Spawrious, \dro{} & WGA & 66.2 & 66.4 & 69.4 & 71.6 & \textbf{75.0}\\
+ & Worst-4 & 74.35 & 74.55 & 77.15 & 79.20 & \textbf{81.30}\\
+ & Overall & 91.11 & 91.19 & 91.96 & 92.36 & \textbf{92.46}\\
+\midrule
+\nico{}, CE & WGA & 34.8 & 44.0 & 52.0 & \textbf{54.0} & 47.2\\
+ & Worst-4 & 45.90 & 51.30 & 57.40 & \textbf{58.50} & 53.10\\
+ & Overall & 77.13 & 78.69 & 80.77 & \textbf{81.29} & 80.14\\
+\addlinespace
+\nico{}, \dro{} & WGA & 46.0 & 46.8 & 53.2 & 58.8 & \textbf{59.6}\\
+ & Worst-4 & 54.30 & 56.80 & 61.20 & 65.20 & \textbf{66.10}\\
+ & Overall & 80.26 & 81.69 & 83.28 & \textbf{84.46} & 84.23\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reversing versus shuffling.}
+The CE reversal penalty on Spawrious is 9.0 points and on NICO++ it is 17.2 points (Table~\ref{tab:effects}). Each of the ten CE comparisons favors the shuffle. Under \dro{}, the NICO++ penalty remains positive in all five runs. On Spawrious with \dro{}, the paired differences are $7,0,7,-4,6$. The mean is positive, but its interval spans zero. This is the weakest instance of the reversal contrast.
+
+\paragraph{Preserving versus shuffling.}
+The sign of the original assignment advantage differs across settings. On NICO++ with CE the five A-minus-B differences are $-8,0,-2,-2,-12$. The negative mean is imprecise. In the same setting, A exceeds F by 12.4 points on average, with interval $[2.56,22.24]$. An endpoint-only experiment would have missed the fact that B achieves a higher mean than A. Likewise, the 6.8-point mean advantage of Pos over A has interval $[-1.91,15.51]$. These data do not establish Pos as a better training policy.
+
+\begin{table}[tb]
+\centering\small
+\caption{Paired WGA differences in points with seed-based 95\% intervals. $R$ measures the cost of reversal relative to a shuffle. $G$ measures the benefit of retaining the original assignment over that shuffle.}
+\label{tab:effects}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Allocation & Objective & $R=B-F$ & $G=A-B$\\
+\midrule
+Spawrious & CE & $9.0\ [3.11,14.89]$ & $6.0\ [3.68,8.32]$\\
+ & \dro{} & $3.2\ [-2.97,9.37]$ & $5.6\ [-0.26,11.46]$\\
+\nico{} & CE & $17.2\ [12.69,21.71]$ & $-4.8\ [-11.03,1.43]$\\
+ & \dro{} & $7.2\ [3.04,11.36]$ & $6.4\ [1.62,11.18]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Partial order offers a second check.}
+Pos exceeds Neg in all twenty matched seed--objective--dataset comparisons. The mean gaps on Spawrious are 9.6 points under CE and 5.2 under \dro{}. On NICO++ they are 10.0 and 12.0 points, respectively. The two intermediate assignments share a shuffle and differ in how they use the original rank. Their consistency helps rule out an explanation limited to the single most extreme reversal. These comparisons are dependent and the construction also changes TV (Table~\ref{tab:rank}).
+
+\subsection{The objective changes the cost of reversal}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/pairs.pdf}
+\caption{The reversal penalty for each seed. Circles show CE and squares show \dro{}. The number at right is the paired change $\Delta=I_s$ in points. Each square lies to the left of its circle, including the Spawrious seed for which F beats B under \dro{}.}
+\label{fig:pairs}
+\end{figure}
+
+Switching from CE to \dro{} reduces the mean reversal penalty by 5.8 points on Spawrious and 10.0 on NICO++. Each of the ten paired changes is negative (Fig.~\ref{fig:pairs}). This consistency can coexist with a wide interval for $R$ under one loss. For example, the Spawrious CE and \dro{} penalties fluctuate together across seeds. Their paired change ranges only from $-7$ to $-4$ points.
+
+The absolute WGA values clarify where the difference comes from. On Spawrious, \dro{} raises the F mean by 10.4 points and the B mean by 4.6. On NICO++ the corresponding increases are 11.2 and 1.2. The smaller penalty thus reflects larger improvements on F. Under both objectives the shuffle still has higher mean WGA than reversal on both allocations.
+
+\paragraph{The comparator matters.}
+Replacing B by A changes the conclusion one could draw about the loss. Since $A-F=G+R$, the interaction for the endpoints is the sum of the interactions for $G$ and $R$. On NICO++ these components are $+11.2$ and $-10.0$ points. They nearly cancel, leaving a change of $+1.2$ points in the A--F gap, with interval $[-14.17,16.57]$. On Spawrious the components are $-0.4$ and $-5.8$, yielding $-6.2$ points. Thus the replicated direction concerns reversal \emph{relative to a shuffle}. It does not extend to every measure of sensitivity to the assignment.
+
+\section{What Determines the Worst Group?}
+\label{sec:sensitivity}
+
+\subsection{Following the same groups across assignments}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/switch.pdf}
+\caption{Three NICO++ groups that each attain the minimum in at least one CE fit. Each line follows the same group across assignments. The mean for landways/water improves from B to A under CE while the mean for airways/autumn drops sharply. WGA takes the minimum separately for each fit.}
+\label{fig:switch}
+\end{figure}
+
+The NICO++ CE curve poses a specific puzzle. Why does the last step toward the original ordering lower the average minimum when the reversed assignment performs so poorly? Figure~\ref{fig:switch} follows three groups that help resolve it. These groups were selected for inspection after examining the per-fit minima.
+
+Return to the thirteen landways/water training images in Fig.~\ref{fig:weights}. On the 50 held-out images of that group, mean CE accuracy rises from 37.6\% under F to 52.0\% under B and 58.4\% under A. Landways/water attains the minimum in four of five F fits and in all five B fits, counting ties. Under A, it never attains the minimum. Following that group alone would suggest a benefit from preserving the OT order.
+
+The limiting groups have moved to the airways class. Airways/autumn falls from 64.0\% under B to 48.0\% under A, while airways/water falls from 56.4\% to 52.0\%. The former sets the minimum in three A fits and the latter in two. With \dro{}, airways/autumn reaches 68.0\% under A and landways/water sets the minimum in all five A fits. The identity of the worst group thus depends on both the assignment and the objective. Since we reassign probabilities in every group together, the training images of any single group cannot be credited with its own test change in isolation.
+
+\paragraph{Accounting for a change of worst group.}
+For one matched pair, let $a_g$ and $b_g$ be test accuracies under A and B. Choose any group $g_B$ attaining the minimum under B. Adding and subtracting $a_{g_B}$ gives
+\begin{equation}
+ \underbrace{\min_g a_g-\min_g b_g}_{\text{change in WGA}}
+ =
+ \underbrace{(a_{g_B}-b_{g_B})}_{\text{change on the old worst group}}
+ -
+ \underbrace{(a_{g_B}-\min_g a_g)}_{\text{gap to the new minimum}} .
+ \label{eq:switch}
+\end{equation}
+The last term is nonnegative. For \nico{} under CE we can choose landways/water for $g_B$ in all five pairs, including ties. Its mean gain is $58.4-52.0=6.4$ points. Its distances above the new minimum are 18, 8, 2, 12 and 16 points. Their mean of 11.2 more than offsets the gain, giving $6.4-11.2=-4.8$ points. This identity separates two changes in the observed predictions. It does not assume that improving one group causes another to decline.
+
+\paragraph{A different pattern on Spawrious.}
+Every observed test minimum belongs to dachshund on either snow or beach. Under CE, moving from F to B raises mean group accuracy from 61.6\% to 70.6\% on snow and from 57.6\% to 65.6\% on beach. Under \dro{}, the changes are from 69.6\% to 74.2\% and from 67.8\% to 70.2\%. Both groups show smaller gains from shuffling under \dro{}. Their concentration within one breed warrants a separate sensitivity check.
+
+\subsection{Changing the metric and the evaluation set}
+
+\begin{table}[tb]
+\centering\small
+\caption{Sensitivity of the reversal penalty to the evaluation rule. Columns give $B-F$ in points and the paired change under \dro{} with its seed interval. Class omissions recompute the minimum on the remaining test groups without retraining. The audit row uses separate Spawrious images.}
+\label{tab:sensitivity}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Allocation & Evaluation & CE & \dro{} & $I$ and 95\% interval\\
+\midrule
+Spawrious & WGA & 9.00 & 3.20 & $-5.80\ [-7.42,-4.18]$\\
+ & Worst-4 & 6.05 & 2.80 & $-3.25\ [-3.74,-2.76]$\\
+ & Overall & 2.25 & 0.85 & $-1.40\ [-2.23,-0.57]$\\
+ & Omit dachshund & 2.80 & 1.80 & $-1.00\ [-4.04,2.04]$\\
+ & Audit WGA & 8.00 & 3.20 & $-4.80\ [-9.95,0.35]$\\
+\midrule
+\nico{} & WGA & 17.20 & 7.20 & $-10.00\ [-18.42,-1.58]$\\
+ & Worst-4 & 11.50 & 6.90 & $-4.60\ [-7.28,-1.92]$\\
+ & Overall & 3.63 & 3.02 & $-0.61\ [-1.77,0.55]$\\
+ & Omit airways & 14.40 & 7.60 & $-6.80\ [-17.13,3.53]$\\
+ & Omit landways & 13.60 & 5.60 & $-8.00\ [-16.78,0.78]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Beyond the minimum.}
+A single group can dominate WGA. Averaging the four weakest groups reduces this dependence. Every paired Worst-4 interaction remains negative on both test sets, with smaller mean magnitudes than for WGA (Table~\ref{tab:sensitivity}). The interaction is weaker still for overall accuracy. The practical importance of a ranking intervention therefore depends on which part of the group accuracy distribution matters to the application.
+
+\paragraph{Class omissions.}
+We recompute WGA after removing one class at a time from evaluation. Omitting dachshund reduces the Spawrious interaction from $-5.8$ to $-1.0$ points. Omitting airways or landways on NICO++ leaves a negative mean but widens the interval across zero. Other single-class omissions leave the respective interactions unchanged. This concentration of the effect in a few groups limits extrapolation to new class mixtures. It is also precisely what makes group-level reporting useful when average accuracy changes little.
+
+\paragraph{Separate images.}
+On the 800-image Spawrious audit set, the same selected models yield an 8.0-point reversal penalty under CE and a 3.2-point penalty under \dro{}. The change is $-4.8$ points with an interval spanning zero. On this split Pos reaches 71.2\% under CE and A reaches 70.0\%, exchanging their order relative to the test means. The precise location of the highest mean is less stable than the separation between the two ends of the ranking.
+
+\paragraph{Resampling test images.}
+The seed intervals condition on a single set of images. To examine image sensitivity, we resample with replacement within each test group, retaining its size. For each of 10,000 replicates, every fitted model is evaluated on the same resampled images. We recompute the minimum per fit, the seed-averaged penalties and their difference. The central 95\% ranges for the interaction are $[-9.2,-1.8]$ points on Spawrious and $[-15.2,0.4]$ on NICO++. The corresponding CE penalty ranges are $[5.8,11.6]$ and $[7.6,21.6]$. Thus the large CE penalties persist in this check, while the sign of the NICO++ interaction is less certain under changes to the test sample. These are descriptive percentile ranges for fixed models. They neither combine training and image uncertainty nor account for unobserved dependencies between images.
+
+\subsection{How much does exact image overlap change the estimates?}
+\label{sec:overlap}
+
+A post hoc audit matched the 7,920 NICO++ paths to a local copy of the source images. Hashes of encoded files and hashes of decoded RGB pixels with dimensions identify the same 7,861 distinct images. Twelve distinct images occur across splits, all with a training copy. Eight test entries, two checkpoint-selection entries and two entries in the reference pool match training images. Neither reference duplicate is among the 300 conflicting images used for OT. We found no exact duplicates among the 4,800 Spawrious images. These checks cannot detect all near duplicates.
+
+\begin{table}[t]
+\centering
+\caption{NICO++ sensitivity to exact duplicates, in WGA points. We keep all 50 fitted models and their selected epochs fixed. DRO denotes Fast-DRO. The last row also retains just one copy of each remaining test image.}
+\label{tab:overlap}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Test sample & $R_{\rm CE}$ & $R_{\rm DRO}$ & $I$ & $G_{\rm CE}$ & $G_{\rm DRO}$\\
+\midrule
+Original (1,800) & 17.20 & 7.20 & $-10.00$ & $-4.80$ & 6.40\\
+No train matches (1,792) & 16.25 & 7.11 & $-9.14$ & $-4.42$ & 5.95\\
+Unique images (1,788) & 16.25 & 7.11 & $-9.14$ & $-4.42$ & 5.95\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We recomputed each group's accuracy with its remaining denominator before taking the minimum for each fit. All 36 groups retain at least 48 images. Table~\ref{tab:overlap} shows that removing the eight training matches reduces the CE penalty by 0.95 points. Its paired seed interval is $[11.24,21.27]$. The interval for the interaction moves to $[-18.07,-0.21]$, close to zero at the upper end. Both penalties remain positive after filtering. The two selection duplicates remain a limitation. The archived validation records provide group-level accuracies but lack per-image predictions at every epoch, so we cannot reconstruct which epochs a filtered selection set would have chosen.
+
+\subsection{Numerical sensitivity of the sampling probabilities}
+\label{sec:numerics}
+
+The original float32 scaling updates add $10^{-12}$ to each denominator. Every 20 iterations the implementation checks whether the largest absolute change in the source scaling vector is below $10^{-6}$. In a CPU reconstruction on Spawrious, all four classes reached the 300-iteration cap. The sums of absolute marginal errors ranged from 0.0187 to 0.0238 on the training side and from 0.0002 to 0.0212 on the reference side. The reconstructed scores agreed closely with the archived scores (maximum absolute difference below $10^{-4}$).
+
+We then held the reconstructed cost matrices and regularization fixed, used log-domain updates in float64 and required both marginal errors to fall below $10^{-10}$. After recalibrating to the same ESS target, the resulting distribution had total variation distance 0.0191 from the archived A. Mean within-group Spearman correlation was 0.989. In the smallest group, seven bulldogs on a beach, it was 0.893. All reported fits use the archived probabilities. This comparison measures sensitivity of the sampler alone. It cannot determine the WGA of a model trained with the alternative solver.
+
+For NICO++, the original feature cache and convergence traces were unavailable. We therefore re-encoded the 5,400 training and 300 conflicting reference images on CPU with the frozen backbone in float32. All six classes reached the iteration cap in this reconstruction, with training-side marginal errors between 0.0098 and 0.0245. These diagnostics describe the reconstruction only. We cannot recover the marginal errors of the original GPU runs.
+
+The archived distribution and the CPU reconstruction differ by 0.0020 in total variation. On the same reconstructed features, replacing scaling by the log-domain solver changes total variation by 0.0068 relative to the CPU reconstruction. The comparison with archived A, which also incorporates feature re-extraction, gives a distance of 0.0067 and mean within-group rank correlation of 0.997. Thus the two implementations yield similar orderings on average even though the scaling residuals remain measurable. The permutations in our experiment preserve the archived probabilities exactly, regardless of how closely the solver approximates a transport solution.
+
+\section{Discussion}
+
+\paragraph{What the intervention identifies.}
+Suppose one had access only to the class totals, the mass in each context, the ESS and the expected image coverage of a sampler. On NICO++ those summaries would be identical for the CE models averaging 34.8\% and 54.0\% WGA. Even a complete histogram of weights for every group would leave the two assignments indistinguishable. The experiment shows how to measure the information lost by discarding image identity. The attainable ESS remains useful for setting a concentration budget. It cannot validate the ordering of the examples receiving that budget.
+
+\paragraph{Why might the loss matter?}
+One possibility is that reversal reduces exposure to informative examples that still generate large losses when drawn. Equation~\eqref{eq:dro} would allow those examples to receive more weight in a minibatch. The large improvements of F under \dro{} are consistent with that account. Other explanations include changes to optimization trajectories or which checkpoint wins a coarse validation comparison. We did not measure the cumulative gradient contribution of each image. A direct follow-up would log per-image draw counts and the sum of the robust batch weights received at each original rank, then compare models under a fixed checkpoint schedule. The present experiment establishes the interaction at the level of the trained pipeline.
+
+\paragraph{How to audit another weighting rule.}
+Start with the final sampling vector and record the exact strata used to preserve mass. Within each stratum, save a shuffle and a reversal. Reuse them across objectives. Report $A-B$ and $B-F$ separately, together with the groups attaining the minimum. If only one extra training arm beyond A is affordable, B directly tests the value of following the original order relative to a shuffle. Adding F resolves the ambiguity exposed by the NICO++ CE result. In settings with tied or nearly uniform probabilities, inspect probability displacement first. A large rank change may move almost no mass.
+
+\paragraph{Limits.}
+The five assignments use a single backbone for scoring and classification, one concentration target, one robust radius, and one allocation from each image collection. The two collections broaden the visual setting but do not isolate a causal effect of synthetic versus photographic data. A different scorer could also induce an informative ordering under the same groupwise probability constraints. The experiment does not establish that OT is uniquely effective, that partial alignment is optimal, or that the observed effects persist under label corruption. One shuffle per training seed also entangles permutation variability with training randomness. Repeating several permutations for each initialization would separate those sources of variation.
+
+\section{Conclusion}
+
+A shuffle provides a useful reference for interpreting a ranking. On NICO++ with cross-entropy, following the original order costs 4.8 points relative to a shuffle, yet reversing it costs 17.2. Following the ranking helps the previously weakest group while other groups fall below it. Across the two fixed test sets, the reversal penalty is smaller with robust minibatch training in every paired seed. The benefit of preserving the ranking varies with the objective and allocation. Reporting both quantities reveals changes that an endpoint comparison can conceal. In the example that opened the paper, the group still receives its 25 expected draws. Which photographs receive them can change which group limits accuracy.
+
+\paragraph{Reproducibility.}
+The accompanying analysis files contain the probability vectors, aligned per-image correctness indicators, individual seed results and code to regenerate the numerical summaries and figures. They support evaluation of the completed fits without distributing the source photographs. The analysis files do not include trained checkpoints. We include the exact-match exclusions, fixed-checkpoint sensitivity results and numerical diagnostics separately from the original analysis.
+
+\FloatBarrier
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}
+

@@ -1,0 +1,102 @@
+{
+  "id": "rank-audit-v1",
+  "date_local": "2026-12-14",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "scope": "local prospective design for new assignments, historical controls already observed",
+  "paper_max_pages_including_references": 19,
+  "phase": "P1_NICO_B2_matched_kNN",
+  "split": {
+    "train": 5400,
+    "reference_pool": 360,
+    "reference_conflicting": 300,
+    "selection": 360,
+    "test": 1800,
+    "groups": 36
+  },
+  "seeds": [
+    41001,
+    41002,
+    41003,
+    41004,
+    41005
+  ],
+  "score": {
+    "source": "ImageNet1K_V1 ResNet50 frozen penultimate features, original B2 feature pipeline",
+    "feature_reference": "val_ref role C same class",
+    "k": 5,
+    "rule": "negative mean squared Euclidean distance to k nearest reference images",
+    "arithmetic": "float64 distances on cached features, no additional normalization",
+    "ties": "ascending (score,img_id); A_alt receives ascending p, F_alt descending p at these indices",
+    "scope": "within class-context, fixed original POTER probability multiset",
+    "b": "archived permutation by seed across both losses",
+    "diagnostics": [
+      "group Spearman midranks",
+      "score ties",
+      "per-group mass",
+      "TV vs A, B and F",
+      "ESS",
+      "coverage",
+      "permutation equality"
+    ]
+  },
+  "train": {
+    "backbone": "ResNet50 IMAGENET1K_V1",
+    "pretrained_sha256": "0676ba61b6795bbe1773cffd859882e5e297624d384b6993f7c9e683e722fb8a",
+    "epochs": 100,
+    "batch_size": 128,
+    "lr": 0.00001,
+    "momentum": 0.9,
+    "weight_decay": 1,
+    "optim": "SGD",
+    "amp_fp16": true,
+    "augment_data": true,
+    "augmentation": "B2 archived RandomResizedCrop 224 area 0.7..1.0, HFlip 0.5",
+    "draws": 5400,
+    "replacement": true,
+    "ess_over_Emax": 0.43,
+    "ess": 1238.4,
+    "losses": {
+      "CE": 0,
+      "FastDRO": 0.5
+    },
+    "checkpoint_priority": [
+      "max val_wga",
+      "max val_avg",
+      "min zero-based epoch"
+    ]
+  },
+  "arms": [
+    "A_alt",
+    "B_shared",
+    "F_alt"
+  ],
+  "new_fits": {
+    "reuse_B": 20,
+    "rerun_all_B": 30
+  },
+  "primary": "test WGA B_shared - F_alt under CE, paired per seed, expected positive",
+  "secondary": [
+    "G_CE",
+    "G_FastDRO",
+    "R_FastDRO",
+    "I=R_FastDRO-R_CE expected negative",
+    "paired R_alt-R_OT",
+    "paired G_alt-G_OT",
+    "Worst4",
+    "overall",
+    "group minima"
+  ],
+  "analysis": {
+    "unit": "percentage points; per-fit minima before averaging",
+    "interval": "two-sided paired Student t 95%, df=4 for 5 complete pairs",
+    "bootstrap": "paired within-group test-image resampling, recompute minima per fit, fixed models, central 95%",
+    "replicates": 10000,
+    "bootstrap_seed": 20261214,
+    "bootstrap_rng": "numpy.default_rng PCG64, groups by group_id, images by img_id",
+    "secondary_policy": "exploratory; no confirmatory multiplicity claims",
+    "test_release": "all planned fits complete and validation-selected checkpoints locked; no interim comparisons; report incomplete runs separately"
+  },
+  "p2": "separate protocol before Waterbirds, 30 fits",
+  "p3": "optional original B/F mechanism, separate protocol, 20 fits"
+}
+

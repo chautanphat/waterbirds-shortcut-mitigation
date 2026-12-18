@@ -1,0 +1,85 @@
+{
+  "dataset": "RoadVehicles_MatrixCHard",
+  "method": "poter",
+  "seed": 2,
+  "epochs": 300,
+  "batch_size": 128,
+  "lr": 1e-05,
+  "weight_decay": 1.0,
+  "f_power": null,
+  "auto_ess_tau": null,
+  "global_auto_ess_tau": 0.43,
+  "class_balanced": null,
+  "clip_cap": 20.0,
+  "reg_scale": 0.03,
+  "robust_step_size": null,
+  "fast_dro_rho": 0.5,
+  "amp_fp16": true,
+  "augment_data": true,
+  "metadata_sha256": "f7ca4dd7bd5efe1f3ef33402ce4804f65ba77fb49d11aa3c3a166fbd812ddef7",
+  "cache_sha256": "cdae7c9a798d7b7f6445d5baf4d78980c146af0da538280f38a5d2f3f10635de",
+  "ot_summary": {
+    "mode": "global_auto_ess",
+    "f_power": null,
+    "auto_ess_tau": null,
+    "global_auto_ess_tau": 0.43,
+    "clip_cap": 20.0,
+    "reg_scale": 0.03,
+    "mean_A": 0.9556,
+    "mean_N": 1.4601,
+    "mean_C": 1.6719,
+    "ratio_C_over_A": 1.749,
+    "max_w": 19.293,
+    "ess": 860.0,
+    "ess_pct": 43.0,
+    "auto_ess_details": {
+      "mode": "global_auto_ess",
+      "target_ess_ratio": 0.43,
+      "target_chi2": 1.3256,
+      "clip_cap": 20.0,
+      "shared_temp_mad": 2.78144,
+      "global_ess": 860.0,
+      "global_ess_pct": 43.0,
+      "target_reached": true,
+      "fallback_reason": null,
+      "per_class": {
+        "0": {
+          "n": 500,
+          "temp_mad": 2.78144,
+          "alpha_equiv": 0.52912,
+          "ess": 364.82,
+          "ess_pct": 72.96,
+          "chi2": 0.3705,
+          "max_w": 5.717
+        },
+        "1": {
+          "n": 375,
+          "temp_mad": 2.78144,
+          "alpha_equiv": 0.58303,
+          "ess": 264.37,
+          "ess_pct": 70.5,
+          "chi2": 0.4185,
+          "max_w": 6.339
+        },
+        "2": {
+          "n": 125,
+          "temp_mad": 2.78144,
+          "alpha_equiv": 0.6076,
+          "ess": 92.96,
+          "ess_pct": 74.37,
+          "chi2": 0.3447,
+          "max_w": 19.293
+        },
+        "3": {
+          "n": 1000,
+          "temp_mad": 2.78144,
+          "alpha_equiv": 0.61411,
+          "ess": 755.7,
+          "ess_pct": 75.57,
+          "chi2": 0.3233,
+          "max_w": 2.275
+        }
+      }
+    }
+  }
+}

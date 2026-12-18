@@ -1,0 +1,109 @@
+{
+  "run_name": "poter_tuned_f0p30_s3",
+  "method": "poter",
+  "seed": 3,
+  "f_power": 0.3,
+  "auto_ess_tau": null,
+  "fast_dro_rho": null,
+  "epochs_completed": 300,
+  "best_epoch": 201,
+  "val_avg_percent": 90.625,
+  "val_wga_percent": 81.6667,
+  "val_worst_group": "g3 (car/bridge)",
+  "test_avg_percent": 91.5278,
+  "test_wga_percent": 82.2222,
+  "test_worst_group": "g7 (car/forest_path)",
+  "last_epoch_test_avg_percent": 84.5139,
+  "last_epoch_test_wga_percent": 58.8889,
+  "role_means_percent": {
+    "aligned": 91.3131,
+    "neutral": 90.9524,
+    "conflicting": 91.9841
+  },
+  "shortcut_gap_A_minus_C_pp": -0.671,
+  "per_class_recall_percent": {
+    "car": 87.5,
+    "motorcycle": 95.28,
+    "truck": 90.42,
+    "bicycle": 92.92
+  },
+  "confusion_matrix": [
+    [
+      630,
+      18,
+      65,
+      7
+    ],
+    [
+      13,
+      686,
+      5,
+      16
+    ],
+    [
+      63,
+      4,
+      651,
+      2
+    ],
+    [
+      5,
+      42,
+      4,
+      669
+    ]
+  ],
+  "per_group_test_acc_percent": [
+    90.0,
+    92.2222,
+    84.4444,
+    90.0,
+    85.5556,
+    87.7778,
+    87.7778,
+    82.2222,
+    95.5556,
+    97.7778,
+    96.6667,
+    91.1111,
+    97.7778,
+    95.5556,
+    94.4444,
+    93.3333,
+    87.7778,
+    86.6667,
+    87.7778,
+    94.4444,
+    88.8889,
+    87.7778,
+    95.5556,
+    94.4444,
+    92.2222,
+    95.5556,
+    93.3333,
+    90.0,
+    92.2222,
+    96.6667,
+    88.8889,
+    94.4444
+  ],
+  "adv_probs_at_best_val": null,
+  "ot_summary": {
+    "mode": "fixed_alpha",
+    "f_power": 0.3,
+    "auto_ess_tau": null,
+    "clip_cap": 20.0,
+    "reg_scale": 0.03,
+    "mean_A": 0.826,
+    "mean_N": 0.959,
+    "mean_C": 1.936,
+    "ratio_C_over_A": 2.344,
+    "max_w": 19.04,
+    "ess": 3277.9,
+    "ess_pct": 45.53,
+    "auto_ess_details": null
+  },
+  "metadata_sha256": "e66cccdd0a0e3e94f227ace9368bbd9ba231de1acc6e3bd4d02b8774ec8cc9ef",
+  "runtime_minutes": 169.91,
+  "mean_epoch_seconds": 32.79
+}

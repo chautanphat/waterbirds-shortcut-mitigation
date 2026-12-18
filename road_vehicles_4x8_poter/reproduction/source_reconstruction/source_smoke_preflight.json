@@ -1,0 +1,19 @@
+{
+  "status": "blocked_missing_inputs",
+  "missing_count": 192,
+  "examples": [
+    "backgrounds/highway/00000029.jpg",
+    "backgrounds/parking_lot/00000711.jpg",
+    "backgrounds/downtown/00002237.jpg",
+    "backgrounds/bridge/00002015.jpg",
+    "backgrounds/construction_site/00002507.jpg",
+    "backgrounds/desert_road/00004511.jpg",
+    "backgrounds/park/00000587.jpg",
+    "backgrounds/forest_path/00000311.jpg",
+    "backgrounds/highway/00001078.jpg",
+    "backgrounds/parking_lot/00000226.jpg",
+    "backgrounds/downtown/00004578.jpg",
+    "backgrounds/bridge/00003416.jpg"
+  ],
+  "rendered": 0
+}

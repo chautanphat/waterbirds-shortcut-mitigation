@@ -1,0 +1,14 @@
+{
+  "bundle": "47f20ac2e0943ab15102b11a5340bf08069954aa8a7b38ce056710449164add9",
+  "notebooks": {
+    "NICO_P3_Part1_2xT4.ipynb": {
+      "bytes": 198573,
+      "sha256": "16443376df18c5b51580c7f584b89ffa34c9f9023a4b28c3cc59bcc16722af9a"
+    },
+    "NICO_P3_Part2_2xT4.ipynb": {
+      "bytes": 198573,
+      "sha256": "87fbecb446b95839a9fb7b04b43a50d5daa05de63ab574a14b00e160a4b6c0a5"
+    }
+  },
+  "lock": "run_lock.json is created on each host after runtime checks"
+}

@@ -1,0 +1,61 @@
+{
+  "recovery_verification": {
+    "NICO++_B2": {
+      "direct_npz": true
+    },
+    "RV_8x_truck_rare": {
+      "C2_matched": {
+        "tv_dist": 2.6377801649207257e-13,
+        "max_abs_diff": 3.477079735247912e-14
+      },
+      "C3_perclass": {
+        "tv_dist": 3.730841277124644e-13,
+        "max_abs_diff": 6.010643371912039e-14
+      },
+      "T1_fixed": {
+        "tv_dist": 4.5863046047503355e-07,
+        "max_abs_diff": 3.841387676700725e-08
+      }
+    },
+    "RV_8x_car_rare": {
+      "CP2_matched": {
+        "tv_dist": 4.841740106986767e-14,
+        "max_abs_diff": 2.1892210266827306e-15
+      },
+      "CP3_perclass": {
+        "tv_dist": 1.940801780896638e-13,
+        "max_abs_diff": 2.9868468809368665e-14
+      }
+    }
+  },
+  "real_benchmarks_max_tv_rcc_vs_matched": 0.024152569690870786,
+  "real_benchmarks_tau043_tv_rcc_vs_matched": {
+    "NICO++_B2": 0.011927547254144605,
+    "RV_8x_truck_rare": 0.004445002677536308,
+    "RV_8x_car_rare": 0.0021509633549085323
+  },
+  "real_benchmarks_tau043_tv_rcc_vs_perclass": {
+    "NICO++_B2": 0.02529522636493162,
+    "RV_8x_truck_rare": 0.013106427971073902,
+    "RV_8x_car_rare": 0.020810409251651982
+  },
+  "real_benchmarks_all_rcc_monotone": true,
+  "controlled_sweeps_max_tv_rcc_vs_matched_by_regime": {
+    "hetero_bimodal_rare": 0.12684825014134612,
+    "hetero_rare_flat": 0.17993468984158476,
+    "hetero_rare_sharp": 0.12057375616804397,
+    "homogeneous_mad": 0.014159513933266771
+  },
+  "replication_max_abs_delta_T": {
+    "Global_Matched": 0.02049000000000012,
+    "Global_Nominal": 97.3228,
+    "Per_Class": 0.0,
+    "RCC": 0.0
+  },
+  "clipped_monotonicity_search": {
+    "clip_cap": 20.0,
+    "non_monotone_counterexample_found": false,
+    "worst_drop": 0.0,
+    "worst_case": null
+  }
+}

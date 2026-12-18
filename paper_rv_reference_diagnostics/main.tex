@@ -1,0 +1,156 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs,microtype,url}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title{What Does a Reference Set Make a Sampler See?\\
+Diagnosing Multiclass OT Reweighting with RoadVehicles}
+\titlerunning{Diagnosing Reference-Based Reweighting with RoadVehicles}
+\author{Anonymous Author(s)}
+\authorrunning{Anonymous Author(s)}
+\institute{Anonymous Institution}
+\begin{document}
+\maketitle
+\begin{abstract}
+Reference-based optimal transport (OT) assigns training weights by comparing examples with selected validation examples from the same class. When several contexts share a label, the reference leaves open how strongly to concentrate the weights, which groups receive training draws, and which temperature to deploy. We study these decisions with RoadVehicles, a source-traceable benchmark with four vehicle classes, eight shared scenes, and balanced evaluation on all 32 combinations. Three diagnostics give different answers. First, on an imbalanced real-photo NICO++ allocation, a nominal 43\% effective sample size (ESS) already requests 80.6\% of the attainable ceiling. Second, a paired audit of 391 held-out vehicle cutouts finds an aligned-minus-conflicting accuracy gap of $+12.1$ points for empirical risk minimization, $-7.1$ for default POTER, and approximately $+3$ for two ESS-calibrated configurations with robust loss. Third, validation-selected temperature beats ceiling-matched calibration by 3.33 worst-group accuracy points on truck-rare RoadVehicles and trails it by 4.00 on NICO++. These findings locate three distinct evaluation problems within one reference-based training pipeline. They also identify where a calibrated sampler helps and where direct temperature selection remains competitive.
+\keywords{Optimal transport \and Subpopulation robustness \and Effective sample size \and Context bias}
+\end{abstract}
+
+\section{Introduction}
+A practitioner constructing a reference set for a vehicle classifier may include cars on bridges, motorcycles on forest paths, and trucks on city streets. The resulting reference specifies which examples guide the reweighting. It does not specify how often each of those contexts will be sampled, or how accurately the trained classifier will recognize the same vehicle across scenes. POTER~\cite{poter} makes this distinction measurable. It estimates a class-conditioned OT potential for each training image, converts that score into a sampling weight, and fits a classifier to the resulting draws. Its published analysis includes binary image settings with one bias-conflicting group per class. RoadVehicles extends this visual evaluation to several conflicting contexts per class while retaining an explicit reference and probabilities for individual draws.
+
+Consider an example from the benchmark. The Hard inventory contains 190 cars in downtown scenes. In a reconstruction of the default sampler, a 4,000-draw epoch visits only 14.0 distinct downtown-car images in expectation. A per-class calibration of the same historical experiment raises this to 85.3. At test time, two images assigned to different context groups can contain the very same cutout. RoadVehicles therefore allows the training inventory, the distribution of draws and the response to a change of scene to be inspected separately. A single score for the lowest-accuracy group loses these distinctions.
+
+We use the benchmark to answer three questions. \emph{Concentration:} what fraction of its attainable ESS does the sampler use once the class masses are fixed? \emph{Exposure:} which groups and source images are reached, and how do models classify the same cutout in aligned and conflicting scenes? \emph{Selection:} how does a fixed concentration target compare with searching or transferring a temperature? The experiment fixes the reference within each primary contrast. The object of study is the downstream use of its OT scores. We contribute the benchmark protocol, a paired foreground analysis of existing predictions, and controlled comparisons with calibrated and directly tuned samplers on RoadVehicles and real photographs. Each comparison has its own unit of evidence.
+
+\section{RoadVehicles and comparison settings}
+\subsection{A reference shared across several conflicting contexts}
+RoadVehicles pairs four foreground labels (car, motorcycle, truck, bicycle) with eight scene labels. Open Images vehicle cutouts are rendered onto Places365-derived backgrounds~\cite{openimages,places}. Each composite records its cutout, foreground source photograph and background source. The 12,000-image archive contains a 7,200-image training pool, 1,920 validation images and 2,880 test images. The recorded foreground sources, instances, background sources and output hashes have no cross-split overlap. Within a split, a cutout can recur in several scenes (Fig.~\ref{fig:photos}). Each test cell has 90 images. All 32 cells occur in training. The design designates 11 cells as bias-aligned, seven neutral and 14 conflicting according to the class--scene association.
+
+\begin{figure}[tb]
+\centering\includegraphics[width=.90\linewidth]{figures/paired_scenes.pdf}
+\caption{One held-out cutout per recorded vehicle label across two scene roles. Examples use the first eligible instance ID per class and first image ID per role, independently of predictions. The nominal truck pair shows a prominent person; the truck is difficult to identify in either rendering. The figure illustrates both pairing and the need to verify foreground visibility.}\label{fig:photos}
+\end{figure}
+
+Hard uses 4,000 images with equal class counts. Two further allocations each use 2,000 images with class counts $(500,375,125,1000)$ and $(125,375,500,1000)$, respectively, in the class order above. The identity of the rare class and the sampled images both change. All three use the same RoadVehicles test set. The primary protocol partitions validation by connected components of shared source identifiers. It allocates 30 images per cell to checkpoint selection (960 total) and draws the OT reference from the other partition (30 per conflicting cell, 420 total). Supervised group labels define the evaluation, reference and benchmark allocations. The calibrated samplers score training examples using class labels and frozen features.
+
+\paragraph{Relation to earlier benchmarks.}
+Waterbirds~\cite{waterbirds} established a binary object--background evaluation. UrbanCars~\cite{urbancars} studies interference between background and co-occurring-object shortcuts. Spawrious~\cite{spawrious} includes many-to-many challenges with unseen combinations at evaluation. The ImageNet-9 Backgrounds Challenge~\cite{xiao} measures prediction changes under foreground and background transformations. NICO++~\cite{nico} supplies photographs of multiple categories in shared contexts. RoadVehicles combines a fully populated training matrix, a fixed balanced test set, source-level pairing and a separately sampled OT reference. Together they support a within-cutout comparison of classifiers trained under different reference-based sampling policies.
+
+\paragraph{Real-photo comparison.}
+We use a FACTS-derived NICO++95 allocation~\cite{facts,nico} with six classes and six contexts. Its parent has 9,717 training images. The B2 subset retains conflicting examples and subsamples aligned cells, leaving 5,400 training images and class counts $(2400,1200,200,400,400,800)$. Both allocations use the same 300 conflicting reference photographs, 360 checkpoint-selection photographs and 1,800 test photographs (50 per cell). B2 changes the class counts, inventory size and context frequencies together. We use the photo comparison for calibration and temperature selection. The cutout pairs are specific to RoadVehicles.
+
+\subsection{Scoring, training and units of comparison}
+For each class, POTER solves an entropic OT problem between frozen training features and reference features~\cite{poter,cuturi}. Lower standardized potentials $f_i$ receive higher weights. In our calibrated arms the unnormalized conditional weights are proportional to $\exp(-f_i/T)$, normalized to class mean one, capped at 20 and renormalized within each class. Class $y$ receives total draw mass $q_y=1/K$. Global calibration uses one shared temperature, and Per-Class uses one temperature per class. The historical default uses sharpness $\alpha=0.10$ and clips after class balancing, which can alter the final class masses. Published POTER allows validation tuning of sharpness and clipping~\cite{poter}. We distinguish this tuning from transferring its default configuration.
+
+We fine-tune ImageNet-initialized ResNet-50 with SGD, batch size 128, learning rate $10^{-5}$, momentum 0.9 and weight decay 1.0 for 300 epochs on RoadVehicles and 100 on NICO++. Fast-DRO~\cite{fastdro} reweights losses inside a sampled batch at fixed radius $\rho=0.50$. Nominal, Matched and direct temperature search share this loss on the severe allocations. ERM and default POTER use cross-entropy (CE) in the Hard paired audit. Moving from default POTER to calibrated OT plus Fast-DRO changes both the sampler and loss. Checkpoints are selected by validation worst-group accuracy (WGA), then mean accuracy, then earliest epoch. Test WGA is computed within each trained model before averaging over three paired training seeds. One seed changes the training run while preserving the benchmark images.
+
+\section{Diagnostic 1. What concentration does the target request?}
+Let $p_i$ denote an image's draw probability, $n_y$ the inventory of its class and $r_i=p_i/q_y$ its conditional probability. Kish ESS~\cite{kish} gives $E=(\sum_i p_i^2)^{-1}$ and within-class $E_y=(\sum_{i:y_i=y}r_i^2)^{-1}$. Substitution gives
+\begin{equation}
+  E^{-1}=\sum_y q_y^2/E_y,\qquad
+  E_{\max}=\left(\sum_y q_y^2/n_y\right)^{-1}.
+\end{equation}
+The ceiling is attained by uniform within-class draws. For equal class masses, the ratio $E_{\max}/N$ is the harmonic mean of the class counts divided by their arithmetic mean. Thus a nominal target $E/N=\tau$ implies $E/E_{\max}=\tau/(E_{\max}/N)$. This is a classical stratified-weight calculation. Its operational consequence here concerns the temperature needed to reach the requested concentration.
+
+We compare a nominal target (\emph{Nominal}) with $E/E_{\max}=\tau$ (\emph{Matched}), using $\tau=0.43$ selected in earlier RoadVehicles development. On each severe allocation both solvers reach their target on the frozen probabilities. The fraction of the ceiling requested by Nominal rises from 73.46\% on the two RoadVehicles allocations to 80.63\% on B2. Matched holds it at 43\%. Under exact class balancing the normalised index still weights classes through $q_y^2/n_y$; equal overall concentration allows different within-class concentrations and group probabilities.
+
+\begin{table}[tb]
+\centering\small
+\caption{Matched versus Nominal at fixed OT scores and Fast-DRO within each allocation. WGA values are three-seed means. Changes in average accuracy and the mean of the four weakest groups (Worst-4) are in percentage points.}\label{tab:ceil}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Allocation & $E_{\max}/N$ & Nom.\ WGA & Mat.\ WGA & $\Delta$Avg & $\Delta$Worst-4\\\midrule
+RV truck-rare & 58.54\% & 60.37 & 67.78 & $+2.04$ & $+5.74$\\
+RV car-rare   & 58.54\% & 55.19 & 58.89 & $-1.79$ & $+2.59$\\
+NICO++ B2     & 53.33\% & 56.67 & 61.33 & $+0.07$ & $+3.33$\\
+NICO++ parent & 84.51\% & 60.00 & 59.33 & $-0.11$ & $-0.17$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ceil} shows why the denominator matters and why it cannot select a universally beneficial policy. Matched raises WGA on the three severe allocations, with paired seed differences $(3.33,10.00,8.89)$ on truck-rare, $(7.78,-2.22,5.56)$ on car-rare and $(2,6,6)$ on B2. Descriptive paired-seed 95\% $t$ intervals for truck-rare and B2 are $[-1.47,16.28]$ and $[-1.07,10.40]$ points. The parent NICO++ contrast is slightly negative. A corrected denominator makes a requested concentration interpretable before training. Its accuracy consequences depend on which examples gain weight.
+
+\section{Diagnostic 2. Where do the draws go?}
+\subsection{Inventory, exposure and source reuse}
+For $N$ replacement draws per epoch, the expected number of distinct training images visited in group $g$ is
+\begin{equation}
+   U_g=\sum_{i\in g}\left[1-(1-p_i)^N\right].
+\end{equation}
+Replacing each image probability by the sum of probabilities for a given source in that group gives expected distinct-source coverage. This quantity measures expected exposure under a frozen sampler. An SGD trace would measure the realized sequence. In the historical Hard CE comparison, the 190 downtown cars account for 19\% of training cars. Under default weighting they receive 2.35\% of within-car draw mass. Per-Class gives the cell 12.91\%. Expected distinct images rise from 14.0 to 85.3 and its test accuracy rises from 62.2\% to 82.6\%. In another fixed-size allocation, the car/construction-site cell contains only two training composites. Two calibrated policies yield 1.72 and 1.74 expected distinct images. The first case identifies avoidable underexposure, the second an inventory ceiling. The historical comparison used an overlapping reference and validation-selection pool; we use it only for this separately identified audit.
+
+Coverage can move in the opposite direction from WGA. In the disjoint truck-rare comparison, Nominal and Matched expose approximately 1,027 and 918 distinct training images per epoch. The mass assigned to the predefined conflicting cells increases from 6.94\% to 10.18\%. B2 gives the same direction: expected distinct images fall from 2,682 to 2,289 and conflicting mass rises from 20.44\% to 24.46\%. Both contrasts improve mean WGA. Changing temperature moves group mass and within-group concentration simultaneously. The archive identifies these changes exactly for fixed probabilities; it cannot identify the separate effect of each on the fitted model.
+
+\subsection{Does the trained model change its answer across scenes?}
+The test manifest contains 1,826 distinct cutouts, including 886 that appear in multiple scene categories. We retain all 391 with both an aligned and a conflicting rendering (95 cars, 96 motorcycles, 36 trucks and 164 bicycles). Eligibility uses metadata alone. For each model seed $s$ and cutout $j$, let $a_{jsr}$ be accuracy averaged over all its renderings with role $r$. Our paired gap is
+\begin{equation}
+   G_s=\frac{100}{391}\sum_j
+      (a_{js,\mathrm{aligned}}-a_{js,\mathrm{conflicting}}).
+\end{equation}
+Repeated appearances within a role thus do not give a cutout extra weight. The analysis is retrospective and uses the disjoint-reference Hard runs. We verified agreement of image IDs, recorded labels and group IDs with the 2,880-image test manifest for all twelve prediction files. Correctness here means agreement with the recorded class. Source identifiers establish that a cutout recurs, while its semantic content requires a separate visual check.
+
+\begin{table}[tb]
+\centering\small
+\caption{RoadVehicles Hard, disjoint-reference protocol. The two scene columns weight eligible cutouts equally. WGA uses all 32 cells in the full test set. All entries average three trained models.}\label{tab:pair}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Policy & Aligned (\%) & Conflicting (\%) & Gap (pp) & WGA (\%)\\\midrule
+ERM (CE)                    & 93.69 & 81.59 & $+12.1$ & 63.33\\
+Default POTER (CE)          & 80.26 & 87.34 & $-7.1$  & 57.04\\
+Global ESS + Fast-DRO       & 92.92 & 90.03 & $+2.9$  & 79.63\\
+Per-Class ESS + Fast-DRO    & 93.05 & 89.64 & $+3.4$  & 80.37\\\bottomrule
+\end{tabular}
+\end{table}
+
+Default POTER improves conflicting-scene accuracy by 5.75 points relative to ERM on the same cutouts, while aligned-scene accuracy falls by 13.43 points (Table~\ref{tab:pair}). The sign reversal appears in each seed (Fig.~\ref{fig:gaps}). Reweighting the four vehicle classes equally gives gaps of $+10.87$, $-4.40$, $+1.88$ and $+2.33$ points in table order. The reversal is pronounced for bicycles and small for cars. Trucks retain a positive mean gap under default POTER. A small gap alone would also be compatible with poor performance on both roles, which is why we report the two accuracies.
+
+\begin{figure}[tb]
+\centering\includegraphics[width=\linewidth]{figures/paired_gaps.pdf}
+\caption{Paired foreground audit on Hard. Left: one gap per training seed. Right: the three-seed mean gap within each vehicle class, in the same row order. A positive value favors aligned renderings.}\label{fig:gaps}
+\end{figure}
+
+Global and Per-Class calibration differ by just 0.74 points in full-test WGA on this Hard protocol with the loss held fixed. The archived Hard comparison under the earlier validation protocol also contains a strong fixed-sharpness control: $\alpha=0.30$ plus Fast-DRO reaches 81.48\% WGA, versus 80.37\% for Per-Class plus Fast-DRO under that protocol. This result motivates a direct temperature search when interpreting improvements over a transferred default.
+
+The group and cutout views answer different questions. On car-rare, Matched increases WGA by 3.70 points while only six of 32 group accuracies rise, two are unchanged and 24 fall after averaging across seeds. Truck-rare has 21 improving, three unchanged and eight declining groups. Holding a cutout fixed instead allows us to ask whether the very same foreground is recognized under opposing scene roles. Placement, scale and blending can change across renderings; the paired gap measures the whole contextual change. These data cannot isolate a background-pixels-only causal effect.
+
+\section{Diagnostic 3. Does a chosen temperature transfer?}
+Calibrating a fixed ESS fraction and searching a shared temperature both operate on the same frozen scores. We therefore compare their accuracy and training cost under the same Fast-DRO loss, class masses and clipping. For RoadVehicles truck-rare the candidate grid was $T\in\{1,2,4\}$. On B2, $T=1$ was transferred from RoadVehicles and two additional candidates ($1.19,3.36$) were chosen from frozen scores to span different concentrations. Each candidate used three seeds. We selected a shared temperature by mean validation WGA, breaking ties by mean validation accuracy, then smaller $T$. Only the validation winner and the designated transfer temperature were evaluated on test among the search candidates.
+
+\begin{table}[tb]
+\centering\small
+\caption{Destination tuning costs and three-seed test means. The fixed-target rule still uses validation for checkpoint selection. Source tuning is excluded from destination fit counts. B2 transfer was also a candidate in its local grid.}\label{tab:tune}
+\begin{tabular}{@{}llrrr@{}}\toprule
+Allocation & Rule & $E/E_{\max}$ (\%) & Test WGA (\%) & Fits\\\midrule
+Truck-rare & Matched & 43.00 & 67.78 & 3\\
+           & Local $T=1$ & 16.08 & 71.11 & 9\\
+B2         & Matched & 43.00 & 61.33 & 3\\
+           & Transferred $T=1$ & 20.57 & 56.67 & 3\\
+           & Local $T=3.36$ & 82.22 & 57.33 & 9\\\bottomrule
+\end{tabular}
+\end{table}
+
+Local search improves on Matched by 3.33 points on truck-rare and trails it by 4.00 points on B2 (Table~\ref{tab:tune}). Both winners are grid endpoints. On B2 the Matched and locally selected models attain identical 60\% validation WGA in each seed. With ten selection images per group, a single correct decision moves group accuracy by ten points. The two arms have $(5,13,1)$ and $(9,20,10)$ epochs tied at their maximum validation WGA. Their four-point test difference in each seed nevertheless has a conditional 95\% test-image bootstrap interval of $[-0.67,8.67]$ for its mean. Limited resolution and endpoint winners qualify what these tuning budgets can establish. The role of selection-set size would require varying that size at fixed candidates and data.
+
+\section{Interpretation and limitations}
+The three diagnostics correspond to decisions a practitioner can audit. Compute the feasible ESS ceiling from the intended class masses before fixing a target. With group or source metadata, inspect where the resulting draws go and how much of each cell can be reached. At checkpoint selection, report the resolution of validation WGA, the search grid, ties and the number of fits. RoadVehicles makes the middle step unusually concrete because training exposure can be read alongside performance on repeated test cutouts. A source-paired test and a real-photo comparison provide complementary evidence.
+
+The evidence concerns a single backbone, clean-label image settings, three seeds per primary arm and fixed train manifests. The two RoadVehicles allocations share evaluation images, as do the two NICO++ allocations. Image-level uncertainty and seed variation condition on different quantities. Our reference and selection split is source-disjoint for the primary RoadVehicles experiments; the size and composition of that reference were held fixed. Whether broader coverage of conflicting environments improves OT at the same annotation budget is an open experimental question. Sensitivity of WGA to other ESS targets and an isolated CE-versus-Fast-DRO interaction on the severe allocations also remain open. The within-cutout analysis covers the eligible test subset, with uneven class representation. The archive permits verification of the frozen composites and split, while independent replay from the historical source images and mattes and public redistribution of those images remain unresolved.
+
+\paragraph{Foreground validity.}
+Figure~\ref{fig:photos} exposes a limitation of using metadata to identify a visual target. In its truck column a person is prominent and a truck is difficult to recognize. Other renderings can place the target over another object or at an implausible scale. This matters for interpreting the gap as vehicle recognition. Two independent raters could label the visible cutout class and its visibility before seeing the archived class, scene role or predictions. Reporting the full-cohort gap alongside the gap for pairs with recognizable, concordantly labeled targets would test sensitivity to this issue. The present results refer to all eligible cutouts and their recorded labels; a semantic error rate has yet to be established.
+
+\paragraph{Conclusion.}
+RoadVehicles extends the evaluation of reference-based reweighting to 32 observed vehicle--scene groups and makes within-cutout evaluation possible. On this benchmark, the default sampler reversed the average aligned-scene advantage of ERM. On imbalanced allocations a common numerical ESS target implied markedly different weight concentration depending on its denominator, and a validation-selected temperature changed rank across destinations. These observations support reporting concentration, exposure and temperature selection together when evaluating reference-based multiclass sampling.
+
+\begin{thebibliography}{12}
+\bibitem{poter} Jo, S.H., Kim, S., Yun, W., Chae, M.: Optimal transport reweighting for robust learning under spurious correlations and label noise. arXiv:2610.01028 (2026).
+\bibitem{waterbirds} Sagawa, S., Koh, P.W., Hashimoto, T.B., Liang, P.: Distributionally robust neural networks for group shifts: On the importance of regularization for worst-case generalization. ICLR (2020).
+\bibitem{urbancars} Li, Z., et al.: A Whac-a-Mole dilemma: Shortcuts come in multiples where mitigating one amplifies others. CVPR (2023).
+\bibitem{spawrious} Lynch, A., Dovonon, G.J.S., Kaddour, J., Silva, R.: Spawrious: A benchmark for fine control of spurious correlation biases. arXiv:2303.05470 (2023).
+\bibitem{xiao} Xiao, K., Engstrom, L., Ilyas, A., Madry, A.: Noise or signal: The role of image backgrounds in object recognition. ICLR (2021).
+\bibitem{nico} Zhang, X., He, Y., Xu, R., Yu, H., Shen, Z., Cui, P.: NICO++: Towards better benchmarking for domain generalization. CVPR (2023).
+\bibitem{facts} Yenamandra, S., Ramesh, P., Prabhu, V., Hoffman, J.: FACTS: First amplify correlations and then slice to discover bias. ICCV (2023).
+\bibitem{cuturi} Cuturi, M.: Sinkhorn distances: Lightspeed computation of optimal transport. NeurIPS (2013).
+\bibitem{fastdro} Levy, D., Carmon, Y., Duchi, J., Sidford, A.: Large-scale methods for distributionally robust optimization. NeurIPS (2020).
+\bibitem{kish} Kish, L.: Survey Sampling. Wiley (1965).
+\bibitem{openimages} Kuznetsova, A., et al.: The Open Images Dataset V4: Unified image classification, object detection, and visual relationship detection at scale. IJCV (2020).
+\bibitem{places} Zhou, B., et al.: Places: A 10 million image database for scene recognition. IEEE TPAMI (2018).
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,169 @@
+\section{Experiments and Controlled Analysis}
+\label{sec:experiments}
+
+\subsection{Setup, Audit Protocol, and Supervision Accounting}
+\label{sec:exp_setup}
+
+We evaluate across four benchmarks spanning $M \in \{2, 6, 8\}$ and $4\to 36$ groups: \textbf{Waterbirds} ($2\times 2$, $4{,}795$ train / $1{,}199$ val / $5{,}794$ test)~\cite{waterbirds,wah2011}, external real-photo \textbf{NICO++95} ($6\times 6$, $9{,}717$ train with $95.16\%$ ceiling and $3.87\times$ natural class imbalance from $3{,}232$ \textit{mammals} to $836$ \textit{plants}; strictly disjoint balanced $360$ Val-Ref / $360$ Val-Select / $1{,}800$ Test, SHA-256 \texttt{3c98c364...dc0b1})~\cite{nicopp2023,facts2023}, \textbf{RoadVehicles Moderate} ($4\times 8$, $7{,}200$ train), and \textbf{RoadVehicles Hard} ($4\times 8$, $4{,}000$ train), plus our controlled RoadVehicles imbalance subsets ($N=2{,}000$, $1\times/2\times/4\times$). All end-to-end models fine-tune ImageNet ResNet-50 (\texttt{IMAGENET1K\_V1})~\cite{resnet} with SGD (lr $10^{-5}$, momentum $0.9$, wd $1.0$, batch $128$; $300$ epochs on Waterbirds/RoadVehicles, $100$ epochs on NICO++95 matching the FACTS budget), standard RRC/flip augmentation, and validation-WGA checkpointing without test peeking. Tables report \textbf{mean of per-seed WGA} ($\frac{1}{S}\sum_s \min_g \mathrm{Acc}_s(g) \pm \text{SD}$, $\text{ddof}=1$); all $193$ local raw evaluation JSONs are programmatically verified against per-image prediction CSVs with \textbf{zero mismatches}. Supervision regimes are explicitly separated: OT methods use zero training group labels and no validation head retraining, using only the conflicting validation reference subset (overlapping Val-Select on Waterbirds [$599/1{,}199$] and RoadVehicles [$840/1{,}920$], strictly disjoint on NICO++95 [$300$ Val-Ref vs.\ $360$ Val-Select]).
+
+\subsection{RQ1 \& RQ2: Cross-Benchmark Transfer Failure and Value of Calibrated OT}
+\label{sec:main_results}
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Cross-Benchmark Results (Mean of Per-Seed Metrics $\pm$ SD, \%).} Supervision distinguishes OT reference subset (\emph{Ref}: overlapping Val-Select on WB/RV, disjoint on NICO++95), balanced-validation head retraining (\emph{Bal.\ Val}), and checkpoint selection (\emph{Sel}). Best verified \emph{training-time, train-group-free} WGA per benchmark is in \textbf{bold}.}
+\label{tab:main_results}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllccccc@{}}
+\toprule
+Benchmark & Method & Train / Val Grp & Seeds & Val WGA & Test Avg$^\dagger$ & Test WGA & $\Delta$ vs.\ Def.\ POTER \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{\textbf{Waterbirds}\\($2\times 2 = 4$ grp)\\95\% shortcut}}
+  & Plain ERM~\cite{waterbirds} & No / Sel & 3 & NR & $\sim 97.3$ & $\sim 72.6$ & $-18.3$ \\
+  & Vanilla POTER ($\alpha=0.10$, paper~\cite{poter}) & No / Ref+Sel & 3 & NR & NR & \textbf{90.9 $\pm$ 0.3} & -- \\
+  & Auto-ESS Only ($\tau=0.43$) & No / Ref+Sel & 3 & 83.46 & 96.98 (91.13) & $84.31 \pm 0.28$ & $-6.59$ \\
+  & \textbf{Per-Class Auto-ESS ($\tau=0.12$) + DRO}$^\diamond$ & \textbf{No / Ref+Sel} & \textbf{3} & \textbf{88.80} & \textbf{96.95 (94.38)} & \textbf{90.50 $\pm$ 0.16} & \textbf{$-0.40$} \\
+  & GroupDRO (Oracle~\cite{waterbirds}) & \textbf{Yes} / Sel & 3 & NR & $\sim 93.5$ & $\sim 91.4$ & $+0.50$ \\
+\midrule
+\multirow{14}{*}{\shortstack[l]{\textbf{NICO++95}\\\textbf{(FACTS, real)}\\($6\times 6 = 36$ grp)\\95.2\% ceiling}}
+  & Plain ERM (Val-WGA) & No / Sel & 3 & 30.00 & 75.33 $\pm$ 0.35 & 32.67 $\pm$ 3.06 & $+0.00$ \\
+  & Class-Balanced ERM (no OT) & No / Sel & 3 & 40.00 & 75.52 $\pm$ 0.98 & 40.00 $\pm$ 0.00 & $+7.33$ \\
+  & ERM + Fast-DRO ($\rho=0.50$, no OT) & No / Sel & 3 & 36.67 & 80.65 $\pm$ 1.73 & 46.67 $\pm$ 1.15 & $+14.00$ \\
+  & Class-Balanced + Fast-DRO ($\rho=0.50$, no OT) & No / Sel & 3 & 56.67 & 83.39 $\pm$ 0.31 & 46.67 $\pm$ 1.15 & $+14.00$ \\
+  & JTT~\cite{jtt} (limited config: $T=20, \lambda\in\{20,50\}$) & No / Sel & 3 & 0.00 & 55.61 / 53.06 & 0.00 $\pm$ 0.00 & $-32.67$ \\
+  & Vanilla POTER ($\alpha=0.10$, default) & No / Ref+Sel & 3 & 16.67 & 76.22 $\pm$ 0.20 & 32.67 $\pm$ 1.15 & -- \\
+  & Auto-ESS Only ($\tau_{\text{pred}}=0.4306$) & No / Ref+Sel & 3 & 40.00 & 82.56 $\pm$ 1.13 & 51.33 $\pm$ 3.06 & $+18.67$ \\
+  & Tuned POTER ($\alpha=0.30$) + Fast-DRO & No / Ref+Sel & 3 & 66.67 & 85.61 $\pm$ 0.87 & 58.67 $\pm$ 1.15 & $+26.00$ \\
+  & Global Auto-ESS (matched ESS $36.39\%$) + DRO & No / Ref+Sel & 3 & 66.67 & 85.81 $\pm$ 0.71 & 59.33 $\pm$ 1.15 & $+26.67$ \\
+  & Global Auto-ESS (nominal $\tau_{\text{pred}}$) + DRO & No / Ref+Sel & 3 & 66.67 & 85.93 $\pm$ 0.80 & \textbf{60.00 $\pm$ 0.00}$^\flat$ & $+27.33$ \\
+  & \textbf{Per-Class Auto-ESS ($\tau_{\text{pred}}$) + DRO} & \textbf{No / Ref+Sel} & \textbf{3} & \textbf{66.67} & \textbf{86.35 $\pm$ 0.22} & \textbf{60.00 $\pm$ 0.00}$^\flat$ & \textbf{$+27.33$} \\
+  \cmidrule(lr){2-8}
+  & $\text{DFR}^{\text{Val}}$~\cite{dfr} (ERM-best / ERM-last, $L_1$) & No / Bal.\ Val & 3 & 56.67 / 53.33 & 83.28 / 84.54 & 59.33 / 62.00 & $+26.67$ / $+29.33$ \\
+  & ERM-last + AFR~\cite{afr} (Val-WGA / GLF) & No / Bal.\ Val & 3 & 60.00 / 50.00 & 85.61 / 85.41 & 66.00 / 67.33 & $+33.33$ / $+34.67$ \\
+  & GroupDRO (Oracle, 36g Train) & \textbf{Yes} / Sel & 3 & 70.00 & 86.37 $\pm$ 0.58 & 68.67 $\pm$ 1.15 & $+36.00$ \\
+\midrule
+\multirow{7}{*}{\shortstack[l]{\textbf{RoadVehicles}\\\textbf{Matrix~C-Mod.}\\($4\times 8 = 32$ grp)\\53.5\% ceiling}}
+  & Plain ERM (FP32 / matched FP16) & No / Sel & 3 & 79.44 / 80.00 & 90.66 / 91.02 & 83.70 / 83.33 & $+11.11$ / $+9.63$ \\
+  & $\text{DFR}^{\text{Val}}$ (ERM-best, $L_1$ / $L_{1,2}$) & No / Bal.\ Val & 3 & 75.56$^\ddagger$ & 90.90 / 89.92 & 80.74 / 78.89 & $+8.15$ \\
+  & Plain ERM + AFR (best / last, GLF)$^\sharp$ & No / Bal.\ Val & 3 & -- & 90.97 / 85.60 & 83.33 / 70.00 & $+10.74$ \\
+  & Vanilla POTER ($\alpha=0.10$, FP32 / FP16) & No / Ref+Sel & 3 & 72.22 / 72.22 & 87.62 / 87.58 & 72.59 / 73.70 & -- \\
+  & Tuned POTER ($\alpha=0.30$, FP32 s1 / FP16 s2--3)$^\P$ & No / Ref+Sel & 1 / 2 & 78.33 / 80.83 & 91.63 / 91.32 & 84.44 / 81.67 & $+11.85$ / $+7.97$ \\
+  & \textbf{Per-Class Auto-ESS ($\tau=0.43$) + DRO (FP16)} & \textbf{No / Ref+Sel} & \textbf{3} & \textbf{83.33} & \textbf{92.03 $\pm$ 0.14} & \textbf{84.07 $\pm$ 1.70} & \textbf{$+10.37$} \\
+  & GroupDRO (Oracle, FP32 / matched FP16) & \textbf{Yes} / Sel & 3 & 81.67 / 81.67 & 91.22 / 91.09 & 84.07 / 83.70 & $+11.48$ / $+10.00$ \\
+\midrule
+\multirow{8}{*}{\shortstack[l]{\textbf{RoadVehicles}\\\textbf{Matrix~C-Hard}\\($4\times 8 = 32$ grp)\\80.0\% ceiling}}
+  & Plain ERM (Val-WGA) & No / Sel & 3 & 58.89 & 86.53 $\pm$ 0.24 & 63.70 $\pm$ 2.31 & $+1.48$ \\
+  & Vanilla POTER ($\alpha=0.10$, default) & No / Ref+Sel & 3 & 67.78 & 87.42 $\pm$ 0.30 & 62.22 $\pm$ 2.94 & -- \\
+  & Tuned POTER ($\alpha=0.30$, manual CE) & No / Ref+Sel & 3 & 80.56 & 89.83 $\pm$ 0.28 & 78.52 $\pm$ 1.28 & $+16.30$ \\
+  & Tuned POTER ($\alpha=0.30$) + Fast-DRO ($\rho=0.50$) & No / Ref+Sel & 3 & 81.67 & 90.34 $\pm$ 0.59 & \textbf{81.48 $\pm$ 0.64} & $+19.26$ \\
+  & \textbf{Per-Class Auto-ESS ($\tau=0.43$) + DRO}$^\diamond$ & \textbf{No / Ref+Sel} & \textbf{3} & \textbf{82.22} & \textbf{90.28 $\pm$ 0.23} & \textbf{80.37 $\pm$ 1.28} & \textbf{$+18.15$} \\
+  \cmidrule(lr){2-8}
+  & Plain ERM + AFR (post-hoc, GLF)$^\sharp$ & No / Bal.\ Val & 3 & -- & 90.16 $\pm$ 0.35 & 82.22 $\pm$ 1.11 & $+20.00$ \\
+  & $\text{DFR}^{\text{Val}}$ (ERM-last / ERM-best) & No / Bal.\ Val & 3 & 76.67 / 75.56$^\ddagger$ & 90.57 / 90.29 & 82.59 / 82.96 & $+20.37$ \\
+  & GroupDRO (Oracle) & \textbf{Yes} / Sel & 3 & 81.67 & 89.34 $\pm$ 0.27 & 82.22 $\pm$ 0.00$^\S$ & $+20.00$ \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{1pt}
+{\footnotesize $^\dagger$Waterbirds shows Adjusted Avg (Unadjusted Avg). $^\ddagger$50\% Val-tune WGA before refit. $^\S$All three GroupDRO seeds hit $74/90 = 82.22\%$ at distinct epochs ($248, 267, 213$; WGA-of-mean $= 82.59\%$). $^\flat$Quantized at $30/50$ ($2$\,pp step) across 3 seeds, not zero uncertainty (WGA-of-mean: $60.67\%$ Global vs.\ $60.00\%$ Per-Class). $^\diamond$Pre-patch FP32 Fast-DRO on WB and Hard $\tau=0.43$ seeds~2--3 (Hard seed-1 FP64 rerun matched $81.11\%$ exactly). $^\sharp$Exploratory local AFR summaries (raw prediction CSVs unarchived). $^\P$Reported separately without pooling FP32 seed~1 ($84.44\%$) and FP16 seeds~2--3 ($81.67\%$).}
+\end{table}
+
+\paragraph{External Real-Photo Validation (NICO++95).}
+Table~\ref{tab:main_results} confirms both the multi-class OT failure (RQ1) and the necessity of OT beyond class-balanced DRO (RQ2) on real-world photography: (1)~default POTER ($\alpha=0.10$) yields zero WGA gain over ERM ($32.67\%$ vs.\ $32.67\%$, Val WGA $16.67\%$); (2)~without OT, Class-Balanced ERM reaches $40.00\pm 0.00\%$, ERM + Fast-DRO $46.67\pm 1.15\%$, and Class-Balanced + Fast-DRO $46.67\pm 1.15\%$ ($83.39\pm 0.31\%$ Avg), whereas prospective Auto-ESS ($\tau_{\text{pred}}=0.4306$) + Fast-DRO reaches $60.00\pm 0.00\%$ WGA ($+27.33$\,pp over ERM/default POTER; $+8.67$\,pp, $p=0.039$, over Auto-ESS alone) and $86.35\pm 0.22\%$ Avg---delivering a paired \textbf{$+13.33$\,pp WGA} ($[+12.0, +14.0, +14.0]$, 95\% $t$-CI $[+10.46, +16.20]$, $p=0.0025$; group-stratified test bootstrap CI $[0.00, +22.68]$) and \textbf{$+2.96$\,pp Avg} ($p=0.0014$, bootstrap CI $[+1.93, +4.04]$) gain over Class-Balanced + Fast-DRO; (3)~our limited JTT configuration ($T=20, \lambda\in\{20,50\}$ under $\text{lr}=10^{-4}$) collapses to $0.00\%$ WGA because epoch-20 ERM still underfits ($1{,}605$ errors, $85.2\%$ bias-aligned), starving \textit{mammals} ($3.7\%$ recall) and \textit{waterways} ($0.7\%$ recall) under $3.87\times$ imbalance; we note this as a configuration-specific sensitivity rather than a general JTT bound; and (4)~under direct balanced-validation head retraining on all $360$ Val-Ref images ($10$/group), $\text{DFR}^{\text{Val}}$ reaches $59.33\% / 62.00\%$ WGA at lower Avg ($83.28\%/84.54\%$; Dual Avg $+1.81$\,pp vs.\ DFR-last, bootstrap CI $[+0.70, +2.89]$) and convex L-BFGS AFR on ERM-last reaches $66.00\%$ (Val-WGA) and $67.33\pm 1.15\%$ (GLF, zero validation group labels for selection) at $85.61\%/85.41\%$ Avg (exceeding calibrated OT by $+7.33$\,pp WGA, $p=0.0082$, while trailing by $-0.94$\,pp Avg, $p=0.173$).
+
+\paragraph{RoadVehicles (Moderate \& Hard) and Waterbirds.}
+On Moderate under matched FP16 parity (all three baselines re-run in FP16 within $\le 1/90$ images of FP32), Auto-ESS ($\tau=0.43$) + Fast-DRO reaches $84.07\pm 1.70\%$ WGA ($92.03\%$ Avg), recovering $+10.37$\,pp over FP16 default POTER ($73.70\%$) and descriptively matching FP16 GroupDRO ($83.70\%$, $p=0.808$; Avg $+0.94$\,pp, bootstrap CI $[+0.38, +1.47]$). On Hard (Figure~\ref{fig:hard_heatmaps}), default POTER drops below ERM ($62.22\%$ vs.\ $63.70\%$), whereas calibrated OT + Fast-DRO reaches $80.37\text{--}81.48\%$ WGA ($+18.15\text{--}19.26$\,pp over default POTER) and beats GroupDRO on Test Avg ($90.28\text{--}90.51\%$ vs.\ $89.34\%$), lifting $30/32$ groups on the 3-seed mean matrix to $\ge 82.2\%$. On Waterbirds, lowering $\tau$ below the $19\%$ necessary rebalancing threshold (Section~\ref{sec:chi2_theory}) to $\tau=0.12$ reaches $90.50\pm 0.16\%$ WGA ($96.95\%$ Adjusted Avg), comparable to published POTER ($90.9\pm 0.3\%$).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_hard_heatmaps_4panel.pdf}
+\caption{\textbf{3-Seed Mean $4\times 8$ Test Accuracy Heatmaps on Matrix~C-Hard.} (a)~Plain ERM collapses on \textit{bike}/\textit{dwntwn} ($64\%$) and \textit{moto}/\textit{forest} ($67\%$). (b)~Default POTER ($\alpha=0.10$) starves \textit{car}/\textit{dwntwn} \texttt{[A]} to $62\%$. (c)~Calibrated OT + Fast-DRO lifts $30/32$ groups to $\ge 82.2\%$ (mean-of-seed WGA $80.4\%$) with higher Avg than GroupDRO (d, $90.3\%$ vs.\ $89.3\%$).}
+\label{fig:hard_heatmaps}
+\end{figure}
+
+\subsection{RQ2: Component Ablation and Matched-Budget Factorial Controls}
+\label{sec:ablation}
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{$2\times 2$ Ablation and Matched-Budget Factorial Controls on Matrix~C-Hard (3 Seeds, Mean $\pm$ SD, \%).} Online Fast-DRO ($\rho=0.50$) consistently improves every calibrated Stage~1 (Tuned POTER $+2.96$\,pp, $p=0.015$; Per-Class Auto-ESS $\tau=0.43$ $+2.59$\,pp, $p=0.118$; $\tau=0.35$ $+1.11$\,pp), while calibrated Stage-1 variants perform comparably on class-balanced Hard.}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+Method (Matrix~C-Hard, 3 seeds) & M1 & M2 & Test Avg & Test WGA & \textit{Car} & \textit{Moto} & \textit{Truck} & \textit{Bike} & \texttt{[A]} / \texttt{[N]} / \texttt{[C]} & \texttt{A}$-$\texttt{C} \\
+\midrule
+Plain ERM & -- & -- & 86.53 $\pm$ 0.24 & 63.70 $\pm$ 2.31 & 85.2 & 90.0 & 86.3 & 84.6 & 91.3 / 81.3 / 85.4 & $+5.94$ \\
+Vanilla POTER ($\alpha=0.10$) & -- & -- & 87.42 $\pm$ 0.30 & 62.22 $\pm$ 2.94 & \textbf{74.2} & 92.6 & 91.4 & 91.4 & 85.3 / 86.7 / 89.4 & $-4.12$ \\
+Tuned POTER ($\alpha=0.30$, CE) & -- & -- & 89.83 $\pm$ 0.28 & 78.52 $\pm$ 1.28 & 85.3 & 96.0 & 88.6 & 89.4 & 91.0 / 86.9 / 90.3 & $+0.67$ \\
+Fast-DRO Only ($\rho=0.50$, no OT) & -- & $\checkmark$ & 87.50 $\pm$ 0.37 & 68.52 $\pm$ 1.70 & 86.1 & 91.5 & 86.6 & 85.8 & 91.6 / 83.3 / 86.4 & $+5.18$ \\
+Per-Class Auto-ESS Only ($\tau=0.43$) & $\checkmark$ & -- & 89.83 $\pm$ 0.22 & 77.78 $\pm$ 1.11 & 84.7 & 96.2 & 88.9 & 89.5 & 91.1 / 86.9 / 90.3 & $+0.79$ \\
+Per-Class Auto-ESS Only ($\tau=0.35$) & $\checkmark$ & -- & 89.81 $\pm$ 0.21 & 79.26 $\pm$ 1.70 & 84.5 & 96.0 & 88.5 & 90.3 & 91.0 / 86.9 / 90.4 & $+0.61$ \\
+\midrule
+\multicolumn{11}{@{}l}{\emph{Matched-budget factorial controls ($\rho=0.50$ Fast-DRO across Stage-1 calibrations):}} \\
+Tuned POTER ($\alpha=0.30$) + Fast-DRO & $\alpha$ & $\checkmark$ & 90.34 $\pm$ 0.59 & \textbf{81.48 $\pm$ 0.64} & 87.0 & 94.2 & 88.7 & 91.4 & 91.6 / 87.3 / 90.8 & $+0.83$ \\
+Global Auto-ESS ($\tau=0.43$) + Fast-DRO & Glob. & $\checkmark$ & 90.47 $\pm$ 0.09 & 80.74 $\pm$ 0.64 & 86.8 & 94.9 & 89.2 & 91.1 & 91.8 / 87.5 / 91.0 & $+0.77$ \\
+Per-Class Auto-ESS ($\tau=0.35$) + DRO & $\checkmark$ & $\checkmark$ & \textbf{90.51 $\pm$ 0.11} & 80.37 $\pm$ 1.28 & 86.2 & 95.2 & 89.3 & 91.3 & 91.8 / 87.4 / 91.1 & $+0.64$ \\
+Per-Class Auto-ESS ($\tau=0.43$) + DRO & $\checkmark$ & $\checkmark$ & 90.28 $\pm$ 0.23 & 80.37 $\pm$ 1.28 & 86.4 & 94.5 & 89.1 & 91.1 & 91.5 / 87.4 / 90.7 & $+0.83$ \\
+\midrule
+GroupDRO (Oracle, 32g Train) & \multicolumn{2}{c}{Oracle} & 89.34 $\pm$ 0.27 & 82.22 $\pm$ 0.00 & 86.3 & 93.2 & 86.2 & 91.6 & 89.5 / 87.0 / 90.4 & $-0.84$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_ablation_and_recall.pdf}
+\caption{\textbf{Component Ablation and Error-Shift Analysis on Matrix~C-Hard (3 Seeds).} (a)~Complementary gains over ERM, Fast-DRO only ($68.5\%$), and Auto-ESS only ($77.8\%$ at $\tau=0.43$). (b)~Stage-1 calibration rescues \textit{car} ($74.2\%\to 84.7\%$) while Stage-2 Fast-DRO lifts \textit{motorcycle} precision ($86.5\%\to 89.2\%$) and lowers \textit{car}-to-\textit{motorcycle} errors by $42\%$.}
+\label{fig:ablation_recall}
+\end{figure}
+
+Table~\ref{tab:ablation} and Figure~\ref{fig:ablation_recall} separate Stage-1 calibration from Stage-2 Fast-DRO on balanced Hard ($n_y=1{,}000$/class): (1)~standalone Fast-DRO reaches $68.52\%$ ($+4.82$\,pp over ERM), whereas pairing Fast-DRO with calibrated OT reaches $80.37\text{--}81.48\%$ ($+11.85\text{--}12.96$\,pp over Fast-DRO alone); (2)~Fast-DRO consistently amplifies every calibrated Stage~1---lifting tuned $\alpha=0.30$ by $+2.96$\,pp ($p=0.015$), Auto-ESS $\tau=0.43$ by $+2.59$\,pp ($p=0.118$, $3/3$ seeds positive), and Waterbirds $\tau=0.43$ by $+2.40$\,pp ($p=0.0045$)---by raising \textit{motorcycle} precision ($86.5\%\to 89.2\%$) and cutting \textit{car}-to-\textit{motorcycle} confusions from $30.0$ to $17.3$; and (3)~on class-balanced Hard, Per-Class Auto-ESS ($80.37\%$), Global Auto-ESS ($80.74\%$, paired $\Delta=-0.37$\,pp, $p=0.742$), and manually tuned $\alpha=0.30$ + DRO ($81.48\%$, $\Delta=-1.11$\,pp, $p=0.225$) show no statistically significant WGA difference, because all three achieve nearly identical global ESS ($42.7\text{--}43.0\%$) and expected distinct samples ($1{,}995\text{--}1{,}999/4{,}000$). Exploratory post-hoc AFR on RoadVehicles (raw CSVs unarchived) shows a complementary regime split: AFR excels on biased Hard ERM ($82.22\%$) but underperforms on partially debiased OT backbones ($74.4\text{--}80.0\%$) and degrades below ERM on Moderate ($70.00\%$ canonical \texttt{ERM-last+AFR} vs.\ $83.70\%$ ERM), motivating training-time calibration when shortcuts are moderate.
+
+\subsection{RQ3: Controlled Class-Imbalance Sweep (Global vs.\ Per-Class)}
+\label{sec:imbalance_sweep}
+
+To isolate whether Per-Class relative-$\tau$ calibration outperforms simpler Global Auto-ESS under class imbalance, we evaluate six matched arms across $1\times$ ($500/500/500/500$), $2\times$ ($333/444/556/667$), and $4\times$ ($220/360/540/880$, \textit{car} rare; $8\times$ pending) at fixed $N=2{,}000$, identical validation/reference/test splits, identical within-class clipping ($c_{\max}=20$), exact $1/K$ class mass, and $\rho=0.50$ FP64 Fast-DRO (Table~\ref{tab:imbalance_sweep}, Figure~\ref{fig:imbalance_sweep}).
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Controlled Class-Imbalance Sweep on RoadVehicles ($N=2{,}000$ Fixed, 3 Paired Seeds, Mean $\pm$ SD, \%).} Calibrated OT + Fast-DRO outperforms no-OT Class-Balanced Fast-DRO by $+15.9\text{--}29.6$\,pp WGA at every ratio ($p \le 0.016$), while simpler Global Auto-ESS matches or slightly edges Per-Class relative-$\tau$ at $2\times$ and $4\times$.}
+\label{tab:imbalance_sweep}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+& \multicolumn{3}{c}{$1\times$ ($500/500/500/500$)} & \multicolumn{3}{c}{$2\times$ ($333/444/556/667$)} & \multicolumn{3}{c}{$4\times$ ($220/360/540/880$)} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+Method ($\rho=0.50$ where DRO) & WGA & Avg & \textit{Car} Rec. & WGA & Avg & \textit{Car} Rec. & WGA & Avg & \textit{Car} Rec. \\
+\midrule
+Plain ERM & 38.52 $\pm$ 5.48 & 79.16 $\pm$ 0.71 & 81.81 & 38.89 $\pm$ 2.94 & 76.12 $\pm$ 0.60 & 59.63 & 5.19 $\pm$ 2.80 & 63.58 $\pm$ 1.53 & 13.71 \\
+Class-Balanced + Fast-DRO (no OT) & 40.74 $\pm$ 2.31 & 80.08 $\pm$ 0.50 & 82.64 & 43.70 $\pm$ 3.90 & 80.58 $\pm$ 0.23 & 81.71 & 44.44 $\pm$ 3.33 & 80.09 $\pm$ 0.42 & 77.87 \\
+\midrule
+Tuned POTER ($\alpha=0.30$) + Fast-DRO & 68.15 $\pm$ 0.64 & 85.98 $\pm$ 0.33 & 83.29 & 69.26 $\pm$ 2.57 & 85.93 $\pm$ 0.37 & 83.42 & \textbf{62.59 $\pm$ 2.57} & \textbf{86.02 $\pm$ 0.37} & 79.07 \\
+Global Auto-ESS (nom.\ $\tau=0.43$) + DRO & 68.15 $\pm$ 0.64 & \textbf{86.13 $\pm$ 0.53} & 82.22 & \textbf{70.37 $\pm$ 0.64} & 85.45 $\pm$ 0.16 & 82.78 & 61.11 $\pm$ 3.33 & 85.71 $\pm$ 0.33 & \textbf{79.63} \\
+Global Auto-ESS (matched ESS) + DRO & \multicolumn{3}{c}{\emph{(identical to nominal at $1\times$)}} & 69.26 $\pm$ 1.28 & \textbf{85.86 $\pm$ 0.11} & 82.54 & 62.22 $\pm$ 1.92 & 85.97 $\pm$ 0.24 & 79.03 \\
+Per-Class Auto-ESS ($\tau=0.43$) + DRO & \textbf{70.37 $\pm$ 1.70} & 86.00 $\pm$ 0.30 & 82.13 & 68.89 $\pm$ 1.11 & 85.68 $\pm$ 0.35 & \textbf{83.61} & 60.37 $\pm$ 1.28 & 85.71 $\pm$ 0.22 & 77.73 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig_imbalance_sweep.pdf}
+\caption{\textbf{Controlled Class-Imbalance Sweep ($1\times, 2\times, 4\times$, $N=2{,}000$) and Mechanistic Explanation.} (a)~Calibrated OT + Fast-DRO towers $+15.9\text{--}29.6$\,pp above no-OT Class-Balanced Fast-DRO while ERM collapses to $5.2\%$ at $4\times$, yet Global and Per-Class Auto-ESS remain closely matched. (b)~Stage-1 minority-class (\textit{car}) absolute ESS explains why: locking relative $\hat{\tau}_y=0.43$ pushes $\mathrm{ESS}_{\text{car}}$ down to $94.6$ at $4\times$, strictly below Global Matched ($102.8$) and Global Nominal ($127.8$).}
+\label{fig:imbalance_sweep}
+\end{figure}
+
+Table~\ref{tab:imbalance_sweep} and Figure~\ref{fig:imbalance_sweep} deliver a decisive answer to RQ3 alongside a strong confirmation of RQ2:
+\begin{enumerate}
+    \item \textbf{Calibrated OT remains essential under class imbalance (RQ2):} While ERM collapses to $5.19\%$ WGA ($13.71\%$ \textit{car} recall) at $4\times$, calibrated OT + Fast-DRO outperforms no-OT Class-Balanced Fast-DRO by $+29.63$\,pp ($p=0.0043$) at $1\times$, $+25.19$\,pp ($p=0.0111$) at $2\times$, and $+15.93$\,pp ($p=0.0164$) at $4\times$ (and $+5.10\text{--}5.91$\,pp in Avg, $p \le 0.0006$).
+    \item \textbf{Simpler Global Auto-ESS matches or edges Per-Class relative-$\tau$ under imbalance (RQ3):} On both $3.87\times$-imbalanced NICO++95 (matched-ESS Global $59.33\%$ / nominal $60.00\%$ vs.\ Per-Class $60.00\%$; paired $\Delta=+0.67$\,pp, $p=0.423$, bootstrap CI $[-2.00, +2.00]$) and imbalanced RoadVehicles (Per-Class vs.\ matched Global: $+2.22$\,pp at $1\times$, $p=0.225$; $-0.37$\,pp at $2\times$, $p=0.423$; $-1.85$\,pp at $4\times$, $p=0.423$, bootstrap CI $[-3.33, -0.37]$), Per-Class relative-$\tau$ shows no consistent WGA gain. Figure~\ref{fig:imbalance_sweep}b pinpoints the exact reason: while Per-Class eliminates cross-class $\chi^2$ spread ($0.00$\,pp vs.\ $8.47\text{--}14.86$\,pp on RoadVehicles and $28.2$\,pp on NICO++95), locking equal \emph{relative} $\hat{\tau}_y=0.43$ forces minority \textit{car} ($n=220$ at $4\times$) down to $\mathrm{ESS}_{\text{car}}=94.6$ ($\mathrm{ESS}_{\text{car}}/8 = 11.8$), strictly lower than Global Matched ($46.72\%$, $\mathrm{ESS}=102.8$) and Global Nominal ($58.08\%$, $\mathrm{ESS}=127.8$). Equalized relative $\hat{\tau}_y$ therefore provides predictable $\chi^2$ controllability and slightly lower Avg SD ($0.22\%$ vs.\ $0.71\text{--}0.80\%$ on NICO++95), not a proven WGA advantage over Global Auto-ESS.
+\end{enumerate}

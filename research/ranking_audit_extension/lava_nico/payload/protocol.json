@@ -1,0 +1,21 @@
+{
+  "id": "NICO_LAVA_ABF_v1",
+  "seeds": [
+    41001,
+    41002,
+    41003,
+    41004,
+    41005
+  ],
+  "epochs": 100,
+  "save_every": 5,
+  "reference": 300,
+  "pretrained_sha256": "0676ba61b6795bbe1773cffd859882e5e297624d384b6993f7c9e683e722fb8a",
+  "source": "Just et al. LAVA, ICLR 2023, https://arxiv.org/abs/2305.00054, Eq 1 and Eq 3",
+  "scores": "Precomputed from frozen ImageNet1K-V1 ResNet50 features. Global LAVA, Euclidean d divided by mean distance, c=1, exact conditional W1, outer Sinkhorn eps=.1, uniform empirical marginals, negative calibrated source gradient. Train and conflicting ref only.",
+  "weighting": "Adaptation to resampling: class median/MAD of LAVA values, shared temperature calibrated to rho=.43, softmax * n_class, cap 20, normalize each class to 1/6. No POTER weights enter A/B/F.",
+  "controls": "A original LAVA probabilities. B PCG64 SeedSequence([92001,seed]) shuffled once per group in group ID order. F reverse after sorting (probability,img_id) in each group.",
+  "train": "Same B2 RN50 V1 100 epochs as P4A. CE, SGD 1e-5 momentum .9 weight decay 1, batch 128 AMP. Epoch-specific deterministic sampling and loader seeds. CUDA numerical results may differ slightly.",
+  "select": "Max val WGA, then val micro, then earliest. Freeze all 15 selections before scoring held-out test. Main selected WGA. Also macro group accuracy, micro, epoch 100, unique-photo sensitivity.",
+  "inference": "Within each seed R=B-F, G=A-B, D=R-G. Descriptive paired t intervals 95% df 4 conditional on data and protocol."
+}

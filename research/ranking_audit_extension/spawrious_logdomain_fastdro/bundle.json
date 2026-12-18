@@ -1,0 +1,15 @@
+{
+  "PROTOCOL.md": "09a87dd6f1155477e2891fbff521178042f17dfe8e4c1e79657bc72f826222ad",
+  "manifest.csv": "fcef3c0c48cacc4d2388a40d4f76f9bcc49a72e3c47a4ef96e11c1dcdc630de9",
+  "inventory_receipt.json": "3766760b83875d2ea5d52592a9a31840a929feaed2dc3dc3701f78408bf6caf8",
+  "matrix.csv": "995f4cf2e82cba3e67a1799e9c39d6b7a35e16699ffb83c96357638206716183",
+  "protocol.json": "6e65a8e36aa6d3673bd717d78d99277f6b4ed26f1a2eb9684603cfc58eb20ad8",
+  "sampler.csv": "996426bc064cbdae50cc70aec15357ee8ea5a784f6b40125c8e7a8ea574be854",
+  "solver.csv": "7a04c88566bd46dcb417b396370dec647ef02b75f9f639bdac8f33d75003c10b",
+  "spaw.npz": "fa60539c9f19127982d16ab93c91cd64a75d5b90fecbef50a715988ea7fb4f6a",
+  "historical.py": "59ea02ea390219fa4ad70ff6d00df67f3ef7a9e4494a03f6213b668d05fa4b22",
+  "inputs.py": "bfd7036558b2413658dbac97a9bdd68eae1bb8d12dc99b093ccdeaa8de956b78",
+  "solve.py": "02bebdac33f46bf8457a431a5a85d9a748e5b48ec7a60737acf70a615c0f3bb7",
+  "worker.py": "0e0c328e80a958c49456de3764692a0f4623a71ae056b9dcf2d4c48d0e22df33",
+  "analyze.py": "8af17663464eaa7f2e7f98c03b40441fab616dd904adeee526f1b9ab083935c2"
+}

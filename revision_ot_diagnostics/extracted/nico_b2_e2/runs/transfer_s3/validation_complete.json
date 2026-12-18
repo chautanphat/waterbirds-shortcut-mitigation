@@ -1,0 +1,122 @@
+{
+  "seed": 3,
+  "epochs_completed": 100,
+  "best_epoch": 87,
+  "val_wga": 50.0,
+  "val_avg": 83.88888888888889,
+  "runtime_minutes": 37.58752691771665,
+  "config": {
+    "dataset": "NICOpp95_FACTS",
+    "n_classes": 6,
+    "n_groups": 36,
+    "method": "poter",
+    "seed": 3,
+    "epochs": 100,
+    "batch_size": 128,
+    "lr": 1e-05,
+    "weight_decay": 1.0,
+    "f_power": null,
+    "auto_ess_tau": null,
+    "global_auto_ess_tau": null,
+    "ref_distance_ess_tau": null,
+    "class_balanced": null,
+    "clip_cap": 20.0,
+    "reg_scale": 0.03,
+    "robust_step_size": null,
+    "fast_dro_rho": 0.5,
+    "amp_fp16": true,
+    "augment_data": true,
+    "manifest_sha256": "c841b3aa958379b4835e1f3bf501ea5d32acca28e8b5d39e1daa1bc83bfe3ebb",
+    "cache_sha256": "251e7ca4d2626465f0075ec6f1a574f4e4488c43728c3bf521623bb2022b9d97",
+    "ot_summary": {
+      "mode": "fixed_global_temperature",
+      "f_power": null,
+      "auto_ess_tau": null,
+      "global_auto_ess_tau": null,
+      "clip_cap": 20.0,
+      "reg_scale": 0.03,
+      "mean_A": 0.7744,
+      "mean_C": 3.3668,
+      "ratio_C_over_A": 4.348,
+      "max_w": 100.759,
+      "ess": 592.5,
+      "ess_pct": 10.97,
+      "per_class_ess_pct": {
+        "mammals": 15.66,
+        "birds": 14.15,
+        "plants": 20.53,
+        "airways": 28.6,
+        "waterways": 18.76,
+        "landways": 21.61
+      },
+      "auto_ess_details": {
+        "mode": "fixed_global_temperature",
+        "target_ess_ratio": null,
+        "target_chi2": null,
+        "clip_cap": 20.0,
+        "shared_temp_mad": 1.0,
+        "global_ess": 592.52,
+        "global_ess_pct": 10.97,
+        "target_reached": null,
+        "fallback_reason": null,
+        "per_class": {
+          "0": {
+            "n": 2400,
+            "temp_mad": 1.0,
+            "alpha_equiv": 0.15547,
+            "ess": 375.73,
+            "ess_pct": 15.66,
+            "chi2": 5.3875,
+            "max_w": 8.156
+          },
+          "1": {
+            "n": 1200,
+            "temp_mad": 1.0,
+            "alpha_equiv": 0.19313,
+            "ess": 169.76,
+            "ess_pct": 14.15,
+            "chi2": 6.0687,
+            "max_w": 16.782
+          },
+          "2": {
+            "n": 200,
+            "temp_mad": 1.0,
+            "alpha_equiv": 0.22269,
+            "ess": 41.06,
+            "ess_pct": 20.53,
+            "chi2": 3.8707,
+            "max_w": 100.759
+          },
+          "3": {
+            "n": 400,
+            "temp_mad": 1.0,
+            "alpha_equiv": 0.27642,
+            "ess": 114.39,
+            "ess_pct": 28.6,
+            "chi2": 2.4969,
+            "max_w": 24.127
+          },
+          "4": {
+            "n": 400,
+            "temp_mad": 1.0,
+            "alpha_equiv": 0.21641,
+            "ess": 75.05,
+            "ess_pct": 18.76,
+            "chi2": 4.3297,
+            "max_w": 47.242
+          },
+          "5": {
+            "n": 800,
+            "temp_mad": 1.0,
+            "alpha_equiv": 0.18413,
+            "ess": 172.86,
+            "ess_pct": 21.61,
+            "chi2": 3.628,
+            "max_w": 24.251
+          }
+        }
+      }
+    },
+    "fixed_temperature": 1.0
+  }
+}

@@ -1,0 +1,58 @@
+\section{Testing an Assignment at Fixed Group Exposure}
+\label{sec:method}
+Let $i$ index the $N$ training records. Image $i$ belongs to class $y_i$ and group $g_i=(y_i,c_i)$, where $c_i$ is a context such as background. We write $n_y$ and $n_g$ for class and group sizes. A sampler draws independently with replacement from $p=(p_1,\ldots,p_N)$, with group mass $m_g=\sum_{i\in g}p_i$. An epoch has $N$ draws.
+
+\subsection{From transport to sampling probabilities}
+We compute a transport plan separately for each class. The source is uniform over its training images and the target is uniform over same-class reference images with conflicting contexts. For the matrix $C$ of squared Euclidean distances between frozen features, we minimize
+\begin{equation}
+ \langle C,\Gamma\rangle+\epsilon\sum_{ij}\Gamma_{ij}(\log\Gamma_{ij}-1),
+ \qquad \epsilon=0.03\,\mathrm{mean}(C),
+\end{equation}
+over nonnegative couplings with those marginals. We obtain source potentials from log-domain Sinkhorn scaling, center them at their class median and divide by the class median absolute deviation. Let $f_i$ denote the standardized potential. With $K$ classes, class mass $q_y=1/K$ and temperature $T$, we use
+\begin{equation}
+ u_i=\frac{n_{y_i}\exp(-f_i/T)}{\sum_{j:y_j=y_i}\exp(-f_j/T)},
+ \qquad
+ p_i=q_{y_i}\frac{\min(u_i,20)}{\sum_{j:y_j=y_i}\min(u_j,20)} .
+ \label{eq:prob}
+\end{equation}
+All interventions operate on these final probabilities after clipping and renormalization. This matters whenever clipping creates ties.
+
+To set concentration, define
+\begin{equation}
+ \ess(p)=\left(\sum_i p_i^2\right)^{-1},\qquad
+ E_{\max}=\left(\sum_y q_y^2/n_y\right)^{-1},\qquad
+ \rho=\ess(p)/E_{\max}.
+\end{equation}
+The bound $\ess(p)\leq E_{\max}$ follows by applying Cauchy--Schwarz separately to each class. Equality holds for uniform sampling within each class. We solve for one shared $T$ per dataset at $\rho=0.43$, inherited from the exploratory study. This ratio measures concentration relative to the attainable ceiling under class balance. We make no optimality claim for it.
+
+\subsection{Three assignments of one list of probabilities}
+For any permutation $\pi$ mapping each group onto itself, write $p^\pi_i=p_{\pi(i)}$. Assignment A uses the original probabilities. B shuffles them uniformly within each group once per seed, then keeps the assignment fixed. F sorts the records in each group by their original probabilities and assigns the sorted values in reverse order. We use a fixed image order to resolve ties. Although $\mathbb{E}_\pi p^\pi_i=m_g/n_g$, repeatedly sampling from one random assignment differs from sampling uniformly within the group.
+
+\paragraph{Proposition 1 (preserved exposure).}
+\emph{Every admissible assignment preserves the group masses, the within-group probability multisets, and both global and conditional ESS. For any fixed number of independent draws with replacement, the joint law of the draw count and the distinct-record count in every group is unchanged.}
+
+\begin{proof}
+Reindexing a finite list preserves its sum and its sum of squares, including after normalization by the group mass. For an entire sequence $I_1,\ldots,I_M$ drawn from $p$, set $J_t=\pi^{-1}(I_t)$. The $J_t$ are independent draws from $p^\pi$. At each position the group is the same, and two positions contain the same record in the first sequence exactly when they do in the second. Hence both count vectors agree under this coupling. \qed
+\end{proof}
+
+In particular, the expected number of distinct records is $\sum_i[1-(1-p_i)^M]$. Individual inclusion probabilities can change substantially. The proof concerns counts of records, including separate entries for duplicate photographs. It makes no claim that ordinary training runs see identical batches or equal visual diversity.
+
+\paragraph{Why reversal is informative.}
+F maximizes squared probability displacement among these permutations. Expanding $\|p-p^\pi\|_2^2$ reduces the problem to minimizing $\sum_i p_i p_{\pi(i)}$. If $p_i\leq p_j$ are assigned $a\leq b$, exchanging $a,b$ decreases the inner product by $(p_j-p_i)(b-a)$. Repeated exchanges give reverse order within each group. This extremum concerns the sampling vector alone. It gives no bound on the trained classifier's risk.
+
+\subsection{Which comparison answers which question?}
+For a fitted model under assignment $a$, let $W_a=\min_g h_{a,g}$, with $h_{a,g}$ the test accuracy in group $g$ expressed as a percentage. We compute minima separately for every fit. Within each seed we form
+\begin{equation}
+ R=W_B-W_F,\qquad G=W_A-W_B,\qquad D=R-G=2W_B-W_A-W_F .
+ \label{eq:contrasts}
+\end{equation}
+$R$ measures the cost of reversal relative to a shuffle. $G$ measures the gain from following the OT order relative to that same shuffle. Their sum is $W_A-W_F$. A positive $D$ means the reversal cost exceeds the gain. It permits both quantities to be positive. Because $W_B$ enters twice, we estimate $D$ directly within seed, keeping the dependence between $R$ and $G$.
+
+\paragraph{Changing concentration without changing the order.}
+To vary the strength of the intervention on Waterbirds, set $z_i=m_{g_i}/n_{g_i}$ and form $p(s)=z+s(p-z)$ for $0<s\leq1$. This commutes with every allowed permutation. Since $\sum_{i\in g}(p_i-z_i)=0$, we have
+\begin{equation}
+ \|p(s)\|_2^2=\|z\|_2^2+s^2\|p-z\|_2^2,\qquad
+ \tv(p(s),p^\pi(s))=s\,\tv(p,p^\pi),
+ \label{eq:shrink}
+\end{equation}
+where $\tv(a,b)=\|a-b\|_1/2$. We solve the first identity for $s$ at $\rho=0.70$. Group masses and orders stay fixed. Coverage and the distances between assignments both change, so the experiment measures the effect of this contraction as a whole.

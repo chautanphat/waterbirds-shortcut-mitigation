@@ -1,0 +1,440 @@
+{
+  "roadvehicles_total_images": 12000,
+  "train_pool_total": 7200,
+  "val_total": 1920,
+  "test_total": 2880,
+  "cross_split_overlaps": {
+    "img_id": 0,
+    "candidate_id": 0,
+    "output_sha256": 0,
+    "foreground_source_image_id": 0,
+    "foreground_instance_id": 0,
+    "background_source_id": 0
+  },
+  "proposed_val_split": {
+    "path": "revision_roadvehicles/proposed_validation_split.csv",
+    "sha256": "029b495e8cdd018cf45c33cc18de2673eda81d18a2b00e4a8132dad0d049f1e4",
+    "selection_count": 960,
+    "reference_pool_count": 960,
+    "ot_reference_count": 420,
+    "selection_per_group_min": 30,
+    "selection_per_group_max": 30,
+    "ot_reference_groups": {
+      "4": 30,
+      "6": 30,
+      "7": 30,
+      "9": 30,
+      "12": 30,
+      "15": 30,
+      "17": 30,
+      "22": 30,
+      "23": 30,
+      "24": 30,
+      "25": 30,
+      "27": 30,
+      "28": 30,
+      "29": 30
+    },
+    "ref_vs_selection_source_overlaps": {
+      "foreground_source_image_id": 0,
+      "foreground_instance_id": 0,
+      "background_source_id": 0,
+      "output_sha256": 0
+    },
+    "clean_disjoint_verified": true
+  },
+  "train_pool_capacity_4x8": {
+    "classes": [
+      "car",
+      "motorcycle",
+      "truck",
+      "bicycle"
+    ],
+    "backgrounds": [
+      "highway",
+      "parking_lot",
+      "downtown",
+      "bridge",
+      "construction_site",
+      "desert_road",
+      "park",
+      "forest_path"
+    ],
+    "counts": [
+      [
+        504,
+        504,
+        288,
+        180,
+        72,
+        108,
+        72,
+        72
+      ],
+      [
+        396,
+        72,
+        540,
+        396,
+        72,
+        144,
+        108,
+        72
+      ],
+      [
+        540,
+        72,
+        108,
+        288,
+        540,
+        108,
+        72,
+        72
+      ],
+      [
+        72,
+        72,
+        252,
+        72,
+        72,
+        72,
+        612,
+        576
+      ]
+    ]
+  },
+  "block_c_rotation_feasibility": {
+    "moto_rare_bike_major": {
+      "totals": [
+        500,
+        125,
+        375,
+        1000
+      ],
+      "rare_class": "motorcycle",
+      "major_class": "bicycle",
+      "feasible": true,
+      "min_slack": 62,
+      "bg_ceiling_pct": 82.95,
+      "counts": [
+        [
+          120,
+          250,
+          95,
+          10,
+          5,
+          10,
+          5,
+          5
+        ],
+        [
+          7,
+          2,
+          65,
+          43,
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          132,
+          3,
+          8,
+          19,
+          199,
+          8,
+          3,
+          3
+        ],
+        [
+          10,
+          10,
+          20,
+          10,
+          10,
+          10,
+          465,
+          465
+        ]
+      ]
+    },
+    "truck_rare_bike_major": {
+      "totals": [
+        500,
+        375,
+        125,
+        1000
+      ],
+      "rare_class": "truck",
+      "major_class": "bicycle",
+      "feasible": true,
+      "min_slack": 62,
+      "bg_ceiling_pct": 85.2,
+      "counts": [
+        [
+          120,
+          250,
+          95,
+          10,
+          5,
+          10,
+          5,
+          5
+        ],
+        [
+          23,
+          3,
+          196,
+          132,
+          3,
+          8,
+          7,
+          3
+        ],
+        [
+          43,
+          2,
+          2,
+          6,
+          66,
+          2,
+          2,
+          2
+        ],
+        [
+          10,
+          10,
+          20,
+          10,
+          10,
+          10,
+          465,
+          465
+        ]
+      ]
+    },
+    "moto_rare_truck_major": {
+      "totals": [
+        375,
+        125,
+        1000,
+        500
+      ],
+      "rare_class": "motorcycle",
+      "major_class": "truck",
+      "feasible": true,
+      "min_slack": 10,
+      "bg_ceiling_pct": 83.75,
+      "counts": [
+        [
+          91,
+          188,
+          72,
+          8,
+          3,
+          7,
+          3,
+          3
+        ],
+        [
+          7,
+          2,
+          65,
+          43,
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          350,
+          10,
+          20,
+          50,
+          530,
+          20,
+          10,
+          10
+        ],
+        [
+          5,
+          5,
+          10,
+          5,
+          5,
+          5,
+          233,
+          232
+        ]
+      ]
+    },
+    "truck_rare_moto_major": {
+      "totals": [
+        375,
+        1000,
+        125,
+        500
+      ],
+      "rare_class": "truck",
+      "major_class": "motorcycle",
+      "feasible": true,
+      "min_slack": 20,
+      "bg_ceiling_pct": 85.0,
+      "counts": [
+        [
+          91,
+          188,
+          72,
+          8,
+          3,
+          7,
+          3,
+          3
+        ],
+        [
+          60,
+          10,
+          520,
+          350,
+          10,
+          20,
+          20,
+          10
+        ],
+        [
+          43,
+          2,
+          2,
+          6,
+          66,
+          2,
+          2,
+          2
+        ],
+        [
+          5,
+          5,
+          10,
+          5,
+          5,
+          5,
+          233,
+          232
+        ]
+      ]
+    },
+    "moto_rare_car_major": {
+      "totals": [
+        1000,
+        125,
+        500,
+        375
+      ],
+      "rare_class": "motorcycle",
+      "major_class": "car",
+      "feasible": true,
+      "min_slack": 4,
+      "bg_ceiling_pct": 80.4,
+      "counts": [
+        [
+          240,
+          500,
+          190,
+          20,
+          10,
+          20,
+          10,
+          10
+        ],
+        [
+          7,
+          2,
+          65,
+          43,
+          2,
+          2,
+          2,
+          2
+        ],
+        [
+          175,
+          5,
+          10,
+          25,
+          265,
+          10,
+          5,
+          5
+        ],
+        [
+          4,
+          4,
+          8,
+          3,
+          3,
+          3,
+          175,
+          175
+        ]
+      ]
+    },
+    "truck_rare_car_major": {
+      "totals": [
+        1000,
+        500,
+        125,
+        375
+      ],
+      "rare_class": "truck",
+      "major_class": "car",
+      "feasible": true,
+      "min_slack": 4,
+      "bg_ceiling_pct": 80.55,
+      "counts": [
+        [
+          240,
+          500,
+          190,
+          20,
+          10,
+          20,
+          10,
+          10
+        ],
+        [
+          30,
+          5,
+          260,
+          175,
+          5,
+          10,
+          10,
+          5
+        ],
+        [
+          43,
+          2,
+          2,
+          6,
+          66,
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          4,
+          8,
+          3,
+          3,
+          3,
+          175,
+          175
+        ]
+      ]
+    }
+  },
+  "metadata_sha256": "e66cccdd0a0e3e94f227ace9368bbd9ba231de1acc6e3bd4d02b8774ec8cc9ef",
+  "archive_sha256": "7b3dc0dbdddf3ad4b282474a3bdd45b20c4a825ec3050da0f2cc57de705331d6"
+}

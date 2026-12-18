@@ -1,0 +1,42 @@
+\section{Allocation across and within groups}
+\label{sec:source_audit}
+
+\subsection{Decomposing concentration}
+For each mutually exclusive group $g$ within class $y$, write $r_g=\sum_{i\in g}r_i$ and $\pi_g=n_g/n_y$. Define
+\begin{align}
+ B_y &= \sum_{g\subset y}\frac{(r_g-\pi_g)^2}{\pi_g},
+ &
+ W_y &= n_y\sum_{g\subset y}\sum_{i\in g}(r_i-r_g/n_g)^2. \label{eq:allocation_components}
+\end{align}
+Subtract and add $r_g/n_g$ inside $(r_i-1/n_y)^2$. The cross-term sums to zero within each group, yielding $e_y^{-1}-1=B_y+W_y$. Consequently $C_{\mathrm{ref}}^{-1}-1=\sum_y q_y(B_y+W_y)$, and $(E/E_{\max})^{-1}-1=\sum_y\alpha_y(B_y+W_y)$. Between-group concentration $B_y$ measures departure from inventory shares, regardless of which groups gain probability. Within-group concentration $W_y$ measures unequal draws among images within each group.
+
+For example, take a class with two groups of four images, four weights of 0.20 and four of 0.05. Assigning all large weights to the first group gives masses $(0.8,0.2)$ and $(B_y,W_y)=(0.36,0)$. Splitting large weights evenly gives $(0.5,0.5)$ and $(B_y,W_y)=(0,0.36)$. The two assignments have the same ESS and the same overall expected number of distinct images. This construction isolates the information lost by the aggregate summaries.
+
+For a group with inventory share $\pi_g$, the centered group indicator has squared norm $n_y\pi_g(1-\pi_g)$. Its inner product with $r_i-1/n_y$ equals $r_g-\pi_g$. Cauchy--Schwarz bounds the size of the redistribution:
+\begin{equation}
+ |r_g-\pi_g|\leq \sqrt{(e_y^{-1}-1)\pi_g(1-\pi_g)}.
+\end{equation}
+For example, assigning 25\% of the class mass to a group with 5\% of the images requires $e_y\leq0.543$. The actual increase depends on the score ranking and the reachable temperatures. Given a fixed multiset, the largest group mass under within-class reassignment is the sum of the $n_g$ largest conditional probabilities.
+
+\subsection{Audit of the saved OT assignment}
+We align final probabilities to training image IDs and group labels. In the calibration comparisons, three seeds share one probability vector per arm. In Figure~\ref{fig:direction1_allocation}, the within-group term accounts for 72.1\% and 91.2\% of the increase in $C_{\mathrm{ref}}^{-1}-1$ from Nominal to Matched on truck-rare and B2, respectively. With ceiling weights $\alpha_y$, the shares are 60.2\% and 86.7\%.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/direction1_allocation.pdf}
+\caption{Concentration and conflict-group exposure at fixed scores. Upper panels split $C_{\mathrm{ref}}^{-1}-1$ into between-group and within-group terms. Lower panels compare the observed probability mass of predefined conflicting cells with the null mean and central 95\% of 1,000 permutations per vector. Each permutation preserves class masses, ESS, $C_{\mathrm{ref}}$, and overall expected distinct-image coverage.}
+\label{fig:direction1_allocation}
+\end{figure}
+
+We uniformly permute the final probabilities over image IDs \emph{within each class}. This keeps the weight multiset and overall expected coverage fixed. The null mean conflict mass is $\sum_y q_y n_{y,\mathrm{conf}}/n_y$ for the predefined conflicting cells. Under Matched, these cells receive 10.18\% of global probability on truck-rare, versus a null mean of 4.00\%. On B2 they receive 24.46\%, versus 17.18\%. We also audit a CPU control that targets $C_{\mathrm{ref}}=0.43$ with a shared temperature (reference-relative concentration calibration, or RCC). For all eight vectors, the observed conflict mass exceeds that of every one of 1,000 permutations. Section~\ref{sec:abc} studies test accuracy with separately drawn training permutations.
+
+\paragraph{Two trained policies at the same ESS.}
+Global Matched and Per-Class both attain $E/E_{\max}=43.00\%$ to the displayed precision. To measure their realized allocation difference, let $P_g=\sum_{i\in g}p_i$ and compute the group-level total variation $\frac12\sum_g|P_g^{\rm Matched}-P_g^{\rm Per\text{-}Class}|$. It is 0.55 percentage points on truck-rare and 0.38 on B2. The corresponding conflict masses are 10.18\% versus 10.39\% and 24.46\% versus 24.25\%. Across the three calibration seeds, mean WGA ties at 67.78\% on truck-rare and is 61.33\% versus 59.33\% on B2. The small group-mass differences locate the actual agreement of these policies within the wider range of assignments permitted by ESS.
+
+\paragraph{Image and source coverage.}
+For $N$ independent replacement draws, image $i$ is seen at least once with probability $1-(1-p_i)^N$. The expected count of distinct images is therefore $\sum_i[1-(1-p_i)^N]$. If a set of composites reuses source $s$, the probability of drawing that source in one draw is $P_s=\sum_{i:\,s(i)=s}p_i$. Summing $1-(1-P_s)^N$ over unique sources gives expected source coverage. We compute this separately for foreground and background. The same image-level weight multiset can produce different source coverage when probabilities move among reused sources.
+
+\paragraph{Coverage and performance.}
+From Nominal to Matched, expected distinct images fall from 1,027 to 918 on truck-rare and from 2,682 to 2,289 on B2. On truck-rare, expected distinct foreground sources fall from 931 to 839. Conflicting group mass increases on both allocations. Worst-4 gains 5.74 and 3.33 points, respectively. The B2 \textit{plants/grass} group receives 1.24 more points of draw probability while its mean test accuracy falls by 6.00 points. These examples motivate keeping coverage, group exposure and accuracy visible as separate measurements.
+
+The historical RoadVehicles Hard comparison adds a contrasting regime at fixed cross-entropy loss. Replacing the sharp fixed-$\alpha$ sampler with Per-Class Auto-ESS increases expected foreground-source coverage in all 32 groups and raises WGA from 62.22\% to 77.78\%. Accuracy nevertheless decreases in 15 groups. In that inventory a 190-image group reached only 14 expected distinct images under the sharp sampler. In a separate imbalance allocation a two-image group can reach at most two, even under arbitrarily favorable sampling. The archived group audit in the extended version distinguishes sampler concentration from small group inventories.

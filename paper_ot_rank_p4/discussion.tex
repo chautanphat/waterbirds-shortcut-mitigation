@@ -1,0 +1,12 @@
+\section{Discussion and Conclusion}
+\paragraph{How to use the audit.}
+For a fixed weighted sampler, first state what the weights buy relative to the actual deployment baseline. Then use a within-group shuffle to ask a narrower question about assignment. A positive $R$ warrants caution about reversing the order. Evidence for retaining it over a random assignment comes from $G$. When $G$ is negative or imprecise, inspect the groups that enter and leave the minimum and compare candidate samplers on a separate validation set. A group-uniform sampler is a useful additional candidate if the goal is to reduce concentration. Its coverage differs from that of B. The current experiments do not establish that switching to B, contracting the weights, or changing the loss is a reliable remedy. In particular, choosing whichever arm wins on the test set would invalidate the comparison.
+
+\paragraph{Limits of inference.}
+We study one class-balanced implementation with a fixed reference allocation and one feature extractor. The diagnostic requires training group labels and cannot establish the value of acquiring those labels or computing the group masses. Even B requires the original lists of probabilities. No comparison here estimates the full advantage of POTER over empirical risk minimization or competing methods. Context labels may hide substantial variation within groups. The minimum over 36 small groups is sensitive to a few test errors and to checkpoint selection. Five paired seeds give limited information about tails and leave the distribution over shuffles poorly characterized. The exploratory comparisons share data and controls, and their intervals have no simultaneous coverage guarantee.
+
+\paragraph{Conclusion.}
+The NICO++ sampler provides a concrete case in which the penalty for reversing an order exceeds the measured benefit of keeping it. On Waterbirds the original order improves both conflicting groups, and shrinking the weights reduces that gain even though the order is identical. Reporting a fixed shuffle alongside the two extreme assignments reveals which of these situations a reversal test is measuring.
+
+\paragraph{Reproducibility.}
+The supplement gives per-seed results, data checks and the sequence of experiments. The companion archive includes fixed sampling vectors, split manifests, saved predictions, analysis scripts and figure code. Source photographs and trained networks are excluded.

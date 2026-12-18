@@ -1,0 +1,160 @@
+{
+  "block_c_8x_truck_rare": {
+    "arm_means": {
+      "C1_global_nom_dro": {
+        "wga_mean": 60.3704,
+        "wga_sd": 1.6973,
+        "avg_mean": 83.2639,
+        "avg_sd": 0.1933,
+        "last_ep_wga_mean": 58.8889
+      },
+      "C2_global_match_dro": {
+        "wga_mean": 67.7778,
+        "wga_sd": 4.0062,
+        "avg_mean": 85.3009,
+        "avg_sd": 0.4624,
+        "last_ep_wga_mean": 67.7778
+      },
+      "C3_perclass_dual": {
+        "wga_mean": 67.7778,
+        "wga_sd": 4.0062,
+        "avg_mean": 85.4051,
+        "avg_sd": 0.4024,
+        "last_ep_wga_mean": 67.7778
+      }
+    },
+    "matched_minus_nominal": {
+      "per_seed_pp": [
+        3.3333,
+        10.0,
+        8.8889
+      ],
+      "mean_pp": 7.4074,
+      "exploratory_p": 0.0695,
+      "last_ep_per_seed_pp": [
+        7.7777,
+        10.0,
+        8.8889
+      ],
+      "last_ep_mean_pp": 8.8889
+    },
+    "perclass_minus_nominal": {
+      "per_seed_pp": [
+        3.3333,
+        10.0,
+        8.8889
+      ],
+      "mean_pp": 7.4074,
+      "exploratory_p": 0.0695,
+      "last_ep_per_seed_pp": [
+        7.7777,
+        10.0,
+        8.8889
+      ],
+      "last_ep_mean_pp": 8.8889
+    }
+  },
+  "block_cplus_8x_car_rare": {
+    "arm_means": {
+      "CP1_global_nom_dro": {
+        "wga_mean": 55.1852,
+        "wga_sd": 3.2075,
+        "avg_mean": 83.4375,
+        "avg_sd": 0.5254,
+        "last_ep_wga_mean": 56.2963
+      },
+      "CP2_global_match_dro": {
+        "wga_mean": 58.8889,
+        "wga_sd": 6.9389,
+        "avg_mean": 81.6435,
+        "avg_sd": 6.882,
+        "last_ep_wga_mean": 60.7408
+      },
+      "CP3_perclass_dual": {
+        "wga_mean": 58.5185,
+        "wga_sd": 6.1195,
+        "avg_mean": 81.5856,
+        "avg_sd": 6.5909,
+        "last_ep_wga_mean": 62.5926
+      }
+    },
+    "matched_minus_nominal": {
+      "per_seed_pp": [
+        7.7778,
+        -2.2222,
+        5.5556
+      ],
+      "mean_pp": 3.7037,
+      "exploratory_p": 0.3463,
+      "last_ep_per_seed_pp": [
+        3.3334,
+        3.3333,
+        6.6667
+      ],
+      "last_ep_mean_pp": 4.4445
+    },
+    "perclass_minus_nominal": {
+      "per_seed_pp": [
+        5.5556,
+        -1.1111,
+        5.5556
+      ],
+      "mean_pp": 3.3333,
+      "exploratory_p": 0.2724,
+      "last_ep_per_seed_pp": [
+        5.5556,
+        6.6666,
+        6.6667
+      ],
+      "last_ep_mean_pp": 6.2963
+    }
+  },
+  "block_b_hard_disjoint": {
+    "B1_erm": {
+      "wga_mean": 63.3333,
+      "wga_sd": 2.2222,
+      "avg_mean": 86.4468,
+      "avg_sd": 0.1974
+    },
+    "B2_poter_a010": {
+      "wga_mean": 57.037,
+      "wga_sd": 2.566,
+      "avg_mean": 86.169,
+      "avg_sd": 0.3478
+    },
+    "B3_global_ess_dro": {
+      "wga_mean": 79.6296,
+      "wga_sd": 0.6415,
+      "avg_mean": 90.3241,
+      "avg_sd": 0.3112
+    },
+    "B4_perclass_dual": {
+      "wga_mean": 80.3704,
+      "wga_sd": 0.6415,
+      "avg_mean": 90.3356,
+      "avg_sd": 0.1446
+    }
+  },
+  "block_a_moderate_tuned_fp16_3seeds": {
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "wga_per_seed": [
+      82.2222,
+      81.1111,
+      82.2222
+    ],
+    "wga_mean": 81.8519,
+    "wga_sd": 0.6415,
+    "avg_per_seed": [
+      91.5625,
+      91.1111,
+      91.5278
+    ],
+    "avg_mean": 91.4005,
+    "avg_sd": 0.2512,
+    "s1_fp16_vs_legacy_fp32_delta_pp": -2.2222
+  }
+}

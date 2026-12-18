@@ -1,0 +1,112 @@
+{
+  "run_name": "M3_tuned_a030_dro_s2",
+  "method": "poter",
+  "seed": 2,
+  "f_power": 0.3,
+  "auto_ess_tau": null,
+  "global_auto_ess_tau": null,
+  "class_balanced": null,
+  "fast_dro_rho": 0.5,
+  "epochs_completed": 300,
+  "best_epoch": 294,
+  "val_avg_percent": 86.5625,
+  "val_wga_percent": 65.0,
+  "val_worst_group": "g4 (car/construction_site)",
+  "test_avg_percent": 85.6597,
+  "test_wga_percent": 68.8889,
+  "test_worst_group": "g4 (car/construction_site)",
+  "last_epoch_test_avg_percent": 85.7986,
+  "last_epoch_test_wga_percent": 68.8889,
+  "role_means_percent": {
+    "aligned": 89.4949,
+    "neutral": 79.8413,
+    "conflicting": 85.5556
+  },
+  "shortcut_gap_A_minus_C_pp": 3.9393,
+  "per_class_recall_percent": {
+    "car": 82.92,
+    "motorcycle": 89.58,
+    "truck": 81.94,
+    "bicycle": 88.19
+  },
+  "confusion_matrix": [
+    [
+      597,
+      26,
+      87,
+      10
+    ],
+    [
+      20,
+      645,
+      10,
+      45
+    ],
+    [
+      106,
+      12,
+      590,
+      12
+    ],
+    [
+      10,
+      69,
+      6,
+      635
+    ]
+  ],
+  "per_group_test_acc_percent": [
+    88.8889,
+    91.1111,
+    84.4444,
+    75.5556,
+    68.8889,
+    86.6667,
+    84.4444,
+    83.3333,
+    91.1111,
+    90.0,
+    96.6667,
+    92.2222,
+    95.5556,
+    91.1111,
+    76.6667,
+    83.3333,
+    80.0,
+    80.0,
+    75.5556,
+    82.2222,
+    86.6667,
+    84.4444,
+    78.8889,
+    87.7778,
+    90.0,
+    91.1111,
+    68.8889,
+    84.4444,
+    85.5556,
+    94.4444,
+    93.3333,
+    97.7778
+  ],
+  "adv_probs_at_best_val": null,
+  "ot_summary": {
+    "mode": "fixed_alpha",
+    "f_power": 0.3,
+    "auto_ess_tau": null,
+    "global_auto_ess_tau": null,
+    "clip_cap": 20.0,
+    "reg_scale": 0.03,
+    "mean_A": 0.9326,
+    "mean_N": 1.4469,
+    "mean_C": 2.3443,
+    "ratio_C_over_A": 2.514,
+    "max_w": 20.013,
+    "ess": 1032.3,
+    "ess_pct": 51.61,
+    "auto_ess_details": null
+  },
+  "metadata_sha256": "9ac12516dc0f4562288330139109b9d8c7821b7f02e61004b1396df22af41903",
+  "runtime_minutes": 58.04,
+  "mean_epoch_seconds": 11.51
+}

@@ -1,0 +1,24 @@
+{
+  "block": "block_c_8x_truck_rare",
+  "original_worker": "8144bd7500147c93599720451440f2ac2b0cd3a04cac7de6add3984d3d825bdf",
+  "metadata": "f7ca4dd7bd5efe1f3ef33402ce4804f65ba77fb49d11aa3c3a166fbd812ddef7",
+  "full_metadata": "e66cccdd0a0e3e94f227ace9368bbd9ba231de1acc6e3bd4d02b8774ec8cc9ef",
+  "archive": "7b3dc0dbdddf3ad4b282474a3bdd45b20c4a825ec3050da0f2cc57de705331d6",
+  "reference_metadata": "c3ef3c01e80623016d2c441774e563b9d072c2f08d0dfd0268feb53a99ee9856",
+  "epochs": 300,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "primary": "A-C paired per-seed test WGA",
+  "secondary": [
+    "A-B",
+    "B-C",
+    "Worst-4",
+    "overall"
+  ],
+  "checkpoint": "maximum validation WGA, then overall, then earliest",
+  "assignment": "Fixed final probabilities. B within group, C within class. PCG64 SeedSequence([2026120902, 1 for B or 2 for C, seed]), sorted strata.",
+  "interpretation": "Prediction A-C positive. A-B direction open. Scope limited to these fits."
+}

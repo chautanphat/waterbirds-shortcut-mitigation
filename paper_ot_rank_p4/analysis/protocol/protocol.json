@@ -1,0 +1,18 @@
+{
+  "id": "P4ABC-20261215-v1",
+  "seeds": [
+    41001,
+    41002,
+    41003,
+    41004,
+    41005
+  ],
+  "pretrained_sha256": "0676ba61b6795bbe1773cffd859882e5e297624d384b6993f7c9e683e722fb8a",
+  "s": 0.4966750217176732,
+  "design": "P4A NICO B2 converged OT, P4B same NICO p new classifier, P4C Waterbirds P2 p linearly shrunk to group mean. Prior results known. No tuning on test.",
+  "train": "100 epochs, effective batch 128 and short final batch. P4A/C ResNet50 V1 SGD lr=1e-5 momentum=.9 decay=1, P4A CE and chi2 FastDRO .5. P4B ConvNeXt Tiny ImageNet1K V1, CE AdamW constant lr=2e-5 decay=.05, accumulate example-weighted microbatches <=64. All layers trained with AMP. P4C CE. Same per-epoch sampler stream as P3 for NICO, P2 for WB.",
+  "primary": "P4A selected CE test WGA R=B-F, paired t interval over 5 seeds df4. Replication criterion lower bound >0. If passed, evaluate D=2B-A-F by same rule. Historical D exploratory. No pooling.",
+  "secondary": "Report G=A-B regardless of sign. R/G/D per loss and stage, I_R, individual WGA, Worst4, micro, group accuracy, limiting group and old-worst change. NICO 1792 primary and 1788 unique sensitivity. P4B/C exploratory. Q5 U at e100 secondary. Image bootstrap conditional on fitted models.",
+  "selection": "Max val WGA then val micro then earliest, zero-based epoch. Holdout selected and final only after locking all 15 jobs per part. Score after combining four parts.",
+  "split": "Precomputed P4 review vectors. Exclusions as nico.json. Keep duplicate training entries. P4C ESS/Emax=.70, P4A/B=.43."
+}

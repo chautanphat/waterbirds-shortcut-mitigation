@@ -326,6 +326,17 @@ def main():
 
     print(f'X_train: {X_train.shape},  X_ref: {X_ref.shape}')
 
+    image_ids = {}
+    if args.dataset == 'RoadVehicles':
+        train_subset = train_data.dataset
+        val_subset = val_data.dataset
+        metadata = train_subset.dataset.metadata_df
+        if 'img_id' in metadata:
+            image_ids = {
+                'train_img_ids': metadata.iloc[train_subset.indices]['img_id'].to_numpy(),
+                'ref_img_ids': metadata.iloc[np.asarray(val_subset.indices)[ref_subset.indices]]['img_id'].to_numpy(),
+            }
+
     os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
     torch.save({
         'X_train'      : X_train,
@@ -334,6 +345,7 @@ def main():
         'y_val'        : y_ref,
         'dataset'      : args.dataset,
         'ref_per_group': ref_per_group,
+        **image_ids,
     }, args.output)
     print(f'Saved feature cache to: {args.output}')
 

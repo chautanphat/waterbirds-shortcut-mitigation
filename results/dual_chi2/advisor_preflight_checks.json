@@ -1,0 +1,75 @@
+{
+  "point1_fastdro_drift": {
+    "early_ep0_30 (loss~0.8-2.0)": {
+      "max_eta_diff": 4.7310747053330715e-07,
+      "mean_eta_diff": 1.4714766797263578e-07,
+      "max_obj_diff": 4.76837158203125e-07,
+      "mean_obj_diff": 6.079673767089844e-08,
+      "max_q_L1_diff": 3.429013304412365e-07,
+      "mean_q_L1_diff": 1.1518680089750433e-07,
+      "max_active_frac_diff": 0.0
+    },
+    "mid_ep60_150 (loss~0.1-1.2)": {
+      "max_eta_diff": 4.73736569972516e-08,
+      "mean_eta_diff": 1.021660767874799e-08,
+      "max_obj_diff": 1.1920928955078125e-07,
+      "mean_obj_diff": 2.3543834686279298e-08,
+      "max_q_L1_diff": 1.4458782970905304e-07,
+      "mean_q_L1_diff": 5.056674126535654e-08,
+      "max_active_frac_diff": 0.0
+    },
+    "late_ep200_300_typical (85% easy~1e-3, 15% hard)": {
+      "max_eta_diff": 2.7490864695778328e-08,
+      "mean_eta_diff": 5.862085643015824e-09,
+      "max_obj_diff": 5.960464477539063e-08,
+      "mean_obj_diff": 1.2814998626708984e-08,
+      "max_q_L1_diff": 1.3690441846847534e-07,
+      "mean_q_L1_diff": 4.9332156777381896e-08,
+      "max_active_frac_diff": 0.0
+    },
+    "late_ep290_saturated (95% easy~1e-5, 5% hard)": {
+      "max_eta_diff": 1.2753755607164408e-08,
+      "mean_eta_diff": 2.3831228707082987e-09,
+      "max_obj_diff": 2.9802322387695312e-08,
+      "mean_obj_diff": 4.395842552185058e-09,
+      "max_q_L1_diff": 1.3457611203193665e-07,
+      "mean_q_L1_diff": 4.802830517292023e-08,
+      "max_active_frac_diff": 0.0
+    },
+    "late_ep299_ultra_small (all loss~1e-5..1e-3)": {
+      "max_eta_diff": 3.021110122616508e-08,
+      "mean_eta_diff": 1.783301431906555e-09,
+      "max_obj_diff": 2.35741026699543e-09,
+      "mean_obj_diff": 1.682637957856059e-09,
+      "max_q_L1_diff": 6.765153375454247e-05,
+      "mean_q_L1_diff": 6.089811339506923e-06,
+      "max_active_frac_diff": 0.0
+    },
+    "degenerate_tied_max_64": {
+      "max_eta_diff": 8.940696372139456e-08,
+      "mean_eta_diff": 8.940696372139456e-08,
+      "max_obj_diff": 0.0,
+      "mean_obj_diff": 0.0,
+      "max_q_L1_diff": 5.960464477539063e-08,
+      "mean_q_L1_diff": 5.960464477539063e-08,
+      "max_active_frac_diff": 0.0
+    }
+  },
+  "point4_ot_reweight_parity": {
+    "tau_0.12": {
+      "max_abs_diff": 0.0,
+      "l1_diff": 0.0,
+      "global_ess_pct": 12.0
+    },
+    "tau_0.35": {
+      "max_abs_diff": 0.0,
+      "l1_diff": 0.0,
+      "global_ess_pct": 35.0
+    },
+    "tau_0.43": {
+      "max_abs_diff": 0.0,
+      "l1_diff": 0.0,
+      "global_ess_pct": 43.0
+    }
+  }
+}

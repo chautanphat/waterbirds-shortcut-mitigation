@@ -1,0 +1,27 @@
+{
+  "dataset": "NICOpp95_FACTS",
+  "mode": "jtt",
+  "seed": 2,
+  "epochs": 100,
+  "batch_size": 128,
+  "lr": 1e-05,
+  "weight_decay": 1.0,
+  "jtt_lambda": 20.0,
+  "jtt_id_epoch": null,
+  "jtt_diag": {
+    "id_ckpt": "/kaggle/working/results_p2_nicopp95_baselines/erm_base_s2/erm_ep20.pt",
+    "id_epoch": 19,
+    "jtt_lambda": 20.0,
+    "n_train": 9717,
+    "n_error_set": 1840,
+    "error_set_pct": 18.94,
+    "error_set_conflicting_recall_pct": 55.96,
+    "error_set_conflicting_precision_pct": 14.29,
+    "error_set_aligned_count": 1577,
+    "error_set_conflicting_count": 263,
+    "ess_pct": 27.61
+  },
+  "amp_fp16": true,
+  "augment_data": true,
+  "manifest_sha256": "3c98c364fc076a58f5aa80d0f5be45cae2dd8f521b9a3e54e1532e5fe01dc0b1"
+}

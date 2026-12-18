@@ -1,0 +1,107 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,booktabs,graphicx,url}
+\setlength{\emergencystretch}{1.5em}
+\title{Which Examples Does a Weighted Sampler Actually Show?\\A Group and Source Audit of Robust Image Classification}
+\titlerunning{Which Examples Does a Weighted Sampler Actually Show?}
+\author{Nguyen Phu Trong\inst{1,2}}
+\authorrunning{N. P. Trong}
+\institute{Faculty of Information Technology, University of Science, Ho Chi Minh City, Vietnam \and Vietnam National University, Ho Chi Minh City, Vietnam}
+\begin{document}
+\maketitle
+\begin{abstract}
+A group with 190 training images can contribute only 14 distinct images in expectation to a 4,000-draw epoch. We investigate how frequently optimal-transport sampling revisits the same images and sources, and how this relates to the groups on which trained classifiers fail. We reconstruct four samplers on two RoadVehicles training manifests and recompute test outcomes from paired predictions. On the harder manifest, per-class effective-sample-size calibration raises expected distinct foreground sources per epoch from 755 to 1,748. Coverage rises in all 32 vehicle--scene groups. With the same cross-entropy loss, worst-group accuracy rises from 62.22\% to 77.78\%, yet 15 groups lose accuracy. A fixed temperature attains 78.52\%. On real photographs from NICO++95, changing the sampler improves 25 of 36 groups and lowers accuracy in seven. A class-imbalance sweep reveals a different constraint: two available composites bound the diversity attainable by any reweighting. These observations specify which aspects of sampling failure can be diagnosed from training probabilities and which require experimental intervention.
+\keywords{Sample reweighting \and Effective sample size \and Subpopulation robustness \and Source diversity}
+\end{abstract}
+
+\section{Introduction}
+A sampler can allocate many draws to a class while repeatedly showing the model the same vehicle against the same scene. A class count says how much material is available. A weight vector says how much of that material the optimizer can expect to see. Neither quantity alone tells us which test group will be misclassified. We study the relation between these measurements in group-robust image classification.
+
+Our running example is a classifier trained with POTER, which assigns sampling weights using optimal transport (OT) between training features and a reference distribution~\cite{poter,cuturi2013}. In one RoadVehicles allocation, downtown cars account for 190 of 1,000 training cars. They receive 2.35\% of within-car sampling mass under default weighting. Adjusting the weights makes this group more visible. A more stringent test of the explanation is to ask what happens to \emph{every} group under the same change, including groups whose accuracy falls. A second test is to hold the class-level budget approximately fixed and inspect a group for which nearly every available example is already sampled.
+
+We ask three questions. How severely can an explicit sampler restrict the examples and sources seen in one epoch? How does a change in that exposure relate to paired group outcomes on synthetic composites and real photographs? When are further changes to the allocation of sampling probability unlikely to add distinct examples to the weakest group? The contribution is an empirical audit of existing training procedures. Its measurements require a probability vector, group membership, and, for the source analysis, provenance identifiers. They can be computed without fitting another classifier.
+
+\section{Measurements and evidence}
+\paragraph{From draw probabilities to distinct sources.}
+Let $N$ denote the training set size and $p_i$ the normalized probability assigned to image $i$ in independent draws with replacement. A group $g$ contains $n_g$ images and has mass $q_g=\sum_{i\in g}p_i$. Its exposure ratio $R_g=Nq_g/n_g$ compares expected draws with the count under equal per-image weighting. The conditional effective sample size~\cite{kish1965} within the group is $q_g^2/\sum_{i\in g}p_i^2$ for $q_g>0$. This second quantity is invariant to multiplying every weight in the group by the same constant. Accordingly, it cannot detect a group whose members retain their relative weights but collectively receive very little mass.
+
+For an epoch of $N$ draws, let $s$ index a source such as a foreground photograph, and let $P_s=\sum_{i:s(i)=s}p_i$. The expected numbers of distinct composites in a group and distinct sources in the training set are
+\begin{equation}
+ U_g=\sum_{i\in g}\!\left[1-(1-p_i)^N\right],
+ \qquad U_{\rm src}=\sum_s\!\left[1-(1-P_s)^N\right].
+\end{equation}
+Each term is the probability of seeing its corresponding item at least once. We aggregate mass across cells before counting distinct sources globally because a cutout or scene can appear in several cells. The ratio $U_g/n_g$ measures the expected fraction of the group's inventory that is visited. These are expectations conditional on a fixed probability vector. They do not count realized SGD batches or measure the visual variation introduced by augmentation. As a reference, uniform sampling with replacement visits about $0.632N$ distinct images in $N$ draws, while one complete uniform pass without replacement visits $N$.
+
+\paragraph{Datasets and policies.}
+RoadVehicles has four vehicle classes and eight backgrounds. Moderate and Hard have 7,200 and 4,000 training composites respectively, and share a balanced test set of 90 images per cell. We reconstruct frozen ImageNet ResNet-50 features~\cite{resnet} from the archived JPEGs and the 840-image conflicting reference set. The policies are default OT weighting ($\alpha=0.10$), a fixed softer weighting ($\alpha=0.30$), global calibration and per-class calibration (target relative ESS $0.43$). All use the same underlying OT potentials within a regime. Exposure ratios use the final normalized probabilities, including the effect of clipping. The historical RoadVehicles protocol also uses the reference images in checkpoint selection. Training and test share no recorded foreground or background source IDs. Group labels serve for evaluation and for constructing the conflicting reference. The classifiers with cross-entropy (CE) use no group labels in their loss.
+
+The natural-image comparison uses NICO++95, a FACTS-derived six-class, six-context split of NICO++~\cite{facts2023,nicopp2023}. Each of its 36 test cells contains 50 images. Reference and selection partitions are disjoint. For this dataset we have paired predictions and archived class ESS summaries. Image-level probabilities and repeated-source measurements are available for the two main RoadVehicles manifests. Waterbirds~\cite{waterbirds} provides a separate binary check on the choice of target ESS.
+
+\paragraph{Outcome and uncertainty.}
+We recomputed average and worst-group accuracy (WGA) from 105 archived prediction files across the two main RoadVehicles regimes, NICO++95 and the three fixed-size imbalance settings. Each comparison below identifies its methods and uses seeds 1--3. We take the minimum test-cell accuracy separately for each seed and then average the three minima. For a named group, we average its paired accuracy differences across seeds. The lowest-four statistic first averages the four smallest group accuracies within each seed. The 105 files include multiple methods evaluated on the same images. They are an audit inventory, not 105 independent experimental replicates.
+
+\section{How much material is seen during training?}
+\begin{table}[t]
+\caption{Expected distinct items per replacement epoch, computed from reconstructed probabilities. Cutouts are foreground instances. FG and BG sources count underlying foreground photographs and backgrounds. Units are items, rounded to the nearest integer.}\label{tab:exposure}
+\centering\small
+\begin{tabular}{llrrrr}\toprule
+Manifest&Policy&Images&Cutouts&FG sources&BG sources\\\midrule
+Hard&Default&809&766&755&777\\
+&Fixed&1,995&1,809&1,747&1,892\\
+&Global&1,999&1,812&1,750&1,895\\
+&Per-class&1,995&1,810&1,748&1,890\\\midrule
+Moderate&Default&1,545&1,331&1,299&1,458\\
+&Fixed&3,665&2,869&2,717&3,353\\
+&Global&3,608&2,831&2,683&3,302\\
+&Per-class&3,591&2,842&2,693&3,278\\\bottomrule
+\end{tabular}
+\end{table}
+
+Default weighting exposes about one fifth of the distinct images in either training manifest per epoch (Table~\ref{tab:exposure}). In Hard, replacing default weighting with per-class calibration adds 1,186 expected distinct composites but only 992 foreground photographs, to the nearest item using unrounded totals. Some of the newly reachable composites therefore carry content already available through another rendering. Fixed and global calibrations recover similar aggregate coverage. An archived Hard default audit estimated 809.9 distinct composites, compared with 809.1 in our offline reconstruction. We use the reconstructed probabilities consistently for group and source comparisons.
+
+Under default weighting, nine Hard groups and fourteen Moderate groups receive less than half the mass they would receive under uniform per-image sampling. Per-class calibration reduces these counts to one and zero. The threshold is descriptive. On Hard the continuous default ratios range from 0.043 to 16.14. The common downtown-car group illustrates what these ratios can hide about usable diversity. It contributes an expected 14.0 distinct images per epoch under default weighting and 85.3 under per-class calibration, out of 190 available. On Moderate, however, forest-path cars receive 54.5\% of the default sampler's within-car mass and still attain only 77.8\% accuracy. A within-class mass share alone is an ambiguous indicator of which group is difficult.
+
+\section{Does broader coverage help every group?}
+\begin{table}[t]
+\caption{Accuracy (\%) with cross-entropy held fixed. Results are means across three paired seeds. The final column counts positive, zero and negative changes in mean group accuracy from default to per-class.}\label{tab:acc}
+\centering\small
+\begin{tabular}{lrrrrc}\toprule
+&\multicolumn{2}{c}{Default}&\multicolumn{2}{c}{Per-class}&Groups\\
+&Average&Worst&Average&Worst&$+\,/\,0\,/\,-$\\\midrule
+RoadVehicles Hard&87.42&62.22&89.83&77.78&17/0/15\\
+NICO++95&76.22&32.67&82.56&51.33&25/4/7\\\bottomrule
+\end{tabular}
+\end{table}
+
+Per-class calibration increases expected distinct-image coverage in every Hard cell. The smallest increase is 4.15 percentage points of available inventory, the median is 27.05 and the largest is 38.71. Worst-group accuracy increases for all three paired seeds, by 12.22, 18.89 and 15.56 points. The mean accuracy of the lowest four groups increases from 69.17\% to 80.56\%. Nevertheless almost half the groups lose accuracy (Table~\ref{tab:acc}). The largest gain and largest loss both occur downtown: cars gain 20.37 points and bicycles lose 18.15. Changes in mean accuracy across the eight contexts for cars, motorcycles, trucks and bicycles are $+10.51$, $+3.52$, $-2.50$ and $-1.90$ points respectively.
+
+Two superficially similar analyses answer different questions. Under the default policy on Hard, absolute group mass has a Spearman correlation of 0.03 with group accuracy. Raw expected distinct-image count has a correlation of $-0.07$. A group with high mass or high availability can still be visually difficult. Pairing the same group across two policies reduces the influence of stable differences in group difficulty on this comparison. Across the 32 cells the Spearman correlation of the change in expected coverage with the change in mean test accuracy is 0.61 (Fig.~\ref{fig:paired}). The association describes two whole-model training policies on one manifest. Changing their weights simultaneously changes the competing groups' frequencies, the gradient distribution and subsequent checkpoint selection. It does not identify the effect of assigning one additional draw to a particular cell. A fixed $\alpha=0.30$ with CE also achieves 89.83\% average accuracy and 78.52\% WGA on Hard. The evidence for excessive concentration in the default configuration is stronger than the evidence for a unique benefit of per-class calibration.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figures/paired_groups.pdf}
+\caption{Paired change from default to per-class sampling with CE. Left: each point is a vehicle--background group on Hard. Right: each point is one of six contexts for a NICO++95 class. Bars give class means. The horizontal offsets on the right only separate points.}\label{fig:paired}
+\end{figure}
+
+\paragraph{Sensitivity to repeated test sources.}
+To assess sensitivity of the Hard WGA contrast to the finite test set, we draw independent Poisson(1) multiplicities on image IDs, on foreground source IDs, or on background source IDs in separate experiments. For each of 2,000 draws per experiment we reuse the same multiplicities across both methods and three seeds, recompute weighted group accuracies and each seed's minimum, then recompute the mean paired contrast. The image-level 2.5th and 97.5th percentiles are $[5.51,23.06]$ points. Blocking by foreground gives $[5.64,22.85]$ and by background gives $[5.38,22.64]$. Each interval conditions on these fitted models and this training manifest. Separate source axes do not account jointly for all source dependencies. Retraining on independent manifests would answer a different uncertainty question.
+
+\paragraph{External observations.}
+On NICO++95 the default sampler has 9.94\% global relative ESS. Its within-class values span approximately 4.2--23.9\%. Per-class calibration yields approximately 43.1\% within each class. With CE held fixed, WGA improves by 18.67 points using the underlying predictions (Table~\ref{tab:acc}). Birds and airways gain 14.33 and 21.22 points in mean accuracy across their contexts, whereas waterways lose 1.22. This extends the observation of uneven responses to real photographs. The available NICO++95 artifacts do not support a replication of the source-level occupancy calculation. With Fast-DRO~\cite{fastdro} as the common training loss, per-class and achieved-global-ESS-matched calibration reach 60.00\% and 59.33\% WGA respectively. The smaller matched contrast addresses a different question from changing the concentrated default CE policy.
+
+\section{When does additional probability buy little diversity?}
+RoadVehicles has a fixed-size sweep with 2,000 training images and maximum-to-minimum class count ratios of $1$, $2$ and $4$. The matched global control targets the global ESS achieved by the per-class policy. With the same Fast-DRO loss, the per-class minus matched-global WGA differences are $+2.22$, $-0.37$ and $-1.85$ points, respectively. At the largest ratio the seed-level differences are $0,0,-5.56$. All six models in that last comparison have the same worst group, cars on construction sites. The group has two available training composites. Per-class and matched global yield conditional group ESS of 1.843 and 1.859, and expected distinct visits of 1.722 and 1.741. Redistributing weight leaves little room to increase distinct occupancy. Whether introducing a genuinely new source improves the group's accuracy remains an experimental question. The current manifests always make car the minority and offer one allocation per ratio.
+
+Waterbirds illustrates a different boundary. Its default global relative ESS is only 6.95\%. In the archived dual calibration and robust-loss comparison, a target of 0.43 gives 86.71\% WGA and a target of 0.12 gives 90.50\%. Thus a concentrated distribution can coexist with strong performance, and an ESS threshold learned on one dataset need not transfer. These target comparisons use a different training objective from the CE contrasts above.
+
+\section{Interpretation and reproducibility}
+The strongest evidence comes from contrasts that hold the loss and evaluation examples fixed, then examine the full distribution of group outcomes. Group identity matters even when all groups gain expected coverage. Source IDs further distinguish repeated draws of a composite from repeated exposure to a vehicle appearing in several composites. Conversely, an almost exhausted inventory can make a proposed sampling adjustment immaterial for the number of distinct images seen. None of these measurements alone establishes that more distinct foregrounds improve recognition.
+
+An intervention could select underexposed cells on validation data, fix the class and cell masses, and randomize within-cell weights to change expected unique occupancy. A separate scarce-cell experiment would add independent foreground sources versus repeated renderings of existing sources at matched example and draw counts. Both designs require independent training manifests, retraining seeds and a reference pool disjoint from checkpoint selection. These tests would identify more specific mechanisms than the retrospective comparisons reported here. The same-loss controls also qualify the method comparison. On Hard, adding Fast-DRO to fixed and per-class weighting yields 81.48\% and 80.37\% WGA respectively. On Moderate, ERM already reaches 83.33\% compared with 84.07\% for per-class OT plus Fast-DRO. Its three-seed advantage over ERM is 0.74 points. The available fixed-temperature FP16 Moderate runs cover seeds 2 and 3. Historical FP32 results are kept separate. Group-supervised methods such as GroupDRO and validation-head retraining~\cite{waterbirds,dfr} remain important accuracy references but do not isolate the sampling distribution.
+
+The companion analysis saves the reconstructed per-image probabilities, 256 group-policy-regime rows, expected distinct-source totals, per-seed predictions summarized by cell, and the input hashes for the prediction audit. The computation uses the original feature extractor, transforms and manifest builder from the project. Reconstructed probabilities are an offline estimate of the deployed policy. The original runs did not record realized draw sequences. Image access and identifier provenance are prerequisites for repeating the full reconstruction. The external and synthetic comparisons share a model family, and the parameters were explored in related project experiments. Generalization to another architecture or a prospectively chosen target remains open.
+
+\section{Conclusion}
+For these classifiers, easing concentration in the default sampler recovered hundreds of distinct training sources and substantially improved minimum-group accuracy on two datasets. On RoadVehicles Hard it simultaneously reduced accuracy in 15 of the 32 groups. In an imbalanced manifest, two available examples set a ceiling on what either competing sampler could show. Reporting inventory, expected visits and paired group outcomes makes each of these findings visible and gives the next intervention a concrete target.
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}

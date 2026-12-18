@@ -1,0 +1,30 @@
+{
+  "split": {
+    "components": 970,
+    "val_select": 960,
+    "val_ref": 420,
+    "assignment": "frozen component choices; graph rebuilt from source IDs",
+    "source_overlap": 0
+  },
+  "rng": {
+    "checked": 12000,
+    "matched": 12000,
+    "mismatched_ids": []
+  },
+  "source_inputs": {
+    "foreground_required": 7029,
+    "foreground_found": 0,
+    "background_required": 10709,
+    "background_found": 0,
+    "matte_required": 7637,
+    "matte_found": 0,
+    "original_model_revision": "not recorded in archive",
+    "original_model_weight_hash": "not recorded in archive"
+  },
+  "source_reconstruction": "not executed; requires source assets",
+  "frozen_jpegs": {
+    "checked": 12000,
+    "matched": 12000,
+    "mismatched_ids": []
+  }
+}

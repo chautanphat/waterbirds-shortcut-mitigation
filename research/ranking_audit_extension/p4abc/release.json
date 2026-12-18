@@ -1,0 +1,21 @@
+{
+  "bundle": "41b92b39dfa1899781d003854d2f116ac52cf2720050756d8459dbba6c807a74",
+  "notebooks": {
+    "P4ABC_Part1_NICO_2xT4.ipynb": {
+      "bytes": 527446,
+      "sha256": "029d4625071d3418e861bdc72cf32c1d00fc1acaf7fbdd4de686da470f8bfaf9"
+    },
+    "P4ABC_Part2_NICO_2xT4.ipynb": {
+      "bytes": 527446,
+      "sha256": "2af00a147a83336b35404258a53ae49cea56d12da9f8f588c13acdb0d8c60abd"
+    },
+    "P4ABC_Part3_NICO_2xT4.ipynb": {
+      "bytes": 527446,
+      "sha256": "91c089593fb9bcd09a83f2713ad60ec5a5d52231620e9957fb5229ca91ef3e51"
+    },
+    "P4ABC_Part4_Waterbirds_2xT4.ipynb": {
+      "bytes": 527290,
+      "sha256": "a4c42483d7ce97c12f2f3da4228983bdf055f49c9167fa491529075bbad9f8d3"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+\begin{table}[tbp]\centering\small
+\caption{Paired test results over five seeds per allocation. A and B are mean WGA in percent. The remaining columns give paired differences in percentage points with 95\% intervals for WGA. $I$ uses Fast-DRO minus CE.}
+\label{tab:abc_loss}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrcrr@{}}\toprule
+Allocation & Loss & A & B & $\Delta$WGA & 95\% interval & $\Delta$Worst-4 & $\Delta$Avg \\
+\midrule
+NICO++ B2 & CE & 47.2 & 52.0 & $-4.80$ & $[-11.03,1.43]$ & $-4.30$ & $-0.62$ \\
+ & Fast-DRO & 59.6 & 53.2 & $+6.40$ & $[1.62,11.18]$ & $+4.90$ & $+0.96$ \\
+ & $I$ & -- & -- & $+11.20$ & $[1.97,20.43]$ & $+9.20$ & $+1.58$ \\
+\midrule
+Spawrious & CE & 70.8 & 64.8 & $+6.00$ & $[3.68,8.32]$ & $+4.50$ & $+1.55$ \\
+ & Fast-DRO & 75.0 & 69.4 & $+5.60$ & $[-0.26,11.46]$ & $+4.15$ & $+0.50$ \\
+ & $I$ & -- & -- & $-0.40$ & $[-6.20,5.40]$ & $-0.35$ & $-1.05$ \\
+\bottomrule\end{tabular}\end{table}

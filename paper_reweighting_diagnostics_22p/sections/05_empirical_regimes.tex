@@ -1,0 +1,181 @@
+\section{Multi-Regime Empirical Diagnosis: From Too Sharp to Too Flat}
+\label{sec:empirical}
+
+We connect Section~\ref{sec:concentration}'s concentration diagnostics to held-out accuracy across our unified 252-run ledger, separating \emph{bundled} cross-benchmark baselines from \emph{isolated} same-manifest contrasts that hold OT scores, class masses, clipping, and Fast-DRO strictly fixed.
+
+\subsection{Cross-Benchmark Context: Multi-Class Collapse and Supervision Regimes}
+\label{sec:cross_bench}
+
+Table~\ref{tab:cross_bench} situates OT reweighting across four settings spanning $M\in\{2,6,8\}$ environments:
+\begin{enumerate}
+    \item \textbf{Multi-Class Over-Concentration ($\alpha=0.10$):} While published POTER attains $90.9\%$ WGA on binary Waterbirds ($M=2$), transferring $\alpha=0.10$ degrades performance sharply on multi-class shifts: below Plain ERM on pure-FP16 RoadVehicles Moderate ($73.70\%$ vs.\ $83.33\%$), below ERM on legacy ($62.22\%$ vs.\ $63.70\%$) and source-disjoint ($57.04\%$ vs.\ $63.33\%$) Hard, and stalled at ERM on real-photo NICO++95 ($32.67\%$, Val WGA $16.67\%$).
+    \item \textbf{Calibrated OT vs.\ No-OT Baselines:} On legacy Hard, standalone Fast-DRO reaches $68.52\%$ WGA versus $80.37$--$81.48\%$ for calibrated OT + Fast-DRO ($+11.9$--$13.0$\,pp). On real-photo NICO++95, Class-Balanced ERM ($40.00\%$) and no-OT Class-Balanced Fast-DRO ($46.67\%$) trail calibrated OT + Fast-DRO ($59.33$--$60.00\%$; $+13.33$\,pp over CB+DRO, $+27.33$\,pp over ERM/fixed POTER, matching GroupDRO's $86.37\%$ Avg). Under pure CE ($\rho=0$), Auto-ESS ($\tau=0.43$) lifts WGA by $+15.56$\,pp on Hard ($77.78\%$) and $+18.67$\,pp on NICO++95 ($51.33\%$).
+    \item \textbf{Honest Boundaries:} On balanced Hard, tuned $\alpha=0.30$+DRO ($81.48\%$) and Global ESS+DRO ($80.74\%$) match or edge Per-Class+DRO ($80.37\%$). Validation head retraining ($\text{DFR}^{\text{Val}}$ $82.96\%$/$62.00\%$; AFR $67.33\%$) and oracle GroupDRO ($82.22\%$/$68.67\%$) achieve higher WGA under distinct supervision budgets. On Waterbirds, sharper $\tau=0.12$ ($90.50\%$) beats $\tau=0.43$ ($86.71\%$), showing target transfer is not universal.
+\end{enumerate}
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Cross-Benchmark and Protocol-Audit Summary (3-Seed Mean $\pm$ Sample SD, \%).} Legacy RoadVehicles rows use overlapping $840/1{,}920$ validation; Hard disjoint and NICO++95 use strictly disjoint partitions. Gains from fixed POTER ($\alpha=0.10$, CE) to Calibrated OT + Fast-DRO are \emph{bundled} (Stage-1 + Stage-2), not isolated ESS effects.}
+\label{tab:cross_bench}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllcccc@{}}
+\toprule
+Setting (Groups, Val Protocol) & Method & Annotation Budget & Val WGA & Test Avg & Test WGA & $\Delta$ vs.\ ref. \\
+\midrule
+\multirow{4}{*}{\shortstack[l]{\textbf{RV Hard (Clean Disjoint)}\\($4\times 8$, 960 Sel / 420 Ref,\\confirmation block)}}
+  & Plain ERM (CE) & No train / Sel & 52.22 & 86.45 $\pm$ 0.20 & 63.33 $\pm$ 2.22 & $+6.30$ \\
+  & Fixed POTER ($\alpha=0.10$, CE) & No train / Ref+Sel & 54.44 & 86.17 $\pm$ 0.35 & 57.04 $\pm$ 2.57 & -- \\
+  & Global Auto-ESS ($\tau=0.43$) + DRO & No train / Ref+Sel & 76.67 & 90.32 $\pm$ 0.31 & 79.63 $\pm$ 0.64 & $+22.59$ \\
+  & \textbf{Per-Class ($\tau=0.43$) + DRO} & No train / Ref+Sel & 76.67 & \textbf{90.34 $\pm$ 0.14} & \textbf{80.37 $\pm$ 0.64} & \textbf{$+23.33$} \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{\textbf{RV Moderate (Pure FP16)}\\($4\times 8$, Legacy 840/1,920)}}
+  & Plain ERM (FP16) & No train / Sel & 80.00 & 91.02 $\pm$ 0.68 & 83.33 $\pm$ 1.11 & $+9.63$ \\
+  & Fixed POTER ($\alpha=0.10$, FP16) & No train / Ref+Sel & 72.22 & 87.58 $\pm$ 0.11 & 73.70 $\pm$ 2.57 & -- \\
+  & Fixed POTER ($\alpha=0.30$, CE, FP16)$^\dagger$ & No train / Ref+Sel & 80.56 & 91.40 $\pm$ 0.25 & 81.85 $\pm$ 0.64 & $+8.15$ \\
+  & \textbf{Per-Class ($\tau=0.43$) + DRO (FP16)} & No train / Ref+Sel & 83.33 & \textbf{92.03 $\pm$ 0.14} & \textbf{84.07 $\pm$ 1.70} & \textbf{$+10.37$} \\
+  & GroupDRO Oracle (FP16) & \textbf{All train} / Sel & 81.67 & 91.09 $\pm$ 0.35 & 83.70 $\pm$ 0.64 & $+10.00$ \\
+\midrule
+\multirow{6}{*}{\shortstack[l]{\textbf{RV Hard (Legacy Factorial)}\\($4\times 8$, Overlap 840/1,920)}}
+  & Plain ERM / Fast-DRO Only (no OT) & No train / Sel & 58.9/64.4 & 86.53 / 87.50 & 63.70 / 68.52 & $+1.5$/$+6.3$ \\
+  & Fixed POTER ($\alpha=0.10$, CE) & No train / Ref+Sel & 67.78 & 87.42 $\pm$ 0.30 & 62.22 $\pm$ 2.94 & -- \\
+  & Auto-ESS CE ($\tau=0.43$) / Fixed CE ($\alpha=0.30$) & No train / Ref+Sel & 79.4/80.6 & 89.83 / 89.83 & 77.78 / 78.52 & $+15.6$/$+16.3$ \\
+  & Fixed ($\alpha=0.30$) + DRO / Global + DRO & No train / Ref+Sel & 81.7/81.7 & 90.34 / 90.47 & \textbf{81.48} / 80.74 & $+19.3$/$+18.5$ \\
+  & Per-Class ($\tau=0.43$) + DRO & No train / Ref+Sel & 82.22 & 90.28 $\pm$ 0.23 & 80.37 $\pm$ 1.28 & $+18.15$ \\
+  & $\text{DFR}^{\text{Val}}$ (ERM-best) / GroupDRO Oracle & Bal.\ Val / \textbf{Train} & 75.6/81.7 & 90.29 / 89.34 & 82.96 / 82.22 & $+20.7$/$+20.0$ \\
+\midrule
+\multirow{8}{*}{\shortstack[l]{\textbf{NICO++95 Parent (Real Photos)}\\($6\times 6$, Strictly Disjoint\\360 Ref / 360 Sel / 1,800 Test)}}
+  & Plain ERM / CB-ERM (no OT) & No train / Sel & 30.0/40.0 & 75.33 / 75.52 & 32.67 / 40.00 & $0.0$/$+7.3$ \\
+  & Class-Balanced + Fast-DRO (no OT) & No train / Sel & 56.67 & 83.39 $\pm$ 0.31 & 46.67 $\pm$ 1.15 & $+14.00$ \\
+  & Fixed POTER ($\alpha=0.10$, CE) & No train / Ref+Sel & 16.67 & 76.22 $\pm$ 0.20 & 32.67 $\pm$ 1.15 & -- \\
+  & Per-Class Auto-ESS Only ($\tau_{\text{pred}}=0.43$, CE) & No train / Ref+Sel & 40.00 & 82.56 $\pm$ 1.13 & 51.33 $\pm$ 3.06 & $+18.67$ \\
+  & Global Matched (36.4\%) / Global Nom.\ + DRO & No train / Ref+Sel & 66.7/66.7 & 85.81 / 85.93 & 59.33 / 60.00 & $+26.7$/$+27.3$ \\
+  & \textbf{Per-Class ($\tau_{\text{pred}}=0.43$) + DRO} & No train / Ref+Sel & 66.67 & \textbf{86.35 $\pm$ 0.22} & \textbf{60.00 $\pm$ 0.00}$^\ddagger$ & \textbf{$+27.33$} \\
+  & $\text{DFR}^{\text{Val}}$ (ERM-last) / AFR & Bal.\ Val & 53.3/50.0 & 84.54 / 85.41 & 62.00 / 67.33 & $+29.3$/$+34.7$ \\
+  & GroupDRO Oracle & \textbf{All train} / Sel & 70.00 & 86.37 $\pm$ 0.58 & 68.67 $\pm$ 1.15 & $+36.00$ \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{\textbf{Waterbirds ($2\times 2$)}\\Overlap 599/1,199}}
+  & POTER (published~\cite{poter}) & No train / Ref+Sel & -- & -- & 90.9 $\pm$ 0.3 & -- \\
+  & Per-Class ($\tau=0.12$ / $0.43$) + DRO & No train / Ref+Sel & 88.8/85.5 & 96.95 / 97.73$^\S$ & 90.50 / 86.71 & $-0.4$/$-4.2$ \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{2pt}
+{\footnotesize $^\dagger$Pure-FP16 3-seed average $[82.22, 81.11, 82.22]$ (legacy FP32 s1 was $84.44\%$, $\Delta=-2.22$\,pp, never pooled). $^\ddagger$Quantized at $30/50$ ($2$\,pp step), not zero uncertainty. $^\S$Adjusted Avg on Waterbirds.}
+\end{table}
+
+\subsection{Isolated Denominator Contrasts across Four Core Allocations}
+\label{sec:core_four}
+
+Table~\ref{tab:unified} and Figure~\ref{fig:denominator} isolate Global Matched ($E/E_{\max}=0.43$) against Global Nominal ($E/N=0.43$) at fixed scores, class masses, clipping, and Fast-DRO ($\rho=0.50$). On all three severely imbalanced allocations ($E_{\max}/N\le 58.5\%$), normalizing the denominator lifts mean WGA and Worst-4:
+\begin{itemize}
+    \item \textbf{Clean RV truck-rare ($8\times$):} Paired WGA gains $(+3.33, +10.00, +8.89)$\,pp (mean \textbf{$+7.41$\,pp}), Avg $+2.04$\,pp, and Worst-4 $+5.74$\,pp $(+5.00, +5.00, +7.22)$\,pp.
+    \item \textbf{Clean RV car-rare ($8\times$):} Best-Val paired WGA differences $(+7.78, -2.22, +5.56)$\,pp (mean \textbf{$+3.70$\,pp}), with $-1.79$\,pp Avg driven by seed~2 selecting epoch~99 ($73.72\%$ Avg); at epoch~300, Matched gains $(+3.33, +3.33, +6.67)$\,pp WGA ($+4.44$\,pp) and $+1.83$\,pp Avg.
+    \item \textbf{Real-photo NICO++ B2 ($12\times$):} Paired WGA gains $(+2.00, +6.00, +6.00)$\,pp (mean \textbf{$+4.67$\,pp}, Avg $+0.07$\,pp) and Worst-4 $+3.33$\,pp $(+3.50, +3.00, +3.50)$\,pp.
+    \item \textbf{NICO++ parent ($3.87\times$, $E_{\max}/N=84.5\%$):} Nominal reaches $E/E_{\max}=50.9\%$ (not over-flattened), yielding a small negative contrast ($-0.67$\,pp WGA).
+\end{itemize}
+Across $n=3$ seeds, descriptive $95\%$ paired $t$-intervals for single-group WGA include zero ($[-1.47, 16.28]$\,pp on truck-rare; $[-1.07, 10.40]$\,pp on B2; image-bootstrap CIs $[+0.74, +13.70]$ and $[-0.67, +8.67]$\,pp), whereas lower-tail Worst-4 intervals exclude zero on both truck-rare ($[+2.55, +8.93]$\,pp) and B2 ($[+2.62, +4.05]$\,pp).
+
+\begin{table}[tbp]
+\centering
+\small
+\caption{\textbf{Core Four-Allocation Comparisons at Fixed Scores and Fast-DRO Loss ($\rho=0.50$).} Parent ESS entries marked $^*$ are target-implied; all others are recomputed from saved probabilities.}
+\label{tab:unified}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Allocation / Ceiling ($E_{\max}/N$) & Sampler & $E/E_{\max}$ (\%) & Test WGA (\%) & Worst-4 (\%) & Test Avg (\%) \\
+\midrule
+RV truck-rare ($8\times$) / 58.5\% & Nominal & $73.5$ & $60.37\pm 1.70$ & $65.83\pm 0.28$ & 83.26 \\
+RV truck-rare ($8\times$) / 58.5\% & Matched & $43.0$ & $\mathbf{67.78\pm 4.01}$ & $\mathbf{71.57\pm 1.53}$ & \textbf{85.30} \\
+\midrule
+RV car-rare ($8\times$) / 58.5\% & Nominal & $73.5$ & $55.19\pm 3.21$ & $63.70\pm 1.37$ & \textbf{83.44} \\
+RV car-rare ($8\times$) / 58.5\% & Matched & $43.0$ & $\mathbf{58.89\pm 6.94}$ & $\mathbf{66.30\pm 8.63}$ & 81.64$^\dagger$ \\
+\midrule
+NICO++ B2 ($12\times$) / 53.3\% & Nominal & $80.6$ & $56.67\pm 3.06$ & $63.33\pm 1.44$ & 84.65 \\
+NICO++ B2 ($12\times$) / 53.3\% & Matched & $43.0$ & $\mathbf{61.33\pm 1.15}$ & $\mathbf{66.67\pm 1.61}$ & \textbf{84.72} \\
+\midrule
+NICO++ parent ($3.87\times$) / 84.5\% & Nominal & $50.9^*$ & $\mathbf{60.00\pm 0.00}$ & $\mathbf{65.83\pm 0.76}$ & \textbf{85.93} \\
+NICO++ parent ($3.87\times$) / 84.5\% & Matched & $43.0^*$ & $59.33\pm 1.15$ & $65.67\pm 1.26$ & 85.81 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+{\footnotesize $^\dagger$Seed~2 selected early epoch~99 ($73.72\%$ Avg); at epoch~300, Matched reaches $60.74\%$ WGA ($+4.44$\,pp) and $+1.83$\,pp Avg (Table~\ref{tab:8x_contrasts}).}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/attainable_ess.pdf}
+\caption{\textbf{Normalizing the ESS Denominator.} \textbf{Left:} Temperature solutions on frozen B2 scores ($E_{\max}/N=53.3\%$). \textbf{Right:} Paired per-seed test WGA differences (Matched $-$ Nominal) at $\tau=0.43$; diamonds show 3-seed means.}
+\label{fig:denominator}
+\end{figure}
+
+\subsection{Fixed-Size Imbalance Sweep ($1\times$--$8\times$) and Same-Manifest Contrasts}
+\label{sec:sweep_8x}
+
+Tables~\ref{tab:imbalance_full}--\ref{tab:8x_contrasts} and Figure~\ref{fig:paired_sweep} trace how imbalance drives over-flattening at fixed $N=2{,}000$. At $1\times$--$4\times$, Nominal, Matched, and Per-Class remain within $\sim 2$\,pp while outperforming ERM (which collapses to $5.19\%$ at $4\times$ and $0.00\%$ at $8\times$) and no-OT CB+DRO by $+15.9$--$32.2$\,pp. At $8\times$, forcing Nominal into $70.5$--$77.1\%$ within-class ESS produces consistent losses across all three $8\times$ protocols ($+5.93$/$+6.30$\,pp legacy, $+7.41$\,pp clean truck-rare, $+3.70$\,pp Best-Val / $+4.44$--$6.30$\,pp Last-Ep300 clean car-rare). Because each ratio uses a distinct manifest (with $n_g=2$ in the rarest cell), all comparisons are strictly paired within manifest. Notably, correcting the single shared-temperature denominator (Global Matched) captures virtually all recovery of Per-Class root solving (within $0.00$--$0.37$\,pp on $8\times$ RoadVehicles and $+2.00$\,pp higher on B2), pinpointing the \emph{denominator mismatch} rather than multi-temperature parameterization as the primary mechanism.
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Fixed-Size ($N=2{,}000$) Imbalance Sweep and Clean Source-Disjoint $8\times$ Confirmation (Test WGA \%, 3-Seed Mean $\pm$ SD).} Clean car-rare lists epoch~300 means in parentheses.}
+\label{tab:imbalance_full}
+\scriptsize
+\setlength{\tabcolsep}{2.3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{4}{c}{\textbf{Legacy Val Split (Overlapping 840/1,920)}} & \multicolumn{2}{c}{\textbf{Clean Disjoint Split (960/420)}} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-7}
+Method ($\rho=0.50$ where DRO) & $1\times$ & $2\times$ & $4\times$ & $8\times$ (\textit{car}) & Car-rare $8\times$ & Truck-rare $8\times$ \\
+\midrule
+Plain ERM (CE) & 38.52 $\pm$ 5.48 & 38.89 $\pm$ 2.94 & 5.19 $\pm$ 2.80 & 0.00 $\pm$ 0.00 & -- & -- \\
+Class-Balanced + Fast-DRO (no OT) & 40.74 $\pm$ 2.31 & 43.70 $\pm$ 3.90 & 44.44 $\pm$ 3.33 & 32.22 $\pm$ 3.85 & -- & -- \\
+Fixed POTER ($\alpha=0.30$) + DRO & 68.15 $\pm$ 0.64 & 69.26 $\pm$ 2.57 & \textbf{62.59 $\pm$ 2.57} & 61.11 $\pm$ 2.94 & -- & -- \\
+\midrule
+Global Nominal ($\tau=0.43$) + DRO & 68.15 $\pm$ 0.64 & \textbf{70.37 $\pm$ 0.64} & 61.11 $\pm$ 3.33 & 58.15 $\pm$ 0.64 & 55.19 $\pm$ 3.21 {\tiny(56.30)} & 60.37 $\pm$ 1.70 \\
+Global Matched (HM-corr.) + DRO & \emph{(= nom.)} & 69.26 $\pm$ 1.28 & 62.22 $\pm$ 1.92 & 64.07 $\pm$ 2.57 & \textbf{58.89 $\pm$ 6.94} {\tiny(60.74)} & \textbf{67.78 $\pm$ 4.01} \\
+Per-Class ($\tau_y=0.43$) + DRO & \textbf{70.37 $\pm$ 1.70} & 68.89 $\pm$ 1.11 & 60.37 $\pm$ 1.28 & \textbf{64.44 $\pm$ 1.11} & 58.52 $\pm$ 6.12 {\tiny(62.59)} & \textbf{67.78 $\pm$ 4.01} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_paired_sweep_and_blocks.pdf}
+\caption{\textbf{Per-Manifest Paired Seed WGA and Within-Class ESS Spread ($N=2{,}000$).} \textbf{(a)}~Grey lines connect paired seeds strictly within each manifest; bars show 3-seed means; hollow diamonds show car-rare epoch~300 means. \textbf{(b)}~Global Nominal ($\tau=0.43$) is pushed into $70.5$--$77.1\%$ within-class ESS across all three $8\times$ protocols, whereas Matched ($25.17\%$) and Per-Class stay near $43\%$.}
+\label{fig:paired_sweep}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Same-Manifest Paired Contrasts Across Three $8\times$ Protocols.} Exploratory paired $t$-test $p$-values ($n=3, \text{df}=2$) are descriptive only; all seed deltas are reported verbatim.}
+\label{tab:8x_contrasts}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllcccc@{}}
+\toprule
+$8\times$ Manifest (Protocol) & Contrast & Within-Cls ESS (\%) & Paired $\Delta\text{WGA}$ (s1, s2, s3) & Mean $\Delta\text{WGA}$ & Explor.\ $p$ & Mean $\Delta\text{Avg}$ \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{Legacy $8\times$ (\textit{car} rare)\\Overlap 840/1,920}}
+  & \textbf{Matched $-$ Nominal} & 38.8--50.4 vs.\ 71.7--77.1 & $[+3.33, +6.67, +7.78]$ & \textbf{+5.93 pp} & 0.0472 & $+1.68$\,pp \\
+  & Per-Class $-$ Nominal & 43.0 vs.\ 71.7--77.1 & $[+5.56, +5.56, +7.78]$ & \textbf{+6.30 pp} & 0.0136 & $+1.54$\,pp \\
+  & Per-Class $-$ Matched & 43.0 vs.\ 38.8--50.4 & $[+2.22, -1.11, \phantom{+}0.00]$ & $+0.37$\,pp & 0.7418 & $-0.14$\,pp \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{\textbf{Clean Truck-Rare}\\Disjoint 960/420}}
+  & \textbf{Matched $-$ Nominal} & 40.4--49.4 vs.\ 70.5--75.6 & $[+3.33, +10.00, +8.89]$ & \textbf{+7.41 pp} & 0.0695 & $+2.04$\,pp \\
+  & Per-Class $-$ Nominal & 43.0 vs.\ 70.5--75.6 & $[+3.33, +10.00, +8.89]$ & \textbf{+7.41 pp} & 0.0695 & $+2.14$\,pp \\
+  & Per-Class $-$ Matched & 43.0 vs.\ 40.4--49.4 & $[0.00, \phantom{+}0.00, \phantom{+}0.00]$ & $+0.00$\,pp & -- & $+0.10$\,pp \\
+\midrule
+\multirow{4}{*}{\shortstack[l]{\textbf{Clean Car-Rare}\\Disjoint 960/420}}
+  & \textbf{Matched $-$ Nominal} (Best-Val) & 39.7--51.5 vs.\ 71.8--77.1 & $[+7.78, -2.22, +5.56]$ & \textbf{+3.70 pp} & 0.3463 & $-1.79$\,pp$^\dagger$ \\
+  & Per-Class $-$ Nominal (Best-Val) & 43.0 vs.\ 71.8--77.1 & $[+5.56, -1.11, +5.56]$ & \textbf{+3.33 pp} & 0.2724 & $-1.85$\,pp$^\dagger$ \\
+  & \emph{Matched $-$ Nominal (Last-Ep300)} & \emph{same} & $[+3.33, +3.33, +6.67]$ & \emph{+4.44 pp} & -- & \emph{$+1.83$\,pp} \\
+  & \emph{Per-Class $-$ Nominal (Last-Ep300)} & \emph{same} & $[+5.56, +6.67, +6.67]$ & \emph{+6.30 pp} & -- & \emph{$+1.77$\,pp} \\
+\bottomrule
+\end{tabular}%
+}
+\par\vspace{2pt}
+{\footnotesize $^\dagger$Seed~2 selected epochs 99 and 106 ($73.7$--$74.0\%$ Avg); seeds~1 and~3 gain $+1.88/+2.05$\,pp Avg (Matched) and $+1.67/+1.81$\,pp (Per-Class).}
+\end{table}

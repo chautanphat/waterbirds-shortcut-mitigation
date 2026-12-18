@@ -1,0 +1,19 @@
+{
+  "historical.py": "8f6c6909dabbe87949a8940508e1d411241486fd1138c908db22f14fb65c04dd",
+  "worker.py": "c7f563b626f1e4df46c0e9929b79db7e26e182022707e0f312a53c3b0ec93757",
+  "merge.py": "fb0d4c33ab678c96885c286d4e3d30e145fe5c95ff38d46b57e7ccbb499061c5",
+  "check_input.py": "149c93ac0e10af0c729a7fcfa582de595267070f912c275f1355bd106ab51068",
+  "kaggle_inputs.py": "97e6d5ed73a7ddae95bbf17ba652fea7de7d1c573a0e647a77ffd8952aea3b71",
+  "matrix.csv": "febc7332528b49d6bccb32da17ce4a3467fbd0b7eb7102f3fae427058f612df4",
+  "protocol.json": "40fdcd4dfa4bfa02d684936e4ddd7f233c311416e810d51af860dc302f5eb149",
+  "b2_manifest.csv": "45cf4b65d45e7b2d02c8b0102f9c0d3704d89ee6d9101c843ee8058766efb4eb",
+  "assignments.npz": "34bcd33fcb7cc0629a57a5b5009a555cd95b9f35225bfb5c81a47a6fa7263fa7",
+  "rank_agreement.csv": "e9c225c861e12b5927af613f1ec0ef307f7f888c460efa4d4b3f68a0e0692b07",
+  "ot_cpu_diagnostic.csv": "b15bdff05aeafa39b5ddbb87edcdf2367096e01c212cdedb837c8c7df3e31c80",
+  "features_manifest.json": "87d14a9dbabb62310e83ad41611ca2073dbbf4b3d0c0c2dee36e0931b478c53f",
+  "rank_replication_manifest.json": "7b9669ee57aa2151aabe432f7492dee2ae7bb0f4a09c5135a73bcd9daef163b8",
+  "assignment_invariants.csv": "8e54cad82895abb7ba2c4735d7d0499f59c5f3addd90eb3e4ed38128c72bc620",
+  "assign.py": "bfa4bb6d1bba930097ec60cd986402e807f09e561f198a21ec707df42405fe30",
+  "extract.py": "1b0f6fbe3d21e574c825e8edd85d308e883bfadbf9a285d849ffdd6319256d12",
+  "notebook_template": "7f3bec33e47a708e453db222b80fbd96cf8657268bebbf5124c864928710786a"
+}

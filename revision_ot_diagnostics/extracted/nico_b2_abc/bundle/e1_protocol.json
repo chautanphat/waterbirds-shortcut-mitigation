@@ -1,0 +1,320 @@
+{
+  "arms": {
+    "matched": [
+      "--global-auto-ess-tau",
+      0.22933333333333333
+    ],
+    "nominal": [
+      "--global-auto-ess-tau",
+      0.43
+    ],
+    "perclass": [
+      "--auto-ess-tau",
+      0.43
+    ]
+  },
+  "checkpoint": "Max Val WGA, then Avg, then earliest",
+  "design": {
+    "b2_manifest_sha256": "45cf4b65d45e7b2d02c8b0102f9c0d3704d89ee6d9101c843ee8058766efb4eb",
+    "batch_size": 128,
+    "class_counts": [
+      2400,
+      1200,
+      200,
+      400,
+      400,
+      800
+    ],
+    "class_mass": "uniform",
+    "clip_cap": 20,
+    "epochs": 100,
+    "fast_dro_rho": 0.5,
+    "lr": 1e-05,
+    "parent_sha256": "3c98c364fc076a58f5aa80d0f5be45cae2dd8f521b9a3e54e1532e5fe01dc0b1",
+    "reg_scale": 0.03,
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "selection": "all conflicting train cells; SHA256(B2-v1:20261208: + relative path) rank within aligned class",
+    "train_cell_counts": [
+      [
+        2338,
+        16,
+        8,
+        11,
+        13,
+        14
+      ],
+      [
+        32,
+        1122,
+        8,
+        11,
+        13,
+        14
+      ],
+      [
+        32,
+        16,
+        114,
+        11,
+        13,
+        14
+      ],
+      [
+        32,
+        16,
+        8,
+        317,
+        13,
+        14
+      ],
+      [
+        32,
+        16,
+        8,
+        11,
+        319,
+        14
+      ],
+      [
+        32,
+        16,
+        8,
+        11,
+        13,
+        720
+      ]
+    ],
+    "wd": 1.0
+  },
+  "diagnostics": {
+    "matched": {
+      "clip_cap": 20.0,
+      "fallback_reason": null,
+      "global_ess": 1238.4,
+      "global_ess_pct": 22.93,
+      "mode": "global_auto_ess",
+      "per_class": {
+        "0": {
+          "alpha_equiv": 0.24877,
+          "chi2": 1.8052,
+          "ess": 855.57,
+          "ess_pct": 35.65,
+          "max_w": 7.538,
+          "n": 2400,
+          "temp_mad": 1.60004
+        },
+        "1": {
+          "alpha_equiv": 0.30902,
+          "chi2": 1.8535,
+          "ess": 420.54,
+          "ess_pct": 35.05,
+          "max_w": 12.473,
+          "n": 1200,
+          "temp_mad": 1.60004
+        },
+        "2": {
+          "alpha_equiv": 0.35632,
+          "chi2": 1.3311,
+          "ess": 85.8,
+          "ess_pct": 42.9,
+          "max_w": 58.806,
+          "n": 200,
+          "temp_mad": 1.60004
+        },
+        "3": {
+          "alpha_equiv": 0.44228,
+          "chi2": 0.9991,
+          "ess": 200.09,
+          "ess_pct": 50.02,
+          "max_w": 12.391,
+          "n": 400,
+          "temp_mad": 1.60004
+        },
+        "4": {
+          "alpha_equiv": 0.34627,
+          "chi2": 1.3411,
+          "ess": 170.86,
+          "ess_pct": 42.72,
+          "max_w": 28.722,
+          "n": 400,
+          "temp_mad": 1.60004
+        },
+        "5": {
+          "alpha_equiv": 0.29461,
+          "chi2": 1.4135,
+          "ess": 331.47,
+          "ess_pct": 41.43,
+          "max_w": 22.177,
+          "n": 800,
+          "temp_mad": 1.60004
+        }
+      },
+      "shared_temp_mad": 1.60004,
+      "target_chi2": 3.3605,
+      "target_ess_ratio": 0.22933333333333333,
+      "target_reached": true
+    },
+    "nominal": {
+      "clip_cap": 20.0,
+      "fallback_reason": null,
+      "global_ess": 2322.0,
+      "global_ess_pct": 43.0,
+      "mode": "global_auto_ess",
+      "per_class": {
+        "0": {
+          "alpha_equiv": 0.49772,
+          "chi2": 0.3164,
+          "ess": 1823.12,
+          "ess_pct": 75.96,
+          "max_w": 2.432,
+          "n": 2400,
+          "temp_mad": 3.20132
+        },
+        "1": {
+          "alpha_equiv": 0.61828,
+          "chi2": 0.2658,
+          "ess": 948.04,
+          "ess_pct": 79.0,
+          "max_w": 3.44,
+          "n": 1200,
+          "temp_mad": 3.20132
+        },
+        "2": {
+          "alpha_equiv": 0.71291,
+          "chi2": 0.2205,
+          "ess": 163.87,
+          "ess_pct": 81.94,
+          "max_w": 17.964,
+          "n": 200,
+          "temp_mad": 3.20132
+        },
+        "3": {
+          "alpha_equiv": 0.88489,
+          "chi2": 0.2422,
+          "ess": 322.02,
+          "ess_pct": 80.5,
+          "max_w": 5.883,
+          "n": 400,
+          "temp_mad": 3.20132
+        },
+        "4": {
+          "alpha_equiv": 0.69281,
+          "chi2": 0.2547,
+          "ess": 318.8,
+          "ess_pct": 79.7,
+          "max_w": 9.001,
+          "n": 400,
+          "temp_mad": 3.20132
+        },
+        "5": {
+          "alpha_equiv": 0.58946,
+          "chi2": 0.2448,
+          "ess": 642.65,
+          "ess_pct": 80.33,
+          "max_w": 5.57,
+          "n": 800,
+          "temp_mad": 3.20132
+        }
+      },
+      "shared_temp_mad": 3.20132,
+      "target_chi2": 1.3256,
+      "target_ess_ratio": 0.43,
+      "target_reached": true
+    },
+    "perclass": {
+      "clip_cap": 20.0,
+      "global_ess": 1238.4,
+      "global_ess_pct": 22.93,
+      "mean_alpha_equiv": 0.33566,
+      "mean_temp_mad": 1.63687,
+      "mode": "auto_ess_l1",
+      "per_class": {
+        "0": {
+          "alpha_equiv": 0.283,
+          "chi2": 1.3256,
+          "ess": 1032.0,
+          "ess_pct": 43.0,
+          "fallback_reason": null,
+          "max_w": 20.019,
+          "n": 2400,
+          "target_reached": true,
+          "temp_mad": 1.82025
+        },
+        "1": {
+          "alpha_equiv": 0.34198,
+          "chi2": 1.3256,
+          "ess": 516.0,
+          "ess_pct": 43.0,
+          "fallback_reason": null,
+          "max_w": 13.232,
+          "n": 1200,
+          "target_reached": true,
+          "temp_mad": 1.77068
+        },
+        "2": {
+          "alpha_equiv": 0.35676,
+          "chi2": 1.3256,
+          "ess": 86.0,
+          "ess_pct": 43.0,
+          "fallback_reason": null,
+          "max_w": 13.033,
+          "n": 200,
+          "target_reached": true,
+          "temp_mad": 1.60202
+        },
+        "3": {
+          "alpha_equiv": 0.38386,
+          "chi2": 1.3256,
+          "ess": 172.0,
+          "ess_pct": 43.0,
+          "fallback_reason": null,
+          "max_w": 6.655,
+          "n": 400,
+          "target_reached": true,
+          "temp_mad": 1.38872
+        },
+        "4": {
+          "alpha_equiv": 0.34768,
+          "chi2": 1.3256,
+          "ess": 172.0,
+          "ess_pct": 43.0,
+          "fallback_reason": null,
+          "max_w": 12.656,
+          "n": 400,
+          "target_reached": true,
+          "temp_mad": 1.60657
+        },
+        "5": {
+          "alpha_equiv": 0.30068,
+          "chi2": 1.3256,
+          "ess": 344.0,
+          "ess_pct": 43.0,
+          "fallback_reason": null,
+          "max_w": 18.721,
+          "n": 800,
+          "target_reached": true,
+          "temp_mad": 1.633
+        }
+      },
+      "target_chi2": 1.3256,
+      "target_ess_ratio": 0.43
+    }
+  },
+  "epochs": 100,
+  "grid_curve": {},
+  "score_rule": "Keep the transferred T. On the log2 grid -2 to 3 in 0.25 steps, select the closest achieved normalized ESS to 0.30, then 0.80. Exclude chosen Ts within 0.20 log2 units. Break ties by smaller T.",
+  "scores_sha256": "0d1f11d8ae230ae16ea6b4715e1b5f811855a0918b4c39b5fcd09a395e03e80f",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "source_selection": null,
+  "stage": "E1",
+  "tuning": "Max sum of worst correct counts, then total correct, then lower T",
+  "worker_sha256": "9e3cbbf8a5fcdf310f417c7b25359315c57c86a39735977d80ab82cf27095db3"
+}

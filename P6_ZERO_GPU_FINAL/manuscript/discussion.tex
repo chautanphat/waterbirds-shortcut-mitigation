@@ -1,0 +1,13 @@
+\section{Using the Audit in Practice}
+This offline audit requires group annotations on the training records. Applying a trained classifier does not require those labels. A positive lower bound for $R$ supports sensitivity to reversal. A positive $D$ alone leaves the sign of $G$ open.
+
+\paragraph{Set the decision threshold before evaluation.}
+On independent validation data, specify the smallest worthwhile gain $\delta$. A lower interval bound for $G$ above $\delta$ supports the original order. An upper bound below $-\delta$ indicates material harm. A claim of equivalence requires an appropriate prespecified procedure and margins. Otherwise leave the decision open. For illustration only, both Waterbirds CE lower bounds exceed two points (7.57 and 2.16). The NICO++ interval with five shuffles spans both $-2$ and $+2$.
+
+\paragraph{What remains to be compared.}
+Uniform within-group sampling changes concentration and coverage. We did not train that baseline and cannot rank it against A, B or F. The audit measures ordering utility conditional on the probability lists. It cannot select an optimal sampler.
+
+\section{Limitations and Conclusion}
+We study two principal datasets and a modified POTER recipe with one feature extractor and one reference set per dataset. Small NICO++ validation cells make checkpoint selection sensitive to a few errors. Only NICO++ ResNet CE varies shuffles within each of five seeds. Retrospective intervals lack simultaneous coverage.
+
+Reversing the order incurs a substantial penalty in both settings. Only on Waterbirds do we find a clear CE benefit from the original order. On NICO++, a stable asymmetry coexists with opposing class responses and unresolved ranking utility. The matched shuffle makes that distinction observable.

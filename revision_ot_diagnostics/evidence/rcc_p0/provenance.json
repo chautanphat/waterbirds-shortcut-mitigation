@@ -1,0 +1,48 @@
+{
+  "gpu_screen": {
+    "min_image_tv": 0.05,
+    "min_group_tv_or_conflict_gap": 0.01
+  },
+  "solver_edge_checks": {
+    "constant_scores_fallback": "passed",
+    "clipping_active": "passed"
+  },
+  "truck_rare": {
+    "score_source": "log inversion of archived unclipped Nominal probabilities",
+    "temperature_units": "approximate MAD units from rounded archived Nominal T",
+    "nominal_T_recorded": 2.78144,
+    "largest_within_class_mean_one_weight": 5.717476436745951,
+    "probabilities_sha256": "e77e1cf32f80e5795eab2c250a8c90d0af2e8b1cd06bbbcf1910e1cda10dedfa",
+    "manifest_lock_sha256": "cf7bd80b4a6dd79b8dc4c6120766f81cd2c7fe3fc72cac87212e7de537468555",
+    "recipe_sha256": "180b4ecb3f8f0fc337c9eb0139c02fc3abb591822483372f4ee2580eadd85446",
+    "counts": [
+      500,
+      375,
+      125,
+      1000
+    ],
+    "c_ref_grid_min": 0.0020000000574286626,
+    "c_ref_grid_max": 0.9997383090229685,
+    "observed_downward_steps_gt_1e_10": 0,
+    "remapped_matched_target": 0.4203406749282439,
+    "remapped_matched_tv": 8.419248592870696e-10
+  },
+  "nico_b2": {
+    "score_source": "original frozen OT scores",
+    "scores_sha256": "0d1f11d8ae230ae16ea6b4715e1b5f811855a0918b4c39b5fcd09a395e03e80f",
+    "manifest_sha256": "45cf4b65d45e7b2d02c8b0102f9c0d3704d89ee6d9101c843ee8058766efb4eb",
+    "counts": [
+      2400,
+      1200,
+      200,
+      400,
+      400,
+      800
+    ],
+    "c_ref_grid_min": 0.0011111111111111113,
+    "c_ref_grid_max": 0.9997495847623141,
+    "observed_downward_steps_gt_1e_10": 0,
+    "remapped_matched_target": 0.4539134918764021,
+    "remapped_matched_tv": 6.631080881501418e-14
+  }
+}

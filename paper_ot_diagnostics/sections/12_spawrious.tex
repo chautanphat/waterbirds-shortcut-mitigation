@@ -1,0 +1,47 @@
+\section{Within-group assignment across losses}
+\label{app:spawrious}
+\begin{table}[!ht]\centering\small\setlength{\tabcolsep}{5pt}
+\caption{Paired test WGA differences in percentage points. $I$ is the Fast-DRO difference minus the CE difference for each seed. Seeds pair fits within each allocation.}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & \multicolumn{3}{c}{NICO++ B2} & \multicolumn{3}{c}{Spawrious} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Seed & CE & Fast-DRO & $I$ & CE & Fast-DRO & $I$ \\\midrule
+41001 & $-8$ & $+2$ & $+10$ & $+7$ & 0 & $-7$ \\
+41002 & 0 & $+6$ & $+6$ & $+8$ & $+10$ & $+2$ \\
+41003 & $-2$ & $+8$ & $+10$ & $+3$ & $+4$ & $+1$ \\
+41004 & $-2$ & $+4$ & $+6$ & $+6$ & $+11$ & $+5$ \\
+41005 & $-12$ & $+12$ & $+24$ & $+6$ & $+3$ & $-3$ \\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[!ht]\centering
+\includegraphics[width=.96\linewidth]{figures/direction1_abc_retraining.pdf}
+\caption{Fast-DRO assignment experiments with three arms. Lines connect models sharing a seed. C permutes weights within classes and can change group mass. The lower panels give differences and paired 95\% intervals.}\end{figure}
+\clearpage
+\begin{table}[!ht]\centering\small\setlength{\tabcolsep}{5pt}
+\caption{Spawrious group results. $n$ counts training images and mass is the percentage of draws under either assignment. Accuracy is averaged over five seeds on 100 test images per group. WGA is computed before averaging over seeds.}
+\begin{tabular}{@{}llrrrrrr@{}}\toprule
+ & & & & \multicolumn{2}{c}{CE} & \multicolumn{2}{c}{Fast-DRO} \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Breed & Scene & $n$ & Mass & A & B & A & B \\\midrule
+bulldog & dirt & 55 & 8.80 & 99.2 & 99.2 & 98.8 & 98.4 \\
+ & jungle & 55 & 5.95 & 98.8 & 99.2 & 98.2 & 98.4 \\
+ & snow & 8 & 7.94 & 90.0 & 87.4 & 85.6 & 84.8 \\
+ & beach & 7 & 2.30 & 82.8 & 81.0 & 81.8 & 79.4 \\
+\addlinespace[3pt]
+dachshund & dirt & 165 & 9.65 & 98.6 & 97.2 & 98.8 & 98.2 \\
+ & jungle & 165 & 7.35 & 93.0 & 89.8 & 95.2 & 93.0 \\
+ & snow & 23 & 5.27 & 78.0 & 70.6 & 82.4 & 74.2 \\
+ & beach & 22 & 2.73 & 71.0 & 65.6 & 75.4 & 70.2 \\
+\addlinespace[3pt]
+labrador & dirt & 30 & 2.86 & 90.0 & 87.2 & 90.6 & 92.4 \\
+ & jungle & 30 & 3.11 & 92.0 & 87.2 & 93.2 & 94.4 \\
+ & snow & 220 & 9.04 & 93.6 & 94.8 & 96.2 & 99.2 \\
+ & beach & 220 & 9.99 & 96.6 & 96.8 & 96.6 & 97.8 \\
+\addlinespace[3pt]
+corgi & dirt & 60 & 3.24 & 97.4 & 98.8 & 96.4 & 98.0 \\
+ & jungle & 60 & 2.54 & 97.2 & 98.4 & 96.6 & 97.6 \\
+ & snow & 440 & 8.27 & 99.2 & 99.2 & 97.6 & 98.2 \\
+ & beach & 440 & 10.95 & 97.8 & 98.0 & 96.0 & 97.2 \\
+\bottomrule\end{tabular}\end{table}
+\paragraph{Group variation.} For dachshund on snow, A improves on B by 7.4 points under CE and 8.2 under Fast-DRO. On the beach the corresponding gains are 5.4 and 5.2 points. All four corgi groups have lower mean accuracy under A than B with Fast-DRO. The WGA gains therefore coexist with smaller losses in other groups.
+\paragraph{Independent Spawrious audit.} After selecting all 20 checkpoints, we evaluated them on a separate 800-image audit split (50 per group). The mean A--B gains were 3.60 WGA points under CE and 7.20 under Fast-DRO. The audit interaction was $+3.60$ points ($[-0.48,7.68]$). Both the audit and test intervals include zero. The primary comparison uses the 1,600 test images.
+\paragraph{Sampler verification.} With 2,000 draws per epoch, the expected number of distinct training images is 1,000.83 under A and B. The five permutations move between 26.46\% and 28.02\% of probability mass across image IDs in total variation. Each group retains its full multiset of probabilities.

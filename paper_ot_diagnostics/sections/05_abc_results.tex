@@ -1,0 +1,55 @@
+\FloatBarrier
+\section{Retraining at fixed weight concentration}
+\label{sec:abc}
+
+\paragraph{Protocol.}
+A uses the final Global Matched probability vector. B uniformly permutes its entries within class--context groups, and C permutes them within classes on truck-rare and B2 (Table~\ref{tab:abc_example}). Reassignment follows clipping and normalization. Each permutation is fixed across epochs and drawn separately by arm and seed. The reference, scores, class masses and training protocol are fixed within each allocation. All arms preserve each class's probability multiset, holding $E/E_{\max}$ at 43\% and expected distinct images per epoch at 918 on truck-rare, 2,289 on B2 and 1,001 on Spawrious. B also preserves each group's draw mass and expected distinct-image count.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Illustration of reassignment within one class with two groups of four images. Each number occupies a fixed image position. A and B preserve group masses of 0.65 and 0.35. C changes them to 0.50 and 0.50. The class has the same probability multiset in all three rows.}
+\label{tab:abc_example}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Assignment & Group 1 & Group 2 \\
+\midrule
+A: Original & $(.20,.20,.20,.05)$ & $(.20,.05,.05,.05)$ \\
+B: Within group & $(.05,.20,.20,.20)$ & $(.05,.05,.05,.20)$ \\
+C: Within class & $(.20,.05,.20,.05)$ & $(.20,.05,.20,.05)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\paragraph{Design and contrasts.}
+The initial Fast-DRO experiments specified A--C as primary. On B2, A--B was secondary and B--C exploratory. Truck-rare uses seeds 1--3 and reuses three calibration fits for A. On B2 we train A, B and C under Fast-DRO and A and B under CE for seeds 41001--41005. Spawrious uses A and B under both losses for the same five seed indices (20 additional fits). Within each allocation and seed, both losses use identical probability vectors and the same B permutation.
+
+For each loss $L$, let $\Delta_L$ be the paired difference in test WGA between A and B, in percentage points. After observing B2, we designated the following interaction as the primary Spawrious contrast before training:
+\begin{equation}
+ I_s = \Delta_{\mathrm{Fast\mbox{-}DRO},s} - \Delta_{\mathrm{CE},s}.
+ \label{eq:interaction}
+\end{equation}
+Positive values indicate a larger A--B advantage under Fast-DRO. We report the component differences alongside this contrast and use descriptive 95\% paired $t$ intervals over seeds conditional on each fixed test set. We verified the assignments and checkpoint choices and recomputed metrics from per-image predictions.
+
+\input{sections/05_abc_table}
+
+\paragraph{Reassignment across groups.}
+A exceeds C in all eight pairs (Table~\ref{tab:abc_arms}). The mean differences are 25.93 WGA points on truck-rare and 11.60 on B2, with intervals $[8.18,43.67]$ and $[5.42,17.78]$. C reduces mean conflicting-group draw mass from 10.18\% to 3.43\% and from 24.46\% to 17.37\%, respectively. This comparison combines changes in group exposure and image assignment.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/assignment_by_loss.pdf}
+\caption{Test WGA differences in percentage points. Small dots show individual paired seeds, diamonds show means and bars show descriptive 95\% paired $t$ intervals. The upper panel compares assignments under each loss. The lower panel compares those differences within seed using Eq.~\eqref{eq:interaction}.}
+\label{fig:abc_results}
+\end{figure}
+
+\paragraph{Reassignment within groups.}
+Under Fast-DRO, A has higher mean WGA than B on all three allocations (Fig.~\ref{fig:abc_results}). The gain on truck-rare is 14.44 points, with a wide three-seed interval $[-8.15,37.04]$. On B2 the gain is 6.40 points. On Spawrious, A leads by 5.60 points under Fast-DRO (four wins and one tie) and 6.00 under CE (five wins). In each of the five Spawrious pairs under each loss, A also improves Worst-4 (Table~\ref{tab:abc_loss}). These contrasts hold fixed even the expected number of distinct images sampled from each group.
+
+\input{sections/05_abc_loss_table}
+
+\paragraph{Does Fast-DRO amplify the assignment effect?}
+On B2, $I_s$ is positive in all five pairs, averaging 11.20 points ($[1.97,20.43]$). On Spawrious, the prespecified interaction is $-0.40$ points ($[-6.20,5.40]$). Switching from CE to Fast-DRO raises mean WGA by 4.20 points for A and 4.60 for B. Thus the B2 interaction did not replicate on Spawrious. The corresponding Worst-4 interactions are $+9.20$ points on B2 and $-0.35$ on Spawrious. The Spawrious interval allows both positive and negative interactions.
+
+\paragraph{Which groups determine WGA?}
+On B2, A's weakest group belongs to \textit{airways} in every CE fit and is \textit{landways/water} in every Fast-DRO fit. A post hoc exclusion of \textit{airways} changes the mean interaction from $+11.20$ to $-0.40$ points. On Spawrious, all 20 minima occur in \textit{dachshund/snow} or \textit{dachshund/beach}. Excluding dachshund reduces the mean A--B differences to 2.20 points under CE and 2.40 under Fast-DRO. These checks change the groups used for evaluation and reuse all fitted models.
