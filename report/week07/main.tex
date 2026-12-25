@@ -1,0 +1,218 @@
+% Week 7 progress report; keeps the Springer LNCS template of the earlier weeks.
+% Numerical sources (workspace repo ndmhuy/AutoBackSwap-repro, private): docs/P3_STATUS.md, docs/P4_SYNTHESIS.md, docs/MECH_RESULTS.md,
+%   docs/T0_STATUS.md, docs/T1_FROZEN_PILOT.md, docs/G1_MIN_MATRIX.md, results/p3_waterbirds/*_tables.md, results/multicue_scaling/layerwise_evidence/
+\documentclass[runningheads]{llncs}
+\IfFileExists{vietnam.sty}{\usepackage[utf8,nocaptions]{vietnam}}{\usepackage[utf8]{inputenc}}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{url}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage[hidelinks]{hyperref}
+\setlength{\intextsep}{5pt}
+\setlength{\tabcolsep}{4pt}
+\setlength{\emergencystretch}{2em}
+\hypersetup{pdftitle={Background Shortcut Learning Mitigation for Waterbirds - Week 7 Progress Report},
+  pdfauthor={Nguyen Dinh Minh Huy}}
+
+\begin{document}
+\title{Background Shortcut Learning Mitigation for Waterbirds\texorpdfstring{\\}{: }
+Week 7 Progress Report: What Makes AutoBackSwap Work, and a Correction}
+\titlerunning{Waterbirds: Week 7 Progress Report}
+\author{Nguyen Dinh Minh Huy\inst{1,2}}
+\authorrunning{N. D. M. Huy}
+\institute{Faculty of Information Technology, University of Science, Ho Chi Minh City, Vietnam \and
+Vietnam National University, Ho Chi Minh City, Vietnam}
+\maketitle
+\raggedbottom
+
+\begin{abstract}
+This report covers 19 to 25 December 2026. The work returned from multi-bird scenes to the original Waterbirds benchmark. (1) A correction: the gain from a smaller inpainted hole reported in Week 6 ($+$2.04 points of corrected worst-group accuracy on test) is absent on validation ($-$0.05 {[}$-$1.29, 1.20{]}, nine detectors). We no longer claim it. (2) Swapping backgrounds does most of the work. Pasting birds onto clean photos, without any inpainting, matches AutoBackSwap (92.41 against 92.33 on three seeds). Keeping original images in half of the views costs 6.75 points, and cropping to the bird without swapping reaches only 46.00. (3) Telling the model where the bird is, through an extra input channel, gives no established gain on one-bird images. (4) AutoBackSwap reacts to the scraps of scenery cut out together with the bird, although we see no cost on real images. (5) A model trained on two-bird scenes transfers to one-bird photos better than ERM, but redrawing the second bird shows no added benefit there. A distillation experiment is scheduled for 26 December and has no result yet.
+\end{abstract}
+
+\section{Terms, and where Week 6 stopped}\label{sec:1}
+
+Terms follow Weeks 5 and 6: \textbf{ABS} (AutoBackSwap), \textbf{ERM} (ordinary training), \textbf{WGA} (worst-group accuracy) and the label views \textbf{official} and \textbf{corrected} (90 mislabelled test images relabelled). Official test WGA is the primary number unless stated otherwise. \emph{No minority} means that training sees only landbirds on land and waterbirds on water. Values are means over seeds 0--2, $\pm$ is the standard deviation, and brackets are 95\% t intervals over seeds or detectors. With three seeds these are descriptive.
+
+Two names are new. Both use the ground-truth bird mask and clean Places photos taken from the training rows, with no inpainting. \textbf{Swap-100} pastes every bird onto a random background. \textbf{Swap-50} does this for half of the views and keeps the original image for the other half. In the workspace they are called U-AugOnly and U. The third multi-bird method of Week 6, \textbf{R}, redraws the second bird, so it is undefined on one-bird Waterbirds images.
+
+\begin{table}[H]
+\centering
+\caption{Status of the Week 6 next steps.}
+\label{tab:1}
+\small
+\begin{tabular}{@{}p{1.6cm}p{4.9cm}p{5.0cm}@{}}
+\toprule
+ID & Work & Status\\
+\midrule
+W5 & Replace bird regions layer by layer & \textbf{Done} for the ResNet, one seed (Sect. 6).\\
+W3 & Third ResNet seed, more ViT seeds & Not done. Priority moved back to Waterbirds.\\
+W6 & Move the readout and input points separately & Not done.\\
+W1 & Real photos with mixed flocks & Not done.\\
+Others & More correlations, renderer, neighbors & Not done.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+One item from Week 5 is also closed. ABS with minority images now has three seeds: 93.32 $\pm$ 0.96 official WGA, against 78.45 $\pm$ 2.22 for ERM. The paper reports 93.0 $\pm$ 0.9.
+
+\section{Correction: the smaller hole does not hold on validation}\label{sec:2}
+
+Week 6 reported that lowering the loose threshold from 0.9 to 0.6 raises corrected test WGA in ten of ten detectors, and called the question closed. The threshold had been chosen after looking at test results, so we scored the same models on validation, without any new training. Table~\ref{tab:2} and Fig.~\ref{fig:1}a show the outcome.
+
+\begin{table}[H]
+\centering
+\caption{Loose 0.6 minus loose 0.9, paired by detector, in points. One detector has no saved validation predictions.}
+\label{tab:2}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Outcome & Test (10 detectors) & Validation (9 detectors)\\
+\midrule
+Corrected WGA & $+$2.04 {[}1.40, 2.67{]} & $-$0.05 {[}$-$1.29, 1.20{]}\\
+Official WGA & $-$0.33 {[}$-$1.29, 0.63{]} & $-$0.57 {[}$-$1.56, 0.42{]}\\
+Corrected average accuracy & $+$0.92 {[}0.66, 1.18{]} & $+$0.39 {[}0.10, 0.68{]}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Only a small gain in average accuracy appears on both splits. Validation has its own limits: it also selected the checkpoints, and its waterbird-on-land group has only 133 images. Still, the test result cannot be presented as evidence that a smaller hole improves worst-group accuracy. A clean answer needs data that was not used in development.
+
+\textbf{For the ACIIDS draft.} Week 6 suggested this result as a second example that label errors hide a robustness gain. I withdraw that suggestion.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/overview.pdf}
+\caption{Panel (a): the Week 6 effect on test (circles) and on validation (squares), with 95\% intervals over detectors. Panel (b): official test WGA of each seed when training has no minority images.}
+\label{fig:1}
+\end{figure}
+
+\section{What makes ABS work: the background swap}\label{sec:3}
+
+\begin{table}[H]
+\centering
+\caption{Test WGA (\%) of ABS and the two swap variants, three seeds.}
+\label{tab:3}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{No minority} & \multicolumn{2}{c}{With minority}\\
+Method & Official & Corrected & Official & Corrected\\
+\midrule
+ERM & 33.38 $\pm$ 1.51 & 33.19 $\pm$ 1.52 & 78.45 $\pm$ 2.22 & 81.41 $\pm$ 2.51\\
+ABS & 92.33 $\pm$ 0.16 & 91.69 $\pm$ 0.22 & 93.32 $\pm$ 0.96 & 93.83 $\pm$ 0.41\\
+Swap-50 & 85.66 $\pm$ 2.34 & 84.65 $\pm$ 2.39 & 91.28 $\pm$ 0.41 & 94.11 $\pm$ 0.56\\
+Swap-100 & 92.41 $\pm$ 1.04 & 93.73 $\pm$ 2.48 & 93.87 $\pm$ 0.95 & 94.72 $\pm$ 0.24\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Clean backgrounds match inpainted ones.} Swap-100 minus ABS is $+$0.09 $\pm$ 1.15 without minority images, and the sign changes across seeds. The two methods share the paste operation, optimizer and loss, but differ in mask, background and batch schedule. The comparison therefore shows that inpainting is not required for this result. It does not isolate the effect of inpainting. Swap-100 also needs a mask for all 4,555 training images, while the ABS detector learns from 200.
+
+\textbf{Original images hurt when minority images are absent.} Swap-50 is below Swap-100 in all three seeds ($-$6.75 $\pm$ 2.53). A possible reason, not tested, is that the original half still pairs bird and background perfectly. With minority images the gap shrinks to $-$2.60 official and $-$0.61 corrected.
+
+\textbf{The share of swapped views is the large effect.} We varied it in a separate pipeline whose fourth input channel is always zero, so optimizer and sampler stay fixed. WGA is 22.07 at 0\%, 88.47 at 50\% and 92.00 at 100\%. The first step is worth $+$66.40 {[}59.13, 73.68{]}; the second is $+$3.53 {[}$-$0.75, 7.81{]}, positive in all three seeds.
+
+\textbf{Little headroom is left.} A classifier that is perfect on corrected labels would score only about 92.7 official WGA, because 90 test images carry the wrong label. This is not a strict limit, since training labels contain the same error, but ``higher than 92.4'' is a poor target.
+
+\section{Does knowing where the bird is help?}\label{sec:4}
+
+\textbf{Cropping to the bird.} We trained and tested ERM on a window around the ground-truth bird. WGA rises from 33.38 to 46.00 ($+$12.62 {[}7.62, 17.62{]}), still far below ABS. The window keeps about 43\% of the background visible. In a later check on validation images, covering the whole background with a flat color raises the worst group of the trained ERM models from 37.6 to 87.2, without retraining. So ERM has learned usable bird features, and the visible background overrides them. That check uses the true mask and only 133 images per group.
+
+\textbf{A location channel.} We added a fourth input channel that marks the bird, as a Gaussian spot or as its true mask. Models ignored the spot in all six runs. Table~\ref{tab:4} compares the mask with the always-zero channel.
+
+\begin{table}[H]
+\centering
+\caption{Official test WGA (\%) by share of swapped views. The last column is the paired difference.}
+\label{tab:4}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Swapped views & Mask channel & Zero channel & Mask minus zero\\
+\midrule
+0\% & 21.63 & 22.07 & $-$0.44 {[}$-$16.37, 15.48{]}\\
+50\% & 91.12 & 88.47 & $+$2.65 {[}$-$3.54, 8.84{]}\\
+100\% & 92.47 & 92.00 & $+$0.47 {[}$-$4.10, 5.03{]}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 50\% the mask helps in all three seeds, but the interval includes zero. The planned test, whether the benefit changes from 0\% to 100\%, is inconclusive ($+$0.91 {[}$-$15.51, 17.33{]}). Models trained on swapped views do rely on the mask more: shuffling it costs them more accuracy. Relying on a cue is not the same as gaining from it.
+
+\textbf{Checkpoint choice matters.} Validation without minority images is saturated and cannot see background reliance. Scoring the last epoch instead of the selected one raises the arms trained without swapped views by 3 to 14 points in most cases and changes the swapped arms by about 2 or less. The direction of the swap and crop effects stays the same; the sizes do not. For new experiments the checkpoint rule should be fixed in advance.
+
+\section{Which cue does ABS still use?}\label{sec:5}
+
+We compared trained models on 1,064 controlled validation composites: 532 birds, each on a land and on a water background. The rules were written before the runs. Effects are changes in the logit margin.
+
+\textbf{Inpainted holes: no ABS-specific reliance established.} A linear probe finds the inpainted region in every network, including one never trained on Waterbirds. Being detectable does not mean being used. ABS reacts to the hole slightly more than Swap-100 ($+$0.017 {[}0.006, 0.028{]}), but the difference fails our check on pairs of equal area ($-$0.010 {[}$-$0.041, 0.021{]}). In ABS training the visible hole area is also uncorrelated with the label ($+$0.001).
+
+\textbf{Carried scenery: used by ABS.} ABS cuts birds out on a 16$\times$16 grid, so squares of the original scene come along (Fig.~\ref{fig:2}). They fill about 22\% of the cut-out and, without minority images, always show the habitat that matches the label. Replacing land scraps by water scraps moves the ABS margin toward ``waterbird'' by 0.63 {[}0.60, 0.66{]}, and that of Swap-100 by 0.14 {[}0.12, 0.17{]}. The difference is $+$0.49 {[}0.46, 0.51{]}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.58\linewidth]{figures/carried_scenery.jpg}
+\caption{The same bird pasted on the same background with, from left to right, its own scenery scraps, scraps from land photos, scraps from water photos, and no scraps.}
+\label{fig:2}
+\end{figure}
+
+\textbf{What this does not show.} We see no cost on real test images, where ABS and Swap-100 score the same. The test uses composites, and square scraps are a kind of image that Swap-100 never saw in training. We have not searched the literature for this cue, so we do not call it new.
+
+\section{From two birds back to one}\label{sec:6}
+
+\textbf{Frozen transfer.} We applied the Week 6 two-bird models, without retraining, to one-bird Waterbirds photos. We first removed every image that shares a bird or background with their training data. This matters: about 59\% of the backgrounds used to train them are Waterbirds photos. It leaves 2,392 of 5,794 test images. With the true bird position as query and four sets of fits, WGA is 71.1 for ERM, 83.3 for U and 83.2 for R.
+
+\begin{itemize}
+\tightlist
+\item
+  R minus ERM, the planned comparison, is $+$12.12 {[}4.17, 20.07{]}. Two of the four fits share a data block, so the interval may be too narrow.
+\item
+  R minus U is $-$0.09 {[}$-$2.98, 2.79{]}. No difference was detected. One-bird images contain no second bird, which is what R is designed to handle.
+\item
+  ERM models that read only around the query reach a similar level (82.2 to 84.1, three fits), so background swapping is not the only route.
+\end{itemize}
+
+These models use other data, corrected training labels and an oracle query, so the numbers must not be ranked against Table~\ref{tab:3}.
+
+\textbf{Where a neighbor's influence spreads (W5).} In the ResNet we restored the changed bird regions layer by layer. Up to stage 3, restoring those regions removes 92 to 100\% of the neighbors' effect. At the last layer about half of it (.52) sits outside them. The curve is the same for one to four neighbors. U and R do not change where the influence enters. They mainly weaken it in the last stage when the neighbor is not the queried bird. This covers one architecture and one training seed, and two of the three jobs stopped early in one of the tests.
+
+\section{Next: can a teacher pass on robustness?}\label{sec:7}
+
+The question is whether a network that sees only original images can become robust by copying a Swap-100 teacher. If so, a student would need neither masks nor swapped images of its own.
+
+\begin{table}[H]
+\centering
+\caption{Planned distillation runs. Each arm has three seeds.}
+\label{tab:5}
+\small
+\begin{tabular}{@{}p{0.8cm}p{6.0cm}p{4.7cm}@{}}
+\toprule
+Step & Runs & State\\
+\midrule
+1 & Student on original images: hard labels against teacher outputs only (6 runs) & Prepared, scheduled for 26 December, about 3.5 h. \textbf{No result yet.}\\
+2 & The three remaining arms, including swapped images & Only if the teacher arm has the higher mean in step 1.\\
+3 & Teachers trained on several birds & Not approved, design open.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The rule for step 1 was fixed before any run. The measure is the lower accuracy of the two groups whose background contradicts the label, on validation. \emph{Pass} means that all three seeds favor the teacher and the 95\% interval is above zero. A mean at or below zero stops this direction. Anything else is inconclusive, and no seeds are added. We expect an interval of about $\pm$11 points, so only a large effect would show. A null result is plausible: on original images the teacher differs from ERM 4 to 6 times less than on swapped ones.
+
+\section{Limits}\label{sec:8}
+
+\begin{itemize}
+\tightlist
+\item
+  The Waterbirds test set has been used throughout development. Test numbers here are not a fresh evaluation.
+\item
+  Most comparisons have three seeds, one architecture (ResNet-50) and one dataset. A second benchmark is needed before any general claim.
+\item
+  The swap variants, the crop and the mask channel all use ground-truth masks.
+\item
+  The covering check in Sect.~\ref{sec:4} was added after seeing earlier results.
+\item
+  Prediction files, scoring scripts and the pre-written rules are in the workspace repository (\texttt{ndmhuy/AutoBackSwap-repro}, private).
+\end{itemize}
+
+\end{document}
