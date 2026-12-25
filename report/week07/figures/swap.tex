@@ -1,0 +1,18 @@
+% Sources: results/p3_waterbirds/{r3,p4d,p4e}_tables.md, p3_runs.csv (workspace)
+\documentclass[border=2pt]{standalone}
+\usepackage{pgfplots}\pgfplotsset{compat=1.17}\usepgfplotslibrary{groupplots}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.3cm},height=5.4cm,tick label style={font=\scriptsize},label style={font=\footnotesize},title style={font=\footnotesize},grid=major,grid style={dotted,gray!50},ymin=10,ymax=100]
+\nextgroupplot[width=8cm,title={(a) Methods},ylabel={Official test WGA (\%)},xmin=0.5,xmax=5.5,xtick={1,2,3,4,5},xticklabels={ERM,ERM on\\bird crop,Swap-50,ABS,Swap-100},xticklabel style={align=center}]
+\addplot[only marks,mark=*,mark size=1.8pt,blue!70!black] coordinates {(0.9,34.90)(1,31.89)(1.1,33.35)(1.9,46.25)(2,43.46)(2.1,48.29)(2.9,85.94)(3,87.85)(3.1,83.19)(3.9,92.19)(4,92.28)(4.1,92.51)(4.9,93.61)(5,91.75)(5.1,91.89)};
+\nextgroupplot[width=6.4cm,title={(b) Share of swapped views},xlabel={Swapped views (\%)},xmin=-12,xmax=112,xtick={0,50,100},legend style={font=\scriptsize,at={(0.97,0.05)},anchor=south east}]
+\addplot[blue!70!black,mark=none,forget plot] coordinates {(0,22.07)(50,88.47)(100,92.00)};
+\addplot[red!75!black,dashed,mark=none,forget plot] coordinates {(0,21.63)(50,91.12)(100,92.47)};
+\addplot[only marks,mark=*,mark size=1.8pt,blue!70!black] coordinates {(-3,25.23)(-3,23.50)(-3,17.47)(47,89.56)(47,88.63)(47,87.23)(97,93.30)(97,90.34)(97,92.37)};
+\addlegendentry{zero channel}
+\addplot[only marks,mark=square*,mark size=1.7pt,red!75!black] coordinates {(3,17.52)(3,25.50)(3,21.86)(53,92.21)(53,88.79)(53,92.37)(103,93.30)(103,92.84)(103,91.28)};
+\addlegendentry{mask channel}
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

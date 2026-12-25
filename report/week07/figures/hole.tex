@@ -1,0 +1,12 @@
+% Source: docs/P3_STATUS.md section 3a (workspace)
+\documentclass[border=2pt]{standalone}
+\usepackage{pgfplots}\pgfplotsset{compat=1.17}\usepgfplotslibrary{groupplots}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[width=9cm,height=4.8cm,ylabel={Change in WGA (points)},tick label style={font=\scriptsize},label style={font=\footnotesize},grid=major,grid style={dotted,gray!50},xmin=0.5,xmax=4.5,ymin=-2.4,ymax=3.4,xtick={1,2,3,4},xticklabels={test\\corrected,validation\\corrected,test\\official,validation\\official},xticklabel style={align=center}]
+\draw[gray] (axis cs:0.5,0)--(axis cs:4.5,0);
+\addplot[only marks,mark=*,mark options={blue!70!black},blue!70!black,error bars/.cd,y dir=both,y explicit,error bar style={blue!70!black}] coordinates {(1,2.04) += (0,0.63) -= (0,0.64) (3,-0.33) += (0,0.96) -= (0,0.96)};
+\addplot[only marks,mark=square*,mark options={red!75!black},red!75!black,error bars/.cd,y dir=both,y explicit,error bar style={red!75!black}] coordinates {(2,-0.05) += (0,1.25) -= (0,1.24) (4,-0.57) += (0,0.99) -= (0,0.99)};
+\end{axis}
+\end{tikzpicture}
+\end{document}
