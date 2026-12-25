@@ -2,6 +2,8 @@
 
 Nguyen Dinh Minh Huy. LaTeX source: `main.tex` (same content, Springer LNCS template as Weeks 1, 2, 4 and 5); PDF: `main.pdf`.
 
+> **Correction (25 December 2026).** Week 7 withdraws the hole-size result of this report. The gain of a smaller hole on corrected test labels (+2.04 points) does not appear on validation (−0.05 [−1.29, 1.20], nine detectors). Please read claim (1) of the abstract, row P1 of Table 1, Sect. 2 and Sect. 5 with this in mind. The rest of the text is unchanged.
+
 **Abstract.** This report covers 28 November to 18 December 2026. It closes the two main open questions of Week 5 and presents a new line of work. (1) The smaller inpainted hole in AutoBackSwap (ABS) helps on corrected labels: +2.04 points of worst-group accuracy over ten paired detectors, positive in all ten. On the official labels there is still no gain (−0.33). (2) On UrbanCars, the collapse of ERM and the robustness of binary ABS replicate on three seeds (−71.7±2.4 against −0.2±0.7 points), so three-way ABS stays dropped. (3) In scenes with several birds, a classifier told which bird to label often answers for the majority. A ResNet-50 falls from 100% to 17% accuracy when four neighbors switch class. The error follows the minority bird, grows with the training correlation in two seeds, and is nearly additive in the neighbors. A vision transformer fails less but is less additive; a new check shows that a bounded output scale accounts for 58% of that apparent interaction. (4) A paper draft on this topic is ready for the team to read. All multi-bird results use development images, and the architecture comparison has one training seed.
 
 ## 1. Where Week 5 stopped
